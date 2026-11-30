@@ -25,7 +25,8 @@
     "agentsConfig": "docs/agents"
   },
   "skillPaths": [
-    ".claude/skills"
+    ".claude/skills",
+    ".agent/skills"
   ],
   "claims": [
     {

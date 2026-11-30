@@ -66,17 +66,23 @@ def parse_score_table(rows: list[list[str]]) -> list[tuple[str, int]]:
         return []
 
     result: list[tuple[str, int]] = []
+    parent = ""
     for row in rows:
         if header_index >= len(row):
-            continue
-        score_cell = row[header_index].strip()
-        if not SCORE_RE.match(score_cell):
             continue
         label_cells = [
             cell.strip() for index, cell in enumerate(row)
             if index != header_index and cell.strip() and not cell.strip().isdigit()
         ]
-        condition = ", ".join(label_cells)
+        label = ", ".join(label_cells)
+        score_cell = row[header_index].strip()
+        if not SCORE_RE.match(score_cell):
+            if label.endswith(":") or len(label) >= 12:
+                parent = label.rstrip(":")
+            continue
+        condition = label
+        if len(condition) < 12 and parent:
+            condition = f"{parent} - {condition}"
         if len(condition) < 6:
             continue
         result.append((condition, int(score_cell)))

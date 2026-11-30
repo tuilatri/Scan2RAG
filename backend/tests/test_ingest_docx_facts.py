@@ -23,6 +23,15 @@ def test_parse_score_table_uses_header_and_skips_header_row():
     assert parsed == [("- Cận thị từ - 3D đến dưới - 4D", 4)]
 
 
+def test_parse_score_table_inherits_parent_label():
+    rows = [
+        ["TT", "Bệnh tật", "Điểm"],
+        ["", "Sỏi trong gan:", ""],
+        ["", "+ Nhiều", "4"],
+    ]
+    assert parse_score_table(rows) == [("Sỏi trong gan - + Nhiều", 4)]
+
+
 def test_build_facts_maps_table_to_canonical_context():
     canonical = [{
         "id": "thông_tư_105_p23_score_009",

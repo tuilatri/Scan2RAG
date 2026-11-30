@@ -98,3 +98,6 @@ logs/
 # Evaluation outputs
 evaluation/reports/*.json
 evaluation/reports/*.html
+
+# Owner-hidden working doc
+docs/ROADMAP.md

@@ -37,6 +37,29 @@ def test_supporting_facts_excludes_non_authoritative(tmp_path):
     assert [fact["id"] for fact in facts] == ["f1"]
 
 
+def test_decide_vien_thi_is_not_called(tmp_path):
+    decision = _graph(tmp_path).decide("viễn thị có phải đi nghĩa vụ quân sự không")
+    assert decision["decided"] is True
+    assert "không gọi nhập ngũ" in decision["conclusion"]
+    assert "r1" in decision["rule_ids"]
+
+
+def test_decide_can_thi_boundary(tmp_path):
+    graph = _graph(tmp_path)
+    assert graph.decide("cận thị 2D có đi được không")["decided"] is True
+    assert graph.decide("cận thị 1,2D có bị loại không")["decided"] is False
+
+
+def test_decide_bmi_and_astigmatism(tmp_path):
+    graph = _graph(tmp_path)
+    assert graph.decide("BMI dưới 17 có đạt không")["decided"] is True
+    assert graph.decide("BMI dưới 18,0 có đạt không")["decided"] is True
+    assert graph.decide("BMI trên 29,9 có đạt không")["decided"] is True
+    loan = graph.decide("loạn thị có phải đi nghĩa vụ quân sự không")
+    assert loan["decided"] is False
+    assert "chưa đủ fact" in loan["conclusion"]
+
+
 def test_summary_contains_rule_and_fact_citations(tmp_path):
     graph = _graph(tmp_path)
     summary = graph.summary("viễn thị có phải đi không")

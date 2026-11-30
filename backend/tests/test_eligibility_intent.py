@@ -1,5 +1,6 @@
 from unittest.mock import Mock
 
+from app.graph.eligibility_graph import EligibilityGraph
 from app.services.qa_service import GroundedQAService
 
 
@@ -15,6 +16,77 @@ def test_eligibility_intent_detection():
     assert not GroundedQAService._has_eligibility_intent("cận thị -3D đến -4D mấy điểm")
 
 
+def test_bmi_classification_is_eligibility_intent():
+    assert GroundedQAService._has_eligibility_intent("BMI trên 29,9 bị xếp loại mấy?")
+    assert GroundedQAService._has_eligibility_intent(
+        "Chỉ số BMI lớn hơn 29,9 có đạt tiêu chuẩn không?"
+    )
+
+
+def test_visual_acuity_query_reaches_canonical_refraction_facts():
+    query = "Thị lực mắt phải 10/10, tổng thị lực 2 mắt 18/10 được mấy điểm?"
+    assert EligibilityGraph.condition_kind(query) == "refraction"
+    assert EligibilityGraph.build().supporting_facts(query)
+
+
+def test_sanitize_chunks_repairs_ocr_before_prompt():
+    chunks = GroundedQAService._sanitize_chunks([{
+        "content": "ThềElực 2 mắt 18/10; khỏng đạt",
+        "breadcrumb": "bềExếp loại",
+    }])
+    assert "thị lực 2 mắt 18/10" in chunks[0]["content"]
+    assert "không đạt" in chunks[0]["content"]
+    assert chunks[0]["breadcrumb"] == "bị xếp loại"
+
+
+def test_repair_answer_fixes_mojibake_but_keeps_numbers():
+    result = GroundedQAService._repair_answer(
+        "ChềEsềE BMI trên 29,9 bềEsửa đổi; khỏng đạt 18/10"
+    )
+    assert "chỉ số BMI" in result
+    assert "bị sửa đổi" in result
+    assert "không đạt" in result
+    assert "29,9" in result and "18/10" in result
+
+
+def test_visual_acuity_fact_matches_canonical_row():
+    qa = _service()
+    fact = qa._visual_acuity_fact(
+        "Thị lực mắt phải 10/10, tổng thị lực 2 mắt 18/10 được mấy điểm?"
+    )
+    assert fact is not None
+    assert int(float(fact["value"])) == 2
+
+
+def test_visual_acuity_deterministic_answer_uses_canonical_value():
+    qa = _service()
+    result = qa._visual_acuity_answer(
+        "Thị lực mắt phải 10/10, tổng thị lực 2 mắt 18/10 được mấy điểm?"
+    )
+    assert result is not None
+    assert "= 2 điểm" in result[0]
+
+
+def test_deterministic_document_answers():
+    first = GroundedQAService._deterministic_document_answer(
+        "Hướng dẫn cục quân y ban hành kèm theo văn bản nào?"
+    )
+    assert "88/VBHN-BQP" in first and "Thông tư 88" in first
+    second = GroundedQAService._deterministic_document_answer(
+        "Chỉ số BMI được quy định trong văn bản nào?"
+    )
+    assert "Hướng dẫn Cục quân y" in second
+
+
+def test_augment_keeps_canonical_decision_evidence():
+    qa = _service()
+    qa.hybrid_searcher.search.return_value = [{"id": "extra"}]
+    qa.reranker.rerank.return_value = [{"id": "extra"}]
+    top = [{"id": "decision-bmi"}] + [{"id": f"t{i}"} for i in range(5)]
+    result = qa._augment_with_normalized_query("q", "normalized", top, 15, 5)
+    assert any(chunk["id"] == "decision-bmi" for chunk in result)
+
+
 def test_graph_candidates_normalize_payload():
     qa = _service()
     qa.corpus_graph.supporting_chunks.return_value = [
@@ -28,10 +100,35 @@ def test_graph_candidates_normalize_payload():
         }
     ]
     chunks = qa._graph_candidates("viễn thị có phải đi không")
-    assert len(chunks) == 1
-    assert chunks[0]["id"] == "rule-p2"
-    assert chunks[0]["page_number"] == 2
+    rule_chunk = next(chunk for chunk in chunks if chunk["id"] == "rule-p2")
+    assert rule_chunk["page_number"] == 2
+    assert any(str(chunk["id"]).startswith("decision-") for chunk in chunks)
     qa.corpus_graph.supporting_chunks.assert_called_once()
+
+
+def test_score_intent_detection():
+    assert GroundedQAService._has_score_intent("cận thị -3D đến -4D mấy điểm")
+    assert not GroundedQAService._has_score_intent("cận thị có phải đi không")
+
+
+def test_graph_candidates_include_canonical_fact_and_decision():
+    qa = _service()
+    qa.corpus_graph.supporting_chunks.return_value = []
+    qa.eligibility_graph = Mock()
+    qa.eligibility_graph.supporting_facts.return_value = [{
+        "id": "docx_f1", "condition": "Viễn thị +3D", "value": 5,
+        "document_id": "thông_tư_105", "document_name": "TT105", "page": 23,
+    }]
+    qa.eligibility_graph.decide.return_value = {
+        "decided": True, "condition": "refraction",
+        "conclusion": "không gọi nhập ngũ", "reason": "viễn thị các mức độ",
+        "version_note": "VBHN 88 ưu tiên",
+    }
+    chunks = qa._graph_candidates("viễn thị có phải đi không")
+    ids = [chunk["id"] for chunk in chunks]
+    assert "docx_f1" in ids
+    assert any(item.startswith("decision-") for item in ids)
+    assert any(chunk["page_number"] == 2 for chunk in chunks)
 
 
 def test_chain_summary_appends_canonical_docx_graph():

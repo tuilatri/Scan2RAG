@@ -1,53 +1,45 @@
-# SKILL-SOURCES — where every skill comes from (and how to refresh it)
+# SKILL-SOURCES — provenance and refresh record
 
-Skills are bundled into ONE canonical folder: `.claude/skills/` (repo-local,
-versioned with the repo) with a disabled pool in `.claude/skills-disabled/`.
-This manifest records provenance, license, refresh commands, the layer each skill
-lives in, and triage status. **Update this file BEFORE adding any skill** — the
-verify gate checks the shipped skill count against it.
+> Update this file BEFORE dropping a new skill folder (AGENTS.md standing rule 12).
 
-**Standing rules:**
-1. Skills are **repo-local** — never assume a global skills directory; repo docs
-   must never depend on globally-installed skills.
-2. A global layer is allowed as personal convenience only; keep global names
-   distinct from local ones (shadowing precedence differs per tool).
-3. Declare paths once in `kit.config.json` → `skillPaths`; register the same folder
-   per tool (see "Register per tool" below).
+## Canonical roots
 
-## Inventory (fill in for THIS project)
+Both roots are canonical per AGENTS.md: `.agent/skills/` **and** `.claude/skills/`.
+`.claude/skills-disabled/` is the inactive pool. Global skill dirs are personal
+convenience only and must not be required by repo docs.
 
-| Group | Count | Source | License | Layer | Triage |
-|---|---|---|---|---|---|
-| *(group 1 — e.g. bundled kit set shipped at init)* | MEASURE | MEASURE | MEASURE | local | ACTIVE |
-| *(group 2)* | MEASURE | MEASURE | MEASURE | local | ACTIVE/DISABLED |
+| Root | Top-level folders | Triage | Note |
+|---|---:|---|---|
+| `.agent/skills/` | 45 | ACTIVE | repo-local kit + project skills |
+| `.claude/skills/` | 101 | ACTIVE | repo-local kit + project skills; 43 names overlap with `.agent/skills` |
+| `.claude/skills-disabled/` | 13 | DISABLED | inactive pool, not counted as active |
 
-Active total: MEASURE · pool: MEASURE — keep these numbers true whenever you triage
-(move/delete skills); this manifest is the audit record. Optionally pin the dirs you
-care about with `doc-truth` claims (`exists:<skill-dir>`) in `kit.config.json`.
+Active top-level folders: **146** (45 + 101), with **43** duplicate names across
+roots; disabled pool **13**. No current `verify.mjs` gate checks this count —
+this manifest is the audit record, not a generated assertion.
 
-### Group members
+## New Scan2RAG skills (declared 2026-11-29)
 
-- `unslop`: <https://github.com/heydamir/unslop> · CC-BY-4.0 · commit `main` (2026-11-23) · Anti-slop frontend refinement, quiet chrome, redline pass for AI-generated UIs.
-- `ocr-processing`: Local custom skill · Apache-2.0 · PDF inspection, OpenCV, PaddleOCR, CER/WER evaluation.
-- `document-intelligence`: Local custom skill · Apache-2.0 · Vietnamese legal document hierarchy & temporal versioning.
-- `rag-advanced`: Local custom skill · Apache-2.0 · Hybrid Search, Reranking, LM Studio / Cloud routing, LangGraph.
+| Skill | Folder | Source | License | Triage |
+|---|---|---|---|---|
+| `ocr-quality-loop` | `.claude/skills/ocr-quality-loop/` | Local custom | Apache-2.0 | ACTIVE |
+| `canonical-source-fidelity` | `.claude/skills/canonical-source-fidelity/` | Local custom | Apache-2.0 | ACTIVE |
+| `acceptance-harness` | `.claude/skills/acceptance-harness/` | Local custom | Apache-2.0 | ACTIVE |
 
+### Group members (existing, notable)
 
-## Refresh / add skills
+- `unslop`: <https://github.com/heydamir/unslop> · CC-BY-4.0 · anti-slop frontend refinement.
+- `ocr-processing`: Local custom · Apache-2.0 · PDF inspection, OpenCV, PaddleOCR, CER/WER.
+- `document-intelligence`: Local custom · Apache-2.0 · Vietnamese legal hierarchy and temporal versioning.
+- `rag-advanced`: Local custom · Apache-2.0 · hybrid search, reranking, LM Studio/cloud routing.
 
-```bash
-# Example — pull an upstream skill set, diff, merge selectively:
-npx skills@latest add mattpocock/skills -a claude-code -y
-```
+## Refresh / add workflow
 
-Workflow for a new skill: add a row here first → drop the folder into
-`.claude/skills/` (or `skills-disabled/`) → run the project verify gate.
+1. Add a row to the table above and increment the honest count.
+2. Drop the folder into `.claude/skills/` (or `.claude/skills-disabled/`).
+3. If the skill is used by the pre-task checklist, add it to `.agent/rules/AUTO_AGENT_LOADING.md`.
+4. Run `node scripts/verify.mjs --fast` and `node scripts/verify.mjs --only doc-truth`.
 
-## Register per tool
-
-| Tool | Local (canonical) | Optional global layer |
-|---|---|---|
-| Claude Code | `.claude/skills/` — native | `~/.claude/skills/` — native |
-| OpenCode | `opencode.json` → `"skills": {"paths": [".claude/skills"]}` | append home path to the array |
-| ZCode | project scope | user scope — auto-discovered, project shadows user |
-| Antigravity | point the workspace skills dir at `.claude/skills/` | `~/.gemini/antigravity/skills/` — native |
+`kit.config.json → skillPaths` currently lists `.claude/skills`; `.agent/skills`
+is canonical per AGENTS.md but not yet registered there. Add it before relying
+on config-driven skill discovery.

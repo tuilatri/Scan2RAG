@@ -148,6 +148,7 @@ def stream_answer(base_url: str, query: str, api_key: str, timeout: int = 300) -
         "model": "unknown",
         "latency_ms": 0.0,
         "error": "",
+        "claim_verification": {},
     }
     started = time.perf_counter()
     request = urllib.request.Request(
@@ -179,9 +180,12 @@ def stream_answer(base_url: str, query: str, api_key: str, timeout: int = 300) -
                 if status and status not in result["statuses"]:
                     result["statuses"].append(status)
             elif kind == "done":
+                if event.get("answer"):
+                    result["answer"] = str(event["answer"])
                 result["provider"] = event.get("provider", "unknown")
                 result["model"] = event.get("model", "unknown")
                 result["latency_ms"] = float(event.get("latency_total_ms", 0.0))
+                result["claim_verification"] = event.get("claim_verification", {})
             elif kind == "error":
                 result["error"] = str(event.get("message", ""))
     if not result["latency_ms"]:
@@ -195,10 +199,14 @@ def norm_doc(value: Any) -> str:
 
 
 def token_present(token: str, answer: str) -> bool:
-    lowered = answer.lower()
-    if re.fullmatch(r"\d+(?:\.\d+)?", token):
-        return re.search(r"(?<![\d.])" + re.escape(token) + r"(?![\d.])", lowered) is not None
-    return token.lower() in lowered
+    normalized_answer = re.sub(r"(\d+),(\d+)", r"\1.\2", answer.lower())
+    normalized_token = re.sub(r"(\d+),(\d+)", r"\1.\2", token.lower())
+    if re.fullmatch(r"\d+(?:\.\d+)?", normalized_token):
+        return re.search(
+            r"(?<![\d.])" + re.escape(normalized_token) + r"(?![\d.])",
+            normalized_answer,
+        ) is not None
+    return normalized_token in normalized_answer
 
 
 def is_refusal(answer: str) -> bool:
@@ -212,6 +220,16 @@ def evaluate(question: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]
         answer_hit = is_refusal(answer)
     else:
         answer_hit = all(token_present(token, answer) for token in question["expected_answer_tokens"])
+
+    semantic_tokens = list(question.get("expected_answer_contains", []))
+    semantic_hit: bool | None = None
+    if semantic_tokens and not question["expect_refusal"]:
+        semantic_hit = all(
+            any(token_present(token, answer) for token in spec)
+            if isinstance(spec, list)
+            else token_present(spec, answer)
+            for spec in semantic_tokens
+        )
 
     citations = result["citations"]
     docs = [norm_doc(c.get("document_id")) for c in citations]
@@ -228,6 +246,7 @@ def evaluate(question: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]
 
     return {
         "answer_hit": bool(answer_hit),
+        "semantic_hit": semantic_hit,
         "citation_doc_hit": doc_hit,
         "citation_page_hit": page_hit,
         "refusal_marker": is_refusal(answer),
@@ -279,6 +298,7 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "questions": len(records),
         "answer_hit": ratio("answer_hit"),
+        "semantic_hit": ratio("semantic_hit"),
         "citation_doc_hit": ratio("citation_doc_hit"),
         "citation_page_hit": ratio("citation_page_hit"),
         "refusal_marker": ratio("refusal_marker"),
