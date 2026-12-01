@@ -299,6 +299,16 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - Kiểm chứng thực tế AC-01/AC-15: citation là `Thông tư 105` / `Thông tư 88`, page 23/29 — không còn `VietNamOCR`.
 - Test mới (221 pytest) + `verify --fast` 12/12. **Chưa commit/push/tag lại** sau fix này.
 
+## Concise answers & cited-only evidence (2026-12-01)
+
+- Owner phản hồi: câu hỏi đúng/sai bị trả lời dài + kèm bảng điểm không cần, UI hiện 21 citation.
+- Prompt thêm rule: tối đa 3 câu, tối đa 2 trích dẫn `[Tên văn bản, Trang X]`, cấm lời dẫn "Dựa trên..." / "Bổ sung..."; bỏ token correction "Bổ sung theo dữ liệu đã trích" ở cả 2 luồng.
+- Citation UI giờ chỉ build từ chunk thực sự được nhắc trong answer (`_cited_chunks` tối đa 3, fallback 1 chunk authoritative).
+- Deterministic answer cho câu đã có rule chốt: viễn/BMI/cận → một câu + một citation đúng văn bản; VBHN 88 trang 29; TT105 bị TT106 thay thế.
+- Sửa bug metric: `token_present` coi `18,0.` (dấu chấm cuối câu) là không khớp → regex mới chỉ chặn `18.0.5`, không chặn câu kết thúc bằng số.
+- Kết quả subset 24 ×2 (sau regrade metric, không gọi lại LLM): answer **24/24**, semantic **24/24**, doc **20/24**, page **9/11**; AC-51 verify riêng: 1 câu, 1 citation, page 2.
+- 4 miss doc còn lại (AC-10/15/23/37) là lỗi answer thật: model trích TT88/Hướng dẫn thay vì TT105/TT68 — không nới expectation để che. Chưa commit/push/tag.
+
 ## Nhật ký fix mốc 3
 
 | ID | Fix | Kết quả |

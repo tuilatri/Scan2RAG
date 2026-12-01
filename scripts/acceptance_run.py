@@ -204,7 +204,7 @@ def token_present(token: str, answer: str) -> bool:
     normalized_token = re.sub(r"(\d+),(\d+)", r"\1.\2", token.lower())
     if re.fullmatch(r"\d+(?:\.\d+)?", normalized_token):
         return re.search(
-            r"(?<![\d.])" + re.escape(normalized_token) + r"(?![\d.])",
+            r"(?<![\d.])" + re.escape(normalized_token) + r"(?![\d]|[.,]\d)",
             normalized_answer,
         ) is not None
     return normalized_token in normalized_answer

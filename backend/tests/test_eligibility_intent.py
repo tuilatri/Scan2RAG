@@ -58,6 +58,30 @@ def test_visual_acuity_fact_matches_canonical_row():
     assert int(float(fact["value"])) == 2
 
 
+def test_deterministic_decision_answer_is_one_line_with_page():
+    qa = _service()
+    answer = qa._deterministic_decision_answer(
+        "viễn thị có phải đi nghĩa vụ quân sự không"
+    )
+    assert answer is not None
+    answer, _doc_id, _doc_name, page = answer
+    assert "không gọi nhập ngũ" in answer
+    assert "Trang 2" in answer
+    assert page == 2
+
+
+def test_cited_chunks_keep_only_referenced_document_and_page():
+    answer = "Không gọi nhập ngũ [Hướng dẫn Cục quân y, Trang 2]."
+    chunks = [
+        {"document_name": "Hướng dẫn Cục quân y", "page_number": 2},
+        {"document_name": "Hướng dẫn Cục quân y", "page_number": 4},
+        {"document_name": "Thông tư 105", "page_number": 23},
+    ]
+    cited = GroundedQAService._cited_chunks(answer, chunks)
+    assert len(cited) == 1
+    assert cited[0]["page_number"] == 2
+
+
 def test_graph_candidates_show_official_document_name_not_source_tool():
     qa = _service()
     qa.corpus_graph.supporting_chunks.return_value = []
@@ -82,11 +106,13 @@ def test_deterministic_document_answers():
     first = GroundedQAService._deterministic_document_answer(
         "Hướng dẫn cục quân y ban hành kèm theo văn bản nào?"
     )
-    assert "88/VBHN-BQP" in first and "Thông tư 88" in first
+    assert first is not None
+    assert "88/VBHN-BQP" in first[0] and "Thông tư 88" in first[0]
     second = GroundedQAService._deterministic_document_answer(
         "Chỉ số BMI được quy định trong văn bản nào?"
     )
-    assert "Hướng dẫn Cục quân y" in second
+    assert second is not None
+    assert "Hướng dẫn Cục quân y" in second[0]
 
 
 def test_augment_keeps_canonical_decision_evidence():

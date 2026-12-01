@@ -45,6 +45,11 @@ def test_evaluate_accepts_equivalent_semantic_variants():
     assert evaluate(question, result)["semantic_hit"] is True
 
 
+def test_decimal_with_sentence_period_still_matches():
+    assert token_present("18,0", "BMI 18,0.") is True
+    assert token_present("18,0", "BMI 18.0.5") is False
+
+
 def test_number_boundary_still_enforced():
     assert token_present("4", "Cận thị -3D đến -4D được 4 điểm") is True
     assert token_present("14", "Cận thị -3D đến -4D được 4 điểm") is False
