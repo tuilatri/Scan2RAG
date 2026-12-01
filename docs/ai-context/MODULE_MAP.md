@@ -37,7 +37,8 @@
 | File | Lines | Role |
 |---|---:|---|
 | `backend/app/graph/corpus_graph.py` | 116 | Resolve typed rule chains from Qdrant anchors |
-| `backend/app/graph/eligibility_graph.py` | 155 | DOCX-sourced rule chain + deterministic `decide()`; inclusive BMI/visual-acuity boundaries; version note and evidence |
+| `backend/app/graph/eligibility_graph.py` | 265 | DOCX-sourced rule chain + `decide()`/`decide_multi()` for compound conditions; inclusive BMI/visual-acuity boundaries; version note and evidence |
+| `backend/app/graph/condition_parser.py` | 59 | Split compound queries into cận/viễn/loạn/BMI conditions; understands "3 độ" as "3D"; never assigns scores |
 
 ### `backend/app/guards/` — Deterministic pre-LLM guards
 
@@ -50,7 +51,7 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 834 | Retrieval → rerank → OCR repair → fidelity gate → deterministic decision/document answers → cited-only citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
+| `backend/app/services/qa_service.py` | 847 | Retrieval → rerank → OCR repair → fidelity gate → multi-condition deterministic decisions → cited-only citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
 | `backend/app/grounding/claim_verifier.py` | 45 | Extract numeric/document claims from answers and compare with cited chunks |
 | `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
 | `scripts/acceptance_run.py` | 430 | 52-question harness with sentence-safe decimal tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |

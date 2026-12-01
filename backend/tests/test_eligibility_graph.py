@@ -3,6 +3,20 @@ import json
 from app.graph.eligibility_graph import EligibilityGraph
 
 
+def test_decide_multi_compound_query():
+    graph = EligibilityGraph.build()
+    result = graph.decide_multi(
+        "thế cận thị 3 độ và loạn thị 3 độ và BMI hơn 30 thì sao?"
+    )
+    assert result["disqualified"] is True
+    statuses = {
+        (item["condition"], item["status"]) for item in result["decisions"]
+    }
+    assert ("myopia", "disqualified") in statuses
+    assert ("bmi", "disqualified") in statuses
+    assert ("astigmatism", "undecided_missing_fact") in statuses
+
+
 def _graph(tmp_path):
     facts = tmp_path / "facts.json"
     rules = tmp_path / "rules.json"

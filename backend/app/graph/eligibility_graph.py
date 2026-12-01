@@ -12,6 +12,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from app.graph.condition_parser import condition_label, parse_conditions
+
 ROOT = Path(__file__).resolve().parents[3]
 FACTS = ROOT / "data" / "canonical" / "medical_scores_docx.json"
 RULES = ROOT / "data" / "canonical" / "medical_scores.json"
@@ -50,6 +52,120 @@ class EligibilityGraph:
             if needle in lowered:
                 return kind
         return None
+
+    def decide_multi(self, query: str) -> dict[str, Any]:
+        """Return a decision for every condition present in a compound query."""
+        conditions = parse_conditions(query)
+        if not conditions:
+            return {"decided": False, "reason": "no recognized condition", "decisions": []}
+
+        decisions: list[dict[str, Any]] = []
+        disqualified: list[dict[str, Any]] = []
+        for condition in conditions:
+            value = condition.value
+            if condition.kind == "myopia":
+                if value is not None and value > 1.5:
+                    decision = self._disqualify(condition, "cận thị lớn hơn 1,5 diop")
+                else:
+                    decision = {
+                        "decided": False,
+                        "condition": condition.kind,
+                        "value": value,
+                        "status": "undecided_missing_value",
+                        "reason": "không đủ mức độ cận thị để chốt loại",
+                    }
+            elif condition.kind == "hyperopia":
+                decision = self._disqualify(condition, "viễn thị các mức độ")
+            elif condition.kind == "bmi":
+                if (
+                    condition.direction == "dưới"
+                    and value is not None
+                    and value <= 18.0
+                ) or (
+                    condition.direction == "trên"
+                    and value is not None
+                    and value >= 29.9
+                ):
+                    decision = self._disqualify(condition, "BMI ngoài ngưỡng 18,0–29,9")
+                else:
+                    decision = {
+                        "decided": False,
+                        "condition": condition.kind,
+                        "value": value,
+                        "status": "undecided_missing_value",
+                        "reason": "không đủ ngưỡng BMI để chốt loại",
+                    }
+            elif condition.kind == "astigmatism":
+                facts = self.supporting_facts("loạn thị")
+                exact = [
+                    fact for fact in facts
+                    if "loạn thị" in str(fact.get("condition", "")).lower()
+                    and fact.get("value") == value
+                ]
+                if exact:
+                    decision = {
+                        "decided": True,
+                        "condition": condition.kind,
+                        "value": value,
+                        "status": "scored",
+                        "conclusion": f"{int(float(exact[0]['value']))} điểm",
+                        "reason": "canonical DOCX",
+                        "fact_ids": [exact[0].get("id")],
+                        "pages": [exact[0].get("page")],
+                    }
+                else:
+                    decision = {
+                        "decided": False,
+                        "condition": condition.kind,
+                        "value": value,
+                        "status": "undecided_missing_fact",
+                        "reason": "chưa đủ fact canonical cho loạn thị ở mức này",
+                    }
+            else:
+                decision = {
+                    "decided": False,
+                    "condition": condition.kind,
+                    "value": value,
+                    "status": "not_eligibility_condition",
+                    "reason": "không phải điều kiện loại",
+                }
+
+            if decision.get("decided") and DISQUALIFY_HINT in str(decision.get("conclusion", "")):
+                disqualified.append(decision)
+            decisions.append(decision)
+
+        if disqualified:
+            return {
+                "decided": True,
+                "disqualified": True,
+                "conclusion": DISQUALIFY_HINT,
+                "reason": "; ".join(
+                    str(item.get("reason", "")) for item in disqualified
+                ),
+                "decisions": decisions,
+                "pages": [2],
+                "version_note": VERSION_NOTE,
+            }
+        return {
+            "decided": False,
+            "disqualified": False,
+            "conclusion": "chưa đủ dữ liệu để kết luận",
+            "decisions": decisions,
+            "version_note": VERSION_NOTE,
+        }
+
+    def _disqualify(self, condition: Any, reason: str) -> dict[str, Any]:
+        return {
+            "decided": True,
+            "condition": condition.kind,
+            "value": condition.value,
+            "label": condition_label(condition),
+            "status": "disqualified",
+            "conclusion": f"{DISQUALIFY_HINT} ({reason})",
+            "reason": reason,
+            "fact_ids": [],
+            "pages": [2],
+        }
 
     def decide(self, query: str) -> dict[str, Any]:
         """Return a deterministic decision, or decided=False when data is missing."""

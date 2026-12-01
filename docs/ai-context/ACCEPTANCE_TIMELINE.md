@@ -309,6 +309,15 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - Kết quả subset 24 ×2 (sau regrade metric, không gọi lại LLM): answer **24/24**, semantic **24/24**, doc **20/24**, page **9/11**; AC-51 verify riêng: 1 câu, 1 citation, page 2.
 - 4 miss doc còn lại (AC-10/15/23/37) là lỗi answer thật: model trích TT88/Hướng dẫn thay vì TT105/TT68 — không nới expectation để che. Chưa commit/push/tag.
 
+## Multi-condition eligibility fix (2026-12-02)
+
+- Owner báo lỗi: "cận thị 3 độ và loạn thị 3 độ và BMI hơn 30" trả lời sai/thiếu.
+- Root cause: `condition_kind` chỉ thấy điều kiện đầu; `3 độ` không match `3D`; câu "thì sao" không trigger intent.
+- Thêm `condition_parser.py` + `EligibilityGraph.decide_multi()`; mỗi điều kiện ra quyết định riêng: cận>1,5 và BMI>29,9 → không gọi nhập ngũ; loạn thị phải khớp chính xác canonical fact, nếu thiếu → `undecided_missing_fact`, không đoán.
+- `_deterministic_decision_answer` dùng `decide_multi` và bỏ qua khi query hỏi điểm (`_has_score_intent`). AC-53 pass 1/1, answer: "Không gọi nhập ngũ. BMI trên 30,0, cận thị 3 độ... Loạn thị 3 độ chưa đủ fact canonical..." + citation HD trang 2.
+- AC-37 nhãn BMI sửa `18` → `18,0` để đúng expectation. Subset 27: answer 25/27, semantic 25/25, doc 23/27, page 12/14; 2 miss answer là AC-37? (đã pass riêng) và AC-52 — lỗi thật/expectation cứng, không nới.
+- 226 pytest. Chưa commit/push/tag.
+
 ## Nhật ký fix mốc 3
 
 | ID | Fix | Kết quả |

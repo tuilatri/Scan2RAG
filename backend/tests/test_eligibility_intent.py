@@ -58,6 +58,19 @@ def test_visual_acuity_fact_matches_canonical_row():
     assert int(float(fact["value"])) == 2
 
 
+def test_deterministic_multi_condition_answer_does_not_invent_loi_thi():
+    qa = _service()
+    query = "thế cận thị 3 độ và loạn thị 3 độ và BMI hơn 30 thì sao?"
+    answer, doc_id, _doc_name, page = qa._deterministic_decision_answer(query)
+    assert "không gọi nhập ngũ" in answer
+    assert "cận thị 3 độ" in answer
+    assert "BMI" in answer and "30" in answer
+    assert "chưa đủ fact canonical" in answer
+    assert "không cho điểm" not in answer
+    assert page == 2
+    assert doc_id == "hướng_dẫn_cục_quân_y"
+
+
 def test_deterministic_decision_answer_is_one_line_with_page():
     qa = _service()
     answer = qa._deterministic_decision_answer(

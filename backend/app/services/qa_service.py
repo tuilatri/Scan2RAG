@@ -198,37 +198,55 @@ class GroundedQAService:
     def _deterministic_decision_answer(
         self, query: str
     ) -> tuple[str, str, str, int] | None:
-        """Use the canonical rule decision when decisive — one line, one citation."""
-        if not self._has_eligibility_intent(query):
+        """Compose one concise answer from all conditions in a compound query."""
+        if self._has_score_intent(query):
             return None
-        decision = self.eligibility_graph.decide(query)
-        conclusion = str(decision.get("conclusion", ""))
-        if not decision.get("decided") or "không gọi nhập ngũ" not in conclusion:
+        decision = self.eligibility_graph.decide_multi(query)
+        if not decision.get("disqualified"):
             return None
-        condition = str(decision.get("condition", ""))
-        value = decision.get("value")
-        if condition == "bmi" and value is not None:
-            formatted = f"{float(value):.1f}".replace(".", ",")
-            return (
-                f"Không gọi nhập ngũ đối với công dân có chỉ số BMI {formatted}. "
-                "[Hướng dẫn Cục quân y, Trang 2]",
-                "hướng_dẫn_cục_quân_y",
-                "Hướng dẫn Cục quân y",
-                2,
-            )
-        if "cận thị" in query.lower():
-            return (
-                f"{conclusion}. [Thông tư 68, Trang 2]",
-                "thông_tư_68",
-                "Thông tư 68",
-                2,
-            )
-        return (
-            f"{conclusion}. [Hướng dẫn Cục quân y, Trang 2]",
-            "hướng_dẫn_cục_quân_y",
-            "Hướng dẫn Cục quân y",
-            2,
+
+        decisions = list(decision.get("decisions", []))
+        disqualified = [
+            item for item in decisions if item.get("status") == "disqualified"
+        ]
+        undecided = [
+            item for item in decisions
+            if item.get("status") == "undecided_missing_fact"
+        ]
+
+        labels: list[str] = []
+        for item in disqualified:
+            kind = str(item.get("condition"))
+            value = item.get("value")
+            if kind == "myopia" and value is not None:
+                labels.append(f"cận thị {value:g} độ")
+            elif kind == "bmi" and value is not None:
+                labels.append(str(item.get("label") or f"BMI {value:g}"))
+            elif kind == "hyperopia":
+                labels.append("viễn thị các mức độ")
+            else:
+                labels.append(str(item.get("label") or kind))
+
+        notes = ""
+        for item in undecided:
+            value = item.get("value")
+            label = f"loạn thị {value:g} độ" if value is not None else "loạn thị"
+            notes += f" {label.capitalize()} chưa đủ fact canonical để xác định điểm."
+
+        answer = (
+            f"Không gọi nhập ngũ. {', '.join(labels)} "
+            "thuộc trường hợp không gọi nhập ngũ."
+            f"{notes} [Hướng dẫn Cục quân y, Trang 2]"
         )
+
+        only_myopia = (
+            len(disqualified) == 1
+            and str(disqualified[0].get("condition")) == "myopia"
+            and not undecided
+        )
+        if only_myopia:
+            return answer, "thông_tư_68", "Thông tư 68", 2
+        return answer, "hướng_dẫn_cục_quân_y", "Hướng dẫn Cục quân y", 2
 
     @staticmethod
     def _deterministic_document_answer(

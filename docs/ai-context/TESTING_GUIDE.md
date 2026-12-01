@@ -6,7 +6,7 @@
 
 | Metric | Measured Value |
 |---|---|
-| Collected pytest items | 224 |
+| Collected pytest items | 226 |
 | Backend test files | 48 |
 | Frontend Vitest items | 32 |
 | Frontend test files | 4 |

@@ -855,6 +855,27 @@
         "loại 1"
       ],
       "expect_refusal": false
+    },
+    {
+      "id": "AC-53",
+      "query": "thế cận thị 3 độ và loạn thị 3 độ và BMI hơn 30 thì sao?",
+      "expected_answer_tokens": [
+        "không gọi nhập ngũ"
+      ],
+      "expected_answer_contains": [
+        "không gọi nhập ngũ",
+        [
+          "chưa đủ fact canonical",
+          "chưa đủ dữ liệu canonical"
+        ]
+      ],
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expect_refusal": false
     }
   ]
 }
