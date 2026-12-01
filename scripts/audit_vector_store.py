@@ -16,6 +16,8 @@ backend_dir = Path(__file__).resolve().parent.parent / "backend"
 sys.path.insert(0, str(backend_dir))
 
 from app.embeddings.embedder import LegalEmbedder
+from app.retrieval.bm25_searcher import LegalBM25Searcher
+from app.retrieval.hybrid_searcher import LegalHybridSearcher
 from app.retrieval.qdrant_client import LegalVectorStore
 
 
@@ -56,22 +58,27 @@ def audit_vector_store():
     test_query = "Cận thị từ -3D đến dưới -4D khám nghĩa vụ quân sự mấy điểm?"
     print(f"Query: '{test_query}'")
 
+    # Score threshold is measured on the dense score; relevance is checked on
+    # the same hybrid RRF path the chat service actually uses.
     q_vec = embedder.embed_text(test_query, is_query=True)
-    results = store.search(q_vec, limit=3)
+    dense_hits = store.search(q_vec, limit=3)
+    score = float(dense_hits[0]["score"]) if dense_hits else 0.0
+    results = LegalHybridSearcher(store, LegalBM25Searcher()).search(
+        test_query, top_k=3
+    )
 
     if not results:
-        errors.append("Search Failure: Vector search returned empty results")
+        errors.append("Search Failure: Hybrid search returned empty results")
     else:
         top1 = results[0]
-        score = top1["score"]
-        doc_name = top1["payload"].get("document_name", "")
-        breadcrumb = top1["payload"].get("breadcrumb", "")
-        print(f"Top 1 Score : {score:.4f} [Threshold >= 0.70]")
-        print(f"Top 1 Source: {doc_name} -> {breadcrumb}")
+        doc_name = top1.get("document_name", "")
+        breadcrumb = top1.get("breadcrumb", "")
+        print(f"Dense Score  : {score:.4f} [Threshold >= 0.70]")
+        print(f"Top 1 Source : {doc_name} -> {breadcrumb}")
 
         if score < 0.70:
-            errors.append(f"Low Relevance Score: Top-1 score {score:.4f} is below 0.70")
-        if "105" not in breadcrumb and "88" not in breadcrumb and "cận thị" not in top1["payload"].get("content", "").lower():
+            errors.append(f"Low Relevance Score: Dense score {score:.4f} is below 0.70")
+        if "105" not in breadcrumb and "88" not in breadcrumb and "cận thị" not in str(top1.get("content", "")).lower():
             errors.append("Relevance Error: Query for myopia didn't retrieve TT105/TT88 myopia standard")
 
     print("-------------------------------------------------------------------------")

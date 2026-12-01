@@ -10,7 +10,7 @@
 | File | Lines | Role |
 |---|---:|---|
 | `backend/app/ingestion/image_preprocessor.py` | 85 | OpenCV deskew, denoise, adaptive thresholding |
-| `backend/app/ingestion/ocr_engine.py` | 65 | PaddleOCR Vietnamese text detection & recognition |
+| `backend/app/ingestion/ocr_engine.py` | 66 | PaddleOCR Vietnamese text detection & recognition; pre-imports torch to avoid shm.dll WinError 127 |
 | `backend/app/ingestion/pdf_inspector.py` | 79 | PyMuPDF text/scan inspection & page metadata |
 | `backend/app/ingestion/pdf_renderer.py` | 29 | PyMuPDF high-DPI page rendering to PNG/bytes |
 | `backend/app/ingestion/structure_parser.py` | 164 | Legal hierarchy parser (Chương - Điều - Khoản - Điểm) |
@@ -19,7 +19,7 @@
 | `backend/app/ingestion/vlm_rectifier.py` | 149 | Multi-modal VLM table rectification with Counter safeguard |
 | `backend/app/ingestion/table_structure.py` | 69 | Header-aware score-column parsing + standalone OCR score rows (inspired by SLANet layer) |
 | `backend/app/ingestion/vietnamese_corrector.py` | 92 | Deterministic OCR correction with phrase-level passes and curated dictionary (inspired by ProtonX, not the model) |
-| `backend/app/ingestion/correction_dictionary.json` | 38 | Tracked domain pairs + identity locks for protected legal phrases |
+| `backend/app/ingestion/correction_dictionary.json` | 39 | Tracked domain pairs + identity locks for protected legal phrases |
 | `backend/app/ingestion/ocr_pipeline.py` | 45 | Adapter: preprocess → OCR → correct → structure; engine swappable |
 
 ### `backend/app/agents/` — LangGraph compare workflow (additive)
@@ -50,15 +50,28 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 665 | Hybrid retrieval → rerank → OCR repair → deterministic canonical answers → citations → SSE; eligibility graph built by default; scope guard; statutory notes; claim-verification metadata |
+| `backend/app/services/qa_service.py` | 723 | Hybrid retrieval → rerank → OCR repair → fidelity gate → deterministic answers → citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
 | `backend/app/grounding/claim_verifier.py` | 45 | Extract numeric/document claims from answers and compare with cited chunks |
-| `scripts/acceptance_run.py` | 429 | 52-question harness with decimal-normalized tokens, semantic-hit with equivalent variants, repaired `done.answer`, and claim-verification capture |
+| `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
+| `scripts/acceptance_run.py` | 430 | 52-question harness with decimal-normalized tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
+| `scripts/apply_authority_tiers.py` | 48 | Attach source_tier/verification_status to processed nodes from canonical DOCX facts |
+| `scripts/review_unverified_tables.py` | 86 | Build human review queue for 60 tables without canonical facts, with page evidence images |
+| `scripts/freeze_verification_snapshot.py` | 72 | Freeze hash of processed files, Qdrant points and LM models for a verifiable baseline |
+| `scripts/audit_text_fidelity.py` | 125 | Full text audit + owner-attestation awareness (`OWNER_VERIFIED` verdict) |
+| `scripts/apply_owner_review.py` | 66 | Apply owner manual sign-off to 709 nodes; records reviewer=owner + reviewed_at, never fakes per-row human review |
+| `scripts/resolve_table_debt.py` | 64 | Represent merged/empty cells as `—` with number-lock; 53 tables changed, 57 skipped |
+| `scripts/fix_invalid_score_cells.py` | 83 | Correct 6 OCR `9→6` cells from page images + canonical DOCX; add 2 owner-reviewed shifted exceptions |
+| `scripts/refresh_benchmark_truth.py` | 53 | Mirror OCR/Gemini benchmark artifacts from current corpus truth |
+| `scripts/audit_vector_store.py` | 77 | Gates dense score ≥0.70 and hybrid Top-1 relevance (production path) |
+| `scripts/audit_index_consistency.py` | 86 | Chunk/BM25/Qdrant consistency with 3 critical-rule anchors accounted |
+| `scripts/review_text_lines.py` | 90 | Build human review queue for 646 high-risk text lines; downgrade TT88 auto-Tier A |
+| `scripts/check_qdrant.py` | 32 | Point-count gate; updated 7266→7295 after 2026-12-01 re-bake |
 
 ### `backend/app/retrieval/` — Vector + BM25 + rerank
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/retrieval/hybrid_searcher.py` | 208 | Dense Qdrant + sparse BM25 via RRF; `table_chunks_for(document_id)`; carries `superseded_by`/`effective_date` |
+| `backend/app/retrieval/hybrid_searcher.py` | 216 | Dense Qdrant + sparse BM25 via RRF; `table_chunks_for(document_id)`; carries `source_tier`/`verification_status`, `superseded_by`/`effective_date` |
 | `backend/app/retrieval/reranker.py` | 92 | Cross-encoder; boosts score tables, and first-window table on location questions |
 | `backend/app/retrieval/qdrant_client.py` | 125 | Remote Qdrant client with local disk DEGRADED fallback |
 

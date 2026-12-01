@@ -11,6 +11,8 @@ CHUNK = {
     "content": "Cận thị từ -3D đến dưới -4D | 4 điểm",
     "breadcrumb": "Thông tư 105 > Chương V > Bảng phụ lục",
     "page_number": 23,
+    "source_tier": "A",
+    "verification_status": "verified_canonical_docx",
 }
 
 
@@ -38,8 +40,9 @@ def test_refusal_with_evidence_is_regenerated_once():
 def test_refusal_without_evidence_is_kept():
     service, router = _service([], [REFUSAL])
     result = service.answer_query("Câu hỏi ngoài phạm vi")
-    assert result["answer"] == REFUSAL
-    assert router.generate.call_count == 1
+    assert result["provider"] == "fidelity_gate"
+    assert result["answer"] != REFUSAL
+    assert router.generate.call_count == 0
 
 
 def test_regeneration_is_bounded():

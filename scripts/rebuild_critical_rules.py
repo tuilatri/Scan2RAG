@@ -183,6 +183,8 @@ def main() -> int:
             "article_id": "",
             "is_superseded": False,
             "is_consolidated": False,
+            "source_tier": "A",
+            "verification_status": "verified_canonical_rule",
             "superseded_by": None,
             "effective_date": None,
         }

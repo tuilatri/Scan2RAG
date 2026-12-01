@@ -13,6 +13,12 @@ from typing import Any
 from app.agents.planner import DOCUMENT_TOKENS
 from app.graph.corpus_graph import CorpusGraph
 from app.graph.eligibility_graph import EligibilityGraph
+from app.grounding.authority_gate import (
+    FIDELITY_CAVEAT_PREFIX,
+    FIDELITY_REFUSAL_MESSAGE,
+    gate_answer,
+    gate_context,
+)
 from app.grounding.claim_verifier import verify_claims, verify_evidence_claims
 from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE, is_out_of_scope
 from app.llm.prompt_templates import STRICT_LEGAL_SYSTEM_PROMPT, GroundedPromptBuilder
@@ -266,6 +272,8 @@ class GroundedQAService:
                     "content": f"{fact.get('condition')} = {int(float(fact.get('value', 0)))} điểm",
                     "document_id": fact.get("document_id", ""),
                     "document_name": fact.get("document_name", "VietNamOCR DOCX"),
+                    "source_tier": "A",
+                    "verification_status": "verified_canonical_docx",
                     "page_number": int(fact.get("page") or 0),
                     "page_numbers": [int(fact["page"])] if fact.get("page") else [],
                     "is_table": True,
@@ -284,6 +292,8 @@ class GroundedQAService:
                     ),
                     "document_id": "hướng_dẫn_cục_quân_y",
                     "document_name": "Hướng dẫn Cục quân y",
+                    "source_tier": "A",
+                    "verification_status": "verified_canonical_rule",
                     "page_number": rule_pages[0],
                     "page_numbers": rule_pages,
                     "is_table": False,
@@ -300,6 +310,8 @@ class GroundedQAService:
                 "content": payload.get("content", ""),
                 "document_id": payload.get("document_id", ""),
                 "document_name": payload.get("document_name", ""),
+                "source_tier": payload.get("source_tier", "B"),
+                "verification_status": payload.get("verification_status", "pending_signoff"),
                 "page_number": page_numbers[0] if page_numbers else 0,
                 "page_numbers": page_numbers,
                 "is_table": bool(payload.get("is_table", False)),
@@ -469,6 +481,8 @@ class GroundedQAService:
                 "citations": [{
                     "document_id": "hướng_dẫn_cục_quân_y",
                     "document_name": "Hướng dẫn Cục quân y",
+                    "source_tier": "A",
+                    "verification_status": "verified_canonical_rule",
                     "page_number": 2,
                     "breadcrumb": "Hướng dẫn Cục quân y > Mục I",
                 }],
@@ -500,6 +514,21 @@ class GroundedQAService:
             query, normalized_query, top_chunks, top_k_retrieval, top_k_rerank
         )
         top_chunks = self._sanitize_chunks(top_chunks)
+        context_gate = gate_context(query, top_chunks)
+        if context_gate["passed"] is False:
+            return {
+                "query": query,
+                "answer": FIDELITY_REFUSAL_MESSAGE,
+                "citations": [],
+                "provider": "fidelity_gate",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": round(latency_retrieval_ms, 1),
+                "latency_rerank_ms": round(latency_rerank_ms, 1),
+                "latency_total_ms": round((time.time() - t_start) * 1000, 1),
+                "claim_verification": {"passed": False, "checked": 0, "missing": []},
+                "fidelity_gate": context_gate,
+            }
 
         # 3. Format Structured Citations
         citations = []
@@ -562,6 +591,16 @@ class GroundedQAService:
 
         latency_total_ms = (time.time() - t_start) * 1000
         answer = self._repair_answer(llm_result.get("content", ""))
+        answer_gate = gate_answer(answer, top_chunks)
+        if answer_gate["passed"] is False:
+            answer = (
+                answer
+                + "\n\n"
+                + FIDELITY_CAVEAT_PREFIX
+                + str(answer_gate.get("reason", ""))
+                + "; thiếu nguồn cho: "
+                + ", ".join(str(item) for item in answer_gate.get("missing", []))
+            )
         claim_verification = verify_evidence_claims(answer, top_chunks)
 
         return {
@@ -575,6 +614,7 @@ class GroundedQAService:
             "latency_rerank_ms": round(latency_rerank_ms, 1),
             "latency_total_ms": round(latency_total_ms, 1),
             "claim_verification": claim_verification,
+            "fidelity_gate": answer_gate,
         }
 
     def _scope_refusal_stream(self) -> Any:
@@ -623,6 +663,8 @@ class GroundedQAService:
             citations = [{
                 "document_id": "hướng_dẫn_cục_quân_y",
                 "document_name": "Hướng dẫn Cục quân y",
+                "source_tier": "A",
+                "verification_status": "verified_canonical_rule",
                 "page_number": 2,
                 "breadcrumb": "Hướng dẫn Cục quân y > Mục I",
             }]
@@ -653,6 +695,12 @@ class GroundedQAService:
             query, normalized_query, top_chunks, top_k_retrieval, top_k_rerank
         )
         top_chunks = self._sanitize_chunks(top_chunks)
+        context_gate = gate_context(query, top_chunks)
+        if context_gate["passed"] is False:
+            yield f"data: {json.dumps({'event': 'status', 'status': 'fidelity_gate'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': FIDELITY_REFUSAL_MESSAGE}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'done', 'answer': FIDELITY_REFUSAL_MESSAGE, 'provider': 'fidelity_gate', 'model': 'rule-based', 'complexity': 'simple', 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': False, 'checked': 0, 'missing': []}, 'fidelity_gate': context_gate}, ensure_ascii=False)}\n\n"
+            return
 
         # 3. Format Citations
         citations = []
@@ -719,15 +767,25 @@ class GroundedQAService:
         latency_total_ms = (time.time() - t_start) * 1000
 
         # Yield done event
+        answer = self._repair_answer("".join(emitted_tokens))
+        answer_gate = gate_answer(answer, top_chunks)
+        if answer_gate["passed"] is False:
+            caveat = (
+                "\n\n" + FIDELITY_CAVEAT_PREFIX + str(answer_gate.get("reason", ""))
+                + "; thiếu nguồn cho: "
+                + ", ".join(str(item) for item in answer_gate.get("missing", []))
+            )
+            answer += caveat
+            yield f"data: {json.dumps({'event': 'status', 'status': 'fidelity_gate'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': caveat}, ensure_ascii=False)}\n\n"
         done_payload = {
             "event": "done",
-            "answer": self._repair_answer("".join(emitted_tokens)),
+            "answer": answer,
             "provider": last_meta.get("provider", "unknown"),
             "model": last_meta.get("model", "unknown"),
             "complexity": complexity,
             "latency_total_ms": round(latency_total_ms, 1),
-            "claim_verification": verify_evidence_claims(
-                "".join(emitted_tokens), top_chunks
-            ),
+            "claim_verification": verify_evidence_claims(answer, top_chunks),
+            "fidelity_gate": answer_gate,
         }
         yield f"data: {json.dumps(done_payload, ensure_ascii=False)}\n\n"

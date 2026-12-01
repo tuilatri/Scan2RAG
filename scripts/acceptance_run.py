@@ -186,6 +186,7 @@ def stream_answer(base_url: str, query: str, api_key: str, timeout: int = 300) -
                 result["model"] = event.get("model", "unknown")
                 result["latency_ms"] = float(event.get("latency_total_ms", 0.0))
                 result["claim_verification"] = event.get("claim_verification", {})
+                result["fidelity_gate"] = event.get("fidelity_gate", {})
             elif kind == "error":
                 result["error"] = str(event.get("message", ""))
     if not result["latency_ms"]:
@@ -356,7 +357,7 @@ def run_qdrant() -> dict[str, Any]:
         "exit_code": process.returncode,
         "pass": process.returncode == 0 and "RESULT: PASS" in output,
         "points": int(match.group(1)) if match else None,
-        "expected_points": 7263,
+        "expected_points": 7335,  # 7338 total minus 3 critical-rule anchors
         "output_tail": output[-1200:],
     }
 

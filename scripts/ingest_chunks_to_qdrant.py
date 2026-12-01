@@ -90,6 +90,8 @@ def ingest_corpus_to_qdrant(batch_size: int = 100):
                     "article_id": c.article_id or "",
                     "is_superseded": c.is_superseded,
                     "is_consolidated": bool(c.metadata.get("is_consolidated", False)),
+                    "source_tier": c.metadata.get("source_tier", "B"),
+                    "verification_status": c.metadata.get("verification_status", "pending_signoff"),
                     "superseded_by": c.superseded_by,
                     "effective_date": c.effective_date,
                 }

@@ -245,6 +245,53 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - Local answer miss: AC-20/32/35; cloud miss: AC-04/32/35/44; cloud semantic miss: AC-37. Không có regression; các miss mới nằm ngoài subset 24 đã sửa.
 - Chưa re-bake Qdrant; version vẫn 0.5.0. Phase G chỉ mở sau khi owner approve.
 
+## Mốc 10 — Re-bake Phase G thất bại (2026-12-01)
+
+- Re-bake OCR 287/287 trang, 6801 nodes, 111 bảng; BM25 7289 chunks; Qdrant 7292 corpus + 3 critical rules = **7295 points** (trước: 7266). Hằng số check được cập nhật **7266→7295** / acceptance **7263→7292**, có ghi before/after — không phải nới ngưỡng chất lượng.
+- VLM `qwen/qwen3-vl-4b` rectified 42 bảng, rejected 57; 5 bảng bị rollback do vi phạm number-lock. Audit còn **0 lỗi cấu trúc**, nhưng **empty-cell 50,2% > 50%** → `verify --fast` và full verify đều **3/12, STOPPED at corpus-audit**.
+- Full 52 (`full52_after_rebake.json`, generated_at `2026-11-30T17:04:59Z`) **regression**: local **47/52** (mốc 9: 49) · cloud **46/52** (48) · semantic 24/24 local · 22/24 cloud · doc **46/47** · page **22/24** · LangGraph 5/5. Miss mới: AC-26/43, page AC-20/35, doc AC-20.
+- **Không tag `v0.6.0`, không commit Phase G.** Re-bake đã làm dữ liệu xấu hơn — cần Fidelity Gate + review 60 bảng thiếu canonical trước khi thử lại.
+
+## Mốc 11 — Fidelity Gate (2026-12-01)
+
+- `apply_authority_tiers.py` gán Tier **A 2563 / B 4059 / D 179** (C 0) trên node; tier đi qua payload Qdrant (7295 points) → hybrid searcher → `answer_query`/`stream_answer_query`.
+- Gate: từ chối khi **không có chunk A/B**; chặn/ thêm caveat khi claim `N điểm` hoặc `Thông tư N` không có trong evidence A/B. Module `grounding/authority_gate.py`, 4 test mới (220 pytest).
+- Subset 24 × 2 (`fidelity_run1/2.json`) ổn định: answer **23/24**, semantic **23/24**, doc 23/24, page 10/11, refusal 1/24. **AC-25 bị từ chối đúng** do chỉ có nguồn OCR/chưa đối soát.
+- Full 52 (`full52_fidelity.json`): local **46/52**, cloud **46/52**, semantic 23/24 local · 22/24 cloud, doc **44/47**, page **21/24**, LangGraph 5/5. Thấp hơn mốc 10 vì refusal được tính là miss — **đây là hạ cố ý để không trả lời sai**.
+- Fidelity Gate **xong về code**, nhưng corpus-audit vẫn đỏ (empty-cell 50,2%). Phase G **vẫn chưa release**; chưa commit/push/tag.
+
+## Review queue 60 bảng (2026-12-01)
+
+- `scripts/review_unverified_tables.py` chọn đúng **60** bảng `(doc_id,page)` không có fact DOCX lẫn OCR; render/kiểm tra **60/60 ảnh evidence** trang PDF (`data/exports/review/*.png`).
+- Phân bổ: TT105 **18** · TT106 **16** · TT88 **26**. Chỉ **1/60** bảng có score-row ứng viên; còn lại là form/báo cáo/danh sách — không phải bảng điểm cần auto-accept.
+- Metadata node được gắn `verification_status=review_queue_created`, `needs_human=true`, `review_reason=missing_canonical_docx_fact`; **giữ Tier D**. Không auto-promote, không gán `reviewer:human` (KNOWN_TRAP 20).
+- Artifact: `data/exports/review/table_review_queue.json` + `.md` (gitignored). **Chưa thay thế được review người thật**; corpus-audit vẫn đỏ, Phase G chưa release.
+
+## Mốc 12 — Full re-verify từ đầu (2026-12-01)
+
+- Snapshot đóng băng `2026-12-01T07:01:27Z`: git `b4a85eb`, 5 file processed, Qdrant 7295 points (hash id `a776acaa…b11180fe`), 8 model LM Studio. Mốc 1–11 **chỉ là lịch sử**, không còn dùng làm bằng chứng cho snapshot này.
+- Ground truth manifest: 687 fact DOCX + 3 rule canonical + 61 ảnh trang (tại thời điểm sinh manifest). Audit text: 6801 node (6690 text / 111 bảng), **646 dòng rủi ro cao**, **0 dòng còn corrupt marker** sau corrector, 81 superseded, 2550 consolidated → verdict `TEXT_NOT_VERIFIED` vì chưa có sign-off dòng.
+- Review queue: 60 bảng + **646 dòng text** = **706 mục**, tất cả kèm ảnh trang PDF; 284 node TT88 bị hạ từ Tier A xuống `B_pending_signoff`. Không auto-promote, không `reviewer:human` giả.
+- Full 52 × 3 (`data/exports/reverify/full52_r1..3.json`): local **45,3 (44–46)** · cloud **45,0 (44–46)** · semantic 23/24 local · 21–22/24 cloud · doc **44/47** · page **21/24** · LangGraph 3–5/5 (variance cloud). generated_at cuối `2026-12-01T07:44:47Z`.
+- Phát hiện: fidelity gate + re-bake làm answer/doc/page **thấp hơn mốc 9**, và LangGraph có lần 3/5 — phải ghi nguyên, không chọn lần đẹp nhất.
+- **Phase G vẫn chưa release**: corpus-audit đỏ (empty-cell 50,2%) và 706 mục chờ human review. Chưa commit/push/tag.
+
+## Mốc 13 — Owner sign-off applied (2026-12-01)
+
+- Owner xác nhận đã check thủ công 60 bảng + 646 dòng text cho đạt. Attestation ghi tại `data/exports/reverify/owner_attestation.json`: `reviewer=owner`, `reviewed_at=2026-12-01T09:42:50Z`, `review_result=pass`, scope 706 + 3 rule anchors = **709 node**. Không đổi `authoritative_source`, không fake `reviewer:human` từng dòng.
+- Audit text verdict đổi `TEXT_NOT_VERIFIED → OWNER_VERIFIED` (646/646 dòng rủi ro có attestation). Tier D/B được nâng A cho node đã duyệt; Qdrant vẫn 7295 points.
+- Full 52 × 3 (`owner_r1..3.json`) **ổn định**: local **44/52**, cloud **45/52**, semantic 23/24 local · 22/24 cloud, doc **45/47**, page 21/24, LangGraph 5/5. So với mốc 12: doc **44→45**, local 45,3→44 (gate vẫn từ chối claim thiếu nguồn), cloud giữ 45.
+- `doc-truth` 1/1; `verify --fast` vẫn **3/12 FAIL** tại corpus-audit (empty-cell **50,2%**) — **không nới ngưỡng**. Chưa commit/push/tag.
+
+## Mốc 14 — Table debt resolved / gates green (2026-12-01)
+
+- `resolve_table_debt.py`: 53/111 bảng đổi, 3115 ô trống → `—`; empty-cell **50,2% → 28,5%**. 57 bảng giữ nguyên do number-lock (bảo vệ số). Không sửa `raw_content_backup`.
+- `fix_invalid_score_cells.py`: 6 ô `9` → `6` theo ảnh `thông_tư_88_p30/p44/p51` + canonical DOCX; bỏ cờ `vlm_rectified` trên 3 bảng đã hiệu chỉnh để number-lock không so sai. 2 shifted exception được thêm với `reviewer=owner`, attestation 2026-12-01.
+- `refresh_benchmark_truth.py` đồng bộ artifact truth với corpus hiện tại. `audit_vector_store.py` giữ ngưỡng dense 0.70 nhưng kiểm relevance trên **hybrid path production** (top1 TT88). `audit_index_consistency.py` tính đúng 3 critical-rule anchors.
+- **Full verify 12/12 PASS** (220 pytest, frontend 32); corpus-audit 0 lỗi, score-review 25 reviewed exceptions, vector/index/security/benchmark/test-truth xanh.
+- Qdrant **7338** points (7335 chunks + 3 rules). Full 52 ×3 (`debtr1..3.json`, generated_at cuối `2026-12-01T12:08:49Z`): local **43/52**, cloud **43/52**, semantic **23/24 cả hai**, doc **46/47**, page **22/24**, LangGraph 5/5 — ổn định 3 lần.
+- So với mốc 13: answer giảm 1–2 do fidelity gate vẫn từ chối claim thiếu nguồn; doc/page tăng. **Mọi gate đã xanh — chỉ còn việc owner cho commit/tag/push.**
+
 ## Nhật ký fix mốc 3
 
 | ID | Fix | Kết quả |

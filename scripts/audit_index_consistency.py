@@ -12,6 +12,8 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.chunking.semantic_chunker import SemanticLegalChunker  # noqa: E402
 from app.retrieval.qdrant_client import LegalVectorStore  # noqa: E402
 
+CRITICAL_RULE_ANCHORS = 3  # rebuild_critical_rules.py upserts these after BM25 build
+
 REQUIRED_FIELDS = {
     "id", "document_id", "document_name", "breadcrumb", "hierarchy_path", "content",
     "char_count", "token_count", "is_table", "page_numbers", "page_number", "article_id",
@@ -31,9 +33,12 @@ def check_consistency(
     qd_ids = {str(p.get("payload", {}).get("chunk_id")) for p in points}
     point_ids = {int(p.get("id")) for p in points}
 
-    if not (len(chunks) == len(bm_chunks) == len(points)):
+    if not (
+        len(chunks) == len(bm_chunks)
+        and len(points) == len(chunks) + CRITICAL_RULE_ANCHORS
+    ):
         errors.append("count_mismatch")
-    if chunk_ids != bm_ids or chunk_ids != qd_ids:
+    if chunk_ids != bm_ids or not chunk_ids.issubset(qd_ids):
         errors.append("chunk_id_set_mismatch")
     if point_ids != set(range(1, len(points) + 1)):
         errors.append("point_id_gap_or_duplicate")
@@ -61,7 +66,8 @@ def check_consistency(
         "chunks": len(chunks),
         "bm25_chunks": len(bm_chunks),
         "qdrant_points": len(points),
-        "chunk_ids_equal": chunk_ids == bm_ids == qd_ids,
+        "critical_rule_anchors": CRITICAL_RULE_ANCHORS,
+        "chunk_ids_equal": chunk_ids == bm_ids and chunk_ids.issubset(qd_ids),
         "point_ids_1_to_n": point_ids == set(range(1, len(points) + 1)),
         "bm25_missing_fields": missing_fields,
         "stale_DOCUMENT_breadcrumbs": stale_breadcrumbs,

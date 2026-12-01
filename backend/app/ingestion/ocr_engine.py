@@ -2,6 +2,7 @@
 
 import numpy as np
 import paddle
+import torch  # noqa: F401  # pre-load before paddleocr: shm.dll WinError 127 (KNOWN_TRAP 22)
 from numpy.typing import NDArray
 from paddleocr import PaddleOCR
 from pydantic import BaseModel

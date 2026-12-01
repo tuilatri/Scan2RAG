@@ -39,6 +39,7 @@ def test_hard_constraint_qa_service_citation_integrity():
             "breadcrumb": "Thông tư 105 > Chương V > Bảng phụ lục (Trang 23)",
             "page_number": 23,
             "is_table": True,
+            "source_tier": "A",
             "content": "| Cận thị từ -3D đến dưới -4D | 4 |",
             "rrf_score": 0.03,
         }
@@ -53,6 +54,7 @@ def test_hard_constraint_qa_service_citation_integrity():
             "breadcrumb": "Thông tư 105 > Chương V > Bảng phụ lục (Trang 23)",
             "page_number": 23,
             "is_table": True,
+            "source_tier": "A",
             "content": "| Cận thị từ -3D đến dưới -4D | 4 |",
             "rerank_score": 0.95,
         }

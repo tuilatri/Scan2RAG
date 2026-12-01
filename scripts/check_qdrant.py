@@ -5,7 +5,7 @@ import urllib.request
 
 from qdrant_client import QdrantClient
 
-EXPECTED_POINTS = 7266
+EXPECTED_POINTS = 7338  # 7335 corpus chunks + 3 rebuilt critical rules (table-debt resolve 2026-12-01)
 
 
 def main() -> int:
