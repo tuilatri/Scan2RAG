@@ -26,6 +26,19 @@ from app.llm.router import ModelRouter
 from app.retrieval.hybrid_searcher import LegalHybridSearcher
 from app.retrieval.reranker import LegalReranker
 
+DOCUMENT_NAMES = {
+    "thông_tư_105": "Thông tư 105",
+    "thông_tư_106": "Thông tư 106",
+    "thông_tư_88": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88)",
+    "thông_tư_68": "Thông tư 68",
+    "hướng_dẫn_cục_quân_y": "Hướng dẫn Cục quân y",
+}
+
+
+def _document_name(document_id: str) -> str:
+    return DOCUMENT_NAMES.get(str(document_id).lower(), "Văn bản quy phạm") if document_id else "Văn bản quy phạm"
+
+
 # Recurring mojibake emitted by both OCR and the small local model. Numbers are
 # never rewritten; only these auditable phrase fragments are repaired.
 _CRITICAL_OCR = {
@@ -250,13 +263,16 @@ class GroundedQAService:
         if visual_fact is not None:
             chunks.append({
                 "id": str(visual_fact.get("id")),
-                "breadcrumb": f"Canonical DOCX fact | trang {visual_fact.get('page')}",
+                "breadcrumb": (
+                    f"{_document_name(str(visual_fact.get('document_id', '')))} > "
+                    f"Bảng phụ lục tiêu chuẩn sức khỏe (trang {visual_fact.get('page')})"
+                ),
                 "content": (
                     f"CANONICAL SCORE: {visual_fact.get('condition')} = "
                     f"{int(float(visual_fact.get('value', 0)))} điểm"
                 ),
                 "document_id": visual_fact.get("document_id", ""),
-                "document_name": visual_fact.get("document_name", "VietNamOCR DOCX"),
+                "document_name": _document_name(str(visual_fact.get("document_id", ""))),
                 "page_number": int(visual_fact.get("page") or 0),
                 "page_numbers": [int(visual_fact["page"])] if visual_fact.get("page") else [],
                 "is_table": True,
@@ -268,10 +284,13 @@ class GroundedQAService:
             for fact in self.eligibility_graph.supporting_facts(query):
                 chunks.append({
                     "id": str(fact.get("id")),
-                    "breadcrumb": f"Canonical DOCX fact | trang {fact.get('page')}",
+                    "breadcrumb": (
+                        f"{_document_name(str(fact.get('document_id', '')))} > "
+                        f"Bảng phụ lục tiêu chuẩn sức khỏe (trang {fact.get('page')})"
+                    ),
                     "content": f"{fact.get('condition')} = {int(float(fact.get('value', 0)))} điểm",
                     "document_id": fact.get("document_id", ""),
-                    "document_name": fact.get("document_name", "VietNamOCR DOCX"),
+                    "document_name": _document_name(str(fact.get("document_id", ""))),
                     "source_tier": "A",
                     "verification_status": "verified_canonical_docx",
                     "page_number": int(fact.get("page") or 0),

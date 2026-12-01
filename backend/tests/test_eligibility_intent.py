@@ -58,6 +58,17 @@ def test_visual_acuity_fact_matches_canonical_row():
     assert int(float(fact["value"])) == 2
 
 
+def test_graph_candidates_show_official_document_name_not_source_tool():
+    qa = _service()
+    qa.corpus_graph.supporting_chunks.return_value = []
+    chunks = qa._graph_candidates(
+        "Thị lực mắt phải 10/10, tổng thị lực 2 mắt 18/10 được mấy điểm?"
+    )
+    assert any(chunk["document_name"] == "Thông tư 105" for chunk in chunks)
+    assert all("VietNamOCR" not in str(chunk["document_name"]) for chunk in chunks)
+    assert all("Canonical DOCX" not in str(chunk["breadcrumb"]) for chunk in chunks)
+
+
 def test_visual_acuity_deterministic_answer_uses_canonical_value():
     qa = _service()
     result = qa._visual_acuity_answer(

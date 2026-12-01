@@ -50,7 +50,7 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 723 | Hybrid retrieval → rerank → OCR repair → fidelity gate → deterministic answers → citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
+| `backend/app/services/qa_service.py` | 738 | Hybrid retrieval → rerank → OCR repair → fidelity gate → deterministic answers → official-name citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
 | `backend/app/grounding/claim_verifier.py` | 45 | Extract numeric/document claims from answers and compare with cited chunks |
 | `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
 | `scripts/acceptance_run.py` | 430 | 52-question harness with decimal-normalized tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |

@@ -292,6 +292,13 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - Qdrant **7338** points (7335 chunks + 3 rules). Full 52 ×3 (`debtr1..3.json`, generated_at cuối `2026-12-01T12:08:49Z`): local **43/52**, cloud **43/52**, semantic **23/24 cả hai**, doc **46/47**, page **22/24**, LangGraph 5/5 — ổn định 3 lần.
 - So với mốc 13: answer giảm 1–2 do fidelity gate vẫn từ chối claim thiếu nguồn; doc/page tăng. **Mọi gate đã xanh — chỉ còn việc owner cho commit/tag/push.**
 
+## Citation display fix (sau v0.6.0, 2026-12-01)
+
+- Owner nhắc: dẫn chứng hiển thị phải là **văn bản pháp lý**, không phải công cụ nguồn (`VietNamOCR DOCX` / `Canonical DOCX Fact`).
+- `_graph_candidates` giờ map `document_id → tên chính thức` (TT105/106/88/VBHN/68/Hướng dẫn Cục quân y); breadcrumb cũng dùng tên văn bản. `verification_status`/`source_tier` vẫn giữ trong metadata để audit, không hiển thị như văn bản.
+- Kiểm chứng thực tế AC-01/AC-15: citation là `Thông tư 105` / `Thông tư 88`, page 23/29 — không còn `VietNamOCR`.
+- Test mới (221 pytest) + `verify --fast` 12/12. **Chưa commit/push/tag lại** sau fix này.
+
 ## Nhật ký fix mốc 3
 
 | ID | Fix | Kết quả |
