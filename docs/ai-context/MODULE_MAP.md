@@ -56,6 +56,7 @@
 | `scripts/acceptance_run.py` | 430 | 52-question harness with decimal-normalized tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
 | `scripts/apply_authority_tiers.py` | 48 | Attach source_tier/verification_status to processed nodes from canonical DOCX facts |
 | `scripts/review_unverified_tables.py` | 86 | Build human review queue for 60 tables without canonical facts, with page evidence images |
+| `scripts/setup_model_cache.py` | 28 | Download/pin two HF models into project-local untracked `.cache/huggingface` |
 | `scripts/freeze_verification_snapshot.py` | 72 | Freeze hash of processed files, Qdrant points and LM models for a verifiable baseline |
 | `scripts/audit_text_fidelity.py` | 125 | Full text audit + owner-attestation awareness (`OWNER_VERIFIED` verdict) |
 | `scripts/apply_owner_review.py` | 66 | Apply owner manual sign-off to 709 nodes; records reviewer=owner + reviewed_at, never fakes per-row human review |
