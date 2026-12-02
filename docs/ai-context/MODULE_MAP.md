@@ -56,7 +56,7 @@
 | `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
 | `backend/app/grounding/medical_rows.py` | 89 | Synonym-aware canonical score-row lookup (narrow fallback; mất/thiếu 1 bên tinh hoàn = 3 điểm, TT88 p50) |
 | `backend/app/grounding/row_index.py` | 94 | Generic Tier A row index + Vietnamese synonym folding (mất/thiếu/không có, một/1), no invented scores |
-| `backend/app/grounding/text_format.py` | 32 | Hard plain-text guard: strip Markdown/ellipsis, preserve numbers and citations |
+| `backend/app/grounding/text_format.py` | 36 | Hard plain-text guard: strip Markdown/ellipsis/placeholder citations, preserve numbers and real citations |
 | `scripts/acceptance_run.py` | 430 | 52-question harness with sentence-safe decimal tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
 | `backend/app/llm/prompt_templates.py` | 55 | Strict legal system + grounded prompt builder with concise answer/citation and plain-text constraints |
 | `scripts/apply_authority_tiers.py` | 48 | Attach source_tier/verification_status to processed nodes from canonical DOCX facts |

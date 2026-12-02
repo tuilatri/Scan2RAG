@@ -875,7 +875,8 @@
       "expected_pages": [
         2
       ],
-      "expect_refusal": false
+      "expect_refusal": false,
+      "category": "legal"
     },
     {
       "id": "AC-54",
@@ -897,7 +898,8 @@
       "expected_pages": [
         50
       ],
-      "expect_refusal": false
+      "expect_refusal": false,
+      "category": "health"
     },
     {
       "id": "AC-55",
@@ -919,7 +921,8 @@
       "expected_pages": [
         50
       ],
-      "expect_refusal": false
+      "expect_refusal": false,
+      "category": "health"
     }
   ]
 }

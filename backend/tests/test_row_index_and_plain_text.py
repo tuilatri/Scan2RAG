@@ -16,6 +16,13 @@ def test_find_canonical_row_handles_number_word_synonym():
     assert row["value"] == 3.0
 
 
+def test_plain_text_replaces_citation_placeholder():
+    result = to_plain_text("Căn cứ trực tiếp: [Tên văn bản, Trang X]")
+    assert "Tên văn bản" not in result
+    assert "[Tên văn bản" not in result
+    assert "không đủ dữ liệu trong corpus" in result
+
+
 def test_plain_text_removes_markdown_and_ellipsis_but_keeps_numbers():
     result = to_plain_text(
         "**Kết luận:**\n- BMI 18,0......  \n\nCăn cứ: [Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88), Trang 50]"

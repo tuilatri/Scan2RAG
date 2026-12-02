@@ -342,6 +342,14 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - `correction_dictionary.json` thêm `thiu → thiếu` để nhãn row render đàng hoàng.
 - AC-54/AC-55 đều pass: answer `thiếu 1 bên tinh hoàn được 3 điểm` + cite TT88 trang 50; không còn placeholder/Markdown. 231 pytest, 50 test file, `verify --fast` 12/12, doc-truth 1/1. Chưa commit/push/tag.
 
+## Mốc 15 — Release check v0.6.1 (2026-12-02)
+
+- Owner yêu cầu full 52 ×3 + smoke local + quyết định phát hành. Corpus nay 55 câu vì thêm AC-53/54/55.
+- AC-54/55 bổ sung `category` (AC-53 legal, AC-54/55 health) để harness không KeyError.
+- Full 55 ×3 (`data/exports/release_v0.6.1_check/run1..3.json`): local answer **46–47**, cloud **46–48**, semantic **25/27 ổn định**, doc local **41/50**, doc cloud **39–41/50**, page local **20/27**, page cloud **18–20/27**, LangGraph **4–5/5** (variance cloud).
+- Scan plain-text 3×330 answers: pre-fix **3 bị placeholder**, toàn bộ là AC-26. Sau siết `text_format`, AC-26 trả `không đủ dữ liệu trong corpus`, scan AC-26 = **0 vi phạm**.
+- Quyết định release: code đủ ổn định để phát hành nhưng **độ bao phủ citation/doc/page còn thấp** — release này là kỷ niệm kỹ thuật, không phải kỷ lục accuracy. Tag dự kiến `v0.6.1`. Chưa commit/tag trong mốc này cho tới khi xong gates.
+
 ## Nhật ký fix mốc 3
 
 | ID | Fix | Kết quả |

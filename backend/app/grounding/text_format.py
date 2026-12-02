@@ -8,6 +8,10 @@ from __future__ import annotations
 
 import re
 
+_PLACEHOLDER_RE = re.compile(
+    r"\[\s*(?:Tên văn bản|Ten van ban)[^\]]*\]", re.IGNORECASE
+)
+
 _MARKDOWN_ARTIFACTS = (
     (re.compile(r"\*\*(.*?)\*\*", re.DOTALL), r"\1"),
     (re.compile(r"__(.*?)__", re.DOTALL), r"\1"),
@@ -24,6 +28,7 @@ _MARKDOWN_ARTIFACTS = (
 
 def to_plain_text(answer: str) -> str:
     text = str(answer or "")
+    text = _PLACEHOLDER_RE.sub("không đủ dữ liệu trong corpus", text)
     for pattern, replacement in _MARKDOWN_ARTIFACTS:
         text = pattern.sub(replacement, text)
 
