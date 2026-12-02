@@ -151,6 +151,62 @@ backend\.venv\Scripts\python.exe scripts\check_qdrant.py
 
 Muốn tự bật cùng Windows: Docker Desktop → Settings → General → *Start Docker Desktop when you log in*.
 
+### Build container với Docker volume (khuyến nghị cho chạy ổn định)
+
+Từ thư mục gốc repo:
+
+```powershell
+docker compose build
+docker compose up -d
+docker compose ps
+```
+
+Các volume sẽ tự tạo:
+
+| Volume | Dùng cho |
+|---|---|
+| `scan2rag_qdrant_storage` | dữ liệu vector Qdrant |
+| `scan2rag_hf_cache` | cache model embedding + reranker |
+| `scan2rag_postgres_data` | Postgres local nếu bạn bật service |
+
+Backend còn bind-mount thư mục repo `./data` vào `/app/data`, nên corpus, BM25, canonical data nằm ngoài container và không mất khi build lại image.
+
+Nếu dùng LM Studio trên Windows host, backend container phải gọi qua `host.docker.internal`:
+
+```yaml
+LM_STUDIO_BASE_URL: http://host.docker.internal:1234/v1
+extra_hosts:
+  - "host.docker.internal:host-gateway"
+```
+
+Lưu ý:
+- `docker-compose.yml` hiện đã có sẵn cấu hình này.
+- `.env` hiện có `LM_STUDIO_BASE_URL=http://host.docker.internal:1234/v1` cho Docker.
+- Backend warm-up có thể mất tới vài phút nếu volume HF cache còn trống; nên `healthcheck` có `start-period=180s`.
+- Docker image build bằng `backend/requirements.docker.txt` (paddlepaddle CPU) vì `paddlepaddle-gpu==3.3.1` không có wheel cho `python:3.12-slim`.
+
+Kiểm tra sau khi chạy:
+
+```powershell
+docker compose ps
+docker compose logs --tail=50 backend
+docker compose exec backend sh -c "ls -1 /root/.cache/huggingface/hub"
+docker compose exec backend sh -c "ls -1 /app/data/processed"
+```
+
+Gỡ container nhưng giữ volume:
+
+```powershell
+docker compose down
+```
+
+Gỡ cả volume:
+
+```powershell
+docker compose down -v
+```
+
+
 Chỉ muốn thử 1 văn bản / vài trang:
 
 ```powershell

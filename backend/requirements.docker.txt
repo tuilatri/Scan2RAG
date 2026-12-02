@@ -1,0 +1,30 @@
+# Docker build requirements (CPU).
+# The host file pins paddlepaddle-gpu 3.3.1, which has no cp312 wheels for the slim image.
+# For OCR-capable CPU serving, use paddlepaddle CPU. For this repo's normal serving path,
+# processed data already exists, so OCR is optional.
+pymupdf>=1.24.0
+opencv-python>=4.9.0.80
+pillow>=10.2.0
+numpy>=1.26.0
+
+paddlepaddle==3.3.1
+paddleocr>=3.7.0
+
+sentence-transformers>=2.2.0
+qdrant-client>=1.7.0
+rank-bm25>=0.2.2
+openai>=1.12.0
+
+pydantic>=2.6.0
+python-dotenv>=1.0.1
+
+fastapi>=0.110.0
+uvicorn>=0.28.0
+httpx>=0.27.0
+
+langgraph>=1.0,<2
+langgraph-checkpoint-sqlite>=3.0,<4
+
+ruff>=0.4.0
+pytest>=8.0.0
+pytest-asyncio>=0.23.0

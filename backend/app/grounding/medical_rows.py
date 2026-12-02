@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import json
 import unicodedata
-from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[3]
+from app.core.paths import ROOT
+
 PROCESSED = ROOT / "data" / "processed"
 
 MEDICAL_ROWS: list[dict[str, Any]] = [

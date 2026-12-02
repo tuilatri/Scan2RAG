@@ -5,8 +5,10 @@ import re
 from pathlib import Path
 from typing import Any
 
-PROCESSED_DIR = Path(__file__).resolve().parent.parent.parent.parent / "data" / "processed"
-DECISIONS_PATH = Path(__file__).resolve().parents[3] / "docs" / "quality" / "score_collision_decisions.json"
+from app.core.paths import DATA_DIR, ROOT
+
+PROCESSED_DIR = DATA_DIR / "processed"
+DECISIONS_PATH = ROOT / "docs" / "quality" / "score_collision_decisions.json"
 
 SCORE_LIKE_PATTERN = re.compile(r"^[1-6](?:[Tt])?$")
 SCORE_HEADER_TERMS = ("điểm", "phân loại", "chỉ số điểm")

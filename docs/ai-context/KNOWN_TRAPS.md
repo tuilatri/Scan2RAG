@@ -151,3 +151,8 @@
 - **Root cause**: (a) regex bắt chính số ranh giới rồi so `> 29,9` / `< 18,0` → sai; (b) `GroundedQAService.__init__` gán `eligibility_graph = eligibility_graph` nên mặc định `None`, `_graph_candidates` nhảy qua mọi nhánh canonical; (c) augment cắt `[:top_k_rerank]` làm rớt chunk decision.
 - **Fix**: so `>=29,9` / `<=18,0`; build graph mặc định; giữ chunk `decision-*`/`Canonical DOCX fact` trước khi cắt. Có fact canonical thì trả deterministic answer kèm citation thay vì để model nhỏ tự bịa.
 
+## 30. Docker Container Trỏ Sai Repo Root
+- **Symptom**: backend chạy được bằng uvicorn host nhưng trong Docker báo `No such file or directory: '/scripts/legal_rule_edges.json'` hoặc `BM25 ... ZeroDivisionError`.
+- **Root cause**: `Path(__file__).resolve().parents[3]` từ `/app/app/core/paths.py` trả `/`, nên repo root bị tính sai; image cũng chỉ copy `app/` nên thiếu `scripts/`.
+- **Fix**: path resolver tập trung trong `app/core/paths.py`, chấp nhận `SCAN2RAG_ROOT`, host repo, và `/app`; Dockerfile build context root repo + copy `scripts/`.
+

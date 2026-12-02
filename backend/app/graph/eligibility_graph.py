@@ -12,9 +12,9 @@ import re
 from pathlib import Path
 from typing import Any
 
+from app.core.paths import ROOT
 from app.graph.condition_parser import condition_label, parse_conditions
 
-ROOT = Path(__file__).resolve().parents[3]
 FACTS = ROOT / "data" / "canonical" / "medical_scores_docx.json"
 RULES = ROOT / "data" / "canonical" / "medical_scores.json"
 

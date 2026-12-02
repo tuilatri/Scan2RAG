@@ -13,7 +13,8 @@ from typing import Any
 
 from qdrant_client.models import FieldCondition, Filter, MatchValue
 
-ROOT = Path(__file__).resolve().parents[3]
+from app.core.paths import ROOT
+
 EDGES_FILE = ROOT / "scripts" / "legal_rule_edges.json"
 
 

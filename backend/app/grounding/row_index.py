@@ -13,7 +13,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[3]
+from app.core.paths import ROOT
+
 PROCESSED = ROOT / "data" / "processed"
 EXPECTED_SOURCE_TIER = "A"
 
