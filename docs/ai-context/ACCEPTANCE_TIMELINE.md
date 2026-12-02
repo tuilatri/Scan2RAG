@@ -327,6 +327,13 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - AC-54 pass: answer/semantic/doc/page 1/1; answer thật: "…thiếu/mất 1 bên tinh hoàn được 3 điểm… [Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88), Trang 50]".
 - 228 pytest, new test file 49, doc-truth 1/1. Chưa commit/push/tag.
 
+## Backend warm-up (2026-12-02)
+
+- Owner muốn backend khởi động là nạp model `.cache/` vào RAM, tự bật LM Studio + Docker/Qdrant.
+- `main.py` thêm FastAPI `lifespan`: warm-up `get_qa_service()`, ép load `LegalEmbedder.model` + `LegalReranker.model`, ping Qdrant và log `models loaded | Qdrant points=7338/7338`. Không sửa `get_qa_service` (impact HIGH); chỉ gọi trong lifespan (`app` impact LOW).
+- `HOW_TO_RUN.md` cập nhật warm-up note và expected Qdrant 7263→7338.
+- Kiểm tra import FastAPI OK, 228 pytest, `verify --fast` 12/12. Chưa chạy server thật để đo thời gian warm-up. Chưa commit/push/tag.
+
 ## Nhật ký fix mốc 3
 
 | ID | Fix | Kết quả |
