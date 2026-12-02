@@ -3,6 +3,7 @@
   "source": "curated from live PaddleOCR preview; identity pairs prevent repeated phrase repair",
   "pairs": {
     "bnh tt": "bệnh tật",
+    "thiu": "thiếu",
     "bnh": "bệnh",
     "đim": "điểm",
     "cho im": "cho điểm",

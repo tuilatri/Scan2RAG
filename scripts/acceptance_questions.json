@@ -898,6 +898,28 @@
         50
       ],
       "expect_refusal": false
+    },
+    {
+      "id": "AC-55",
+      "query": "nếu bị mất một bên tinh hoàn thì sao?",
+      "expected_answer_tokens": [
+        "3"
+      ],
+      "expected_answer_contains": [
+        [
+          "thiếu 1 bên tinh hoàn",
+          "mất 1 bên tinh hoàn",
+          "thiếu/mất 1 bên tinh hoàn"
+        ],
+        "3 điểm"
+      ],
+      "expected_document_ids": [
+        "thông_tư_88"
+      ],
+      "expected_pages": [
+        50
+      ],
+      "expect_refusal": false
     }
   ]
 }

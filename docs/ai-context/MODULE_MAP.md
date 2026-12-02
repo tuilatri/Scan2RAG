@@ -51,12 +51,14 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 905 | Retrieval → rerank → OCR repair → fidelity gate → multi-condition/medical-row deterministic answers → cited-only citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
+| `backend/app/services/qa_service.py` | 914 | Retrieval → rerank → OCR repair → fidelity gate → synonym/medical-row deterministic answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
 | `backend/app/grounding/claim_verifier.py` | 45 | Extract numeric/document claims from answers and compare with cited chunks |
 | `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
-| `backend/app/grounding/medical_rows.py` | 89 | Synonym-aware canonical score-row lookup (e.g. mất/thiếu 1 bên tinh hoàn = 3 điểm, TT88 p50) |
+| `backend/app/grounding/medical_rows.py` | 89 | Synonym-aware canonical score-row lookup (narrow fallback; mất/thiếu 1 bên tinh hoàn = 3 điểm, TT88 p50) |
+| `backend/app/grounding/row_index.py` | 94 | Generic Tier A row index + Vietnamese synonym folding (mất/thiếu/không có, một/1), no invented scores |
+| `backend/app/grounding/text_format.py` | 32 | Hard plain-text guard: strip Markdown/ellipsis, preserve numbers and citations |
 | `scripts/acceptance_run.py` | 430 | 52-question harness with sentence-safe decimal tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
-| `backend/app/llm/prompt_templates.py` | 53 | Strict legal system + grounded prompt builder with concise answer/citation constraints |
+| `backend/app/llm/prompt_templates.py` | 55 | Strict legal system + grounded prompt builder with concise answer/citation and plain-text constraints |
 | `scripts/apply_authority_tiers.py` | 48 | Attach source_tier/verification_status to processed nodes from canonical DOCX facts |
 | `scripts/review_unverified_tables.py` | 86 | Build human review queue for 60 tables without canonical facts, with page evidence images |
 | `scripts/setup_model_cache.py` | 28 | Download/pin two HF models into project-local untracked `.cache/huggingface` |

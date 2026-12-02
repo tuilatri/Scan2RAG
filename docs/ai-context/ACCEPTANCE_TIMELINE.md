@@ -334,6 +334,14 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - `HOW_TO_RUN.md` cập nhật warm-up note và expected Qdrant 7263→7338.
 - Kiểm tra import FastAPI OK, 228 pytest, `verify --fast` 12/12. Chưa chạy server thật để đo thời gian warm-up. Chưa commit/push/tag.
 
+## Synonym + plain-text guard (2026-12-02)
+
+- Owner muốn tránh lỗi "mất/thiếu" cho mọi bệnh/bộ phận, và output không còn Markdown `**`, `.....`.
+- Thêm `row_index.py`: index row Tier A từ `data/processed`, fold dấu + đồng nghĩa (`mất/thiếu/không có`, `một/1`) — không hard-code từng bệnh; chỉ trả điểm nếu row Tier A thật có.
+- Thêm `text_format.py`: hậu xử lý bắt buộc bỏ Markdown, bullet, bảng markdown, `.....`; giữ số và citation. Prompt cấm Markdown/ellipsis.
+- `correction_dictionary.json` thêm `thiu → thiếu` để nhãn row render đàng hoàng.
+- AC-54/AC-55 đều pass: answer `thiếu 1 bên tinh hoàn được 3 điểm` + cite TT88 trang 50; không còn placeholder/Markdown. 231 pytest, 50 test file, `verify --fast` 12/12, doc-truth 1/1. Chưa commit/push/tag.
+
 ## Nhật ký fix mốc 3
 
 | ID | Fix | Kết quả |

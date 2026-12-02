@@ -22,8 +22,11 @@ from app.grounding.authority_gate import (
     tier_of,
 )
 from app.grounding.claim_verifier import verify_evidence_claims
-from app.grounding.medical_rows import find_medical_row
+from app.grounding.medical_rows import find_medical_row  # kept for narrow fallback
+from app.grounding.row_index import find_canonical_row
+from app.grounding.text_format import to_plain_text
 from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE, is_out_of_scope
+from app.ingestion.vietnamese_corrector import correct
 from app.llm.prompt_templates import STRICT_LEGAL_SYSTEM_PROMPT, GroundedPromptBuilder
 from app.llm.router import ModelRouter
 from app.retrieval.hybrid_searcher import LegalHybridSearcher
@@ -253,22 +256,28 @@ class GroundedQAService:
         self, query: str
     ) -> tuple[str, str, str, int] | None:
         """Answer from a canonical score row when the corpus contains it."""
-        row = find_medical_row(query)
-        if row is None:
-            return None
-        score = int(float(row["value"]))
+        row = find_canonical_row(query)
+        if row is not None:
+            score = int(float(row["value"]))
+            condition = correct(str(row["condition"]).strip().lstrip("-")).strip()
+            doc_id = str(row["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(row["page"])
+        else:
+            narrow = find_medical_row(query)
+            if narrow is None:
+                return None
+            score = int(float(narrow["value"]))
+            condition = "thiếu/mất 1 bên tinh hoàn"
+            doc_id = str(narrow["document_id"])
+            doc_name = str(narrow["document_name"])
+            page = int(narrow["page"])
         answer = (
-            f"Theo bảng điểm tiêu chuẩn sức khỏe, thiếu/mất 1 bên tinh hoàn "
-            f"được {score} điểm. Không có quy định tự động loại trừ riêng trạng "
-            f"thái này trong các đoạn tìm được, nên cần xếp loại chung. "
-            f"[{row['document_name']}, Trang {row['page']}]"
+            f"Theo bảng điểm tiêu chuẩn sức khỏe, {condition} được {score} điểm. "
+            "Kết luận đi hay không cần xem tổng phân loại sức khỏe. "
+            f"[{doc_name}, Trang {page}]"
         )
-        return (
-            answer,
-            str(row["document_id"]),
-            str(row["document_name"]),
-            int(row["page"]),
-        )
+        return to_plain_text(answer), doc_id, doc_name, page
 
     @staticmethod
     def _deterministic_document_answer(
@@ -778,7 +787,7 @@ class GroundedQAService:
             )
 
         latency_total_ms = (time.time() - t_start) * 1000
-        answer = self._repair_answer(llm_result.get("content", ""))
+        answer = to_plain_text(self._repair_answer(llm_result.get("content", "")))
         answer_gate = gate_answer(answer, top_chunks)
         if answer_gate["passed"] is False:
             answer = (
@@ -958,7 +967,7 @@ class GroundedQAService:
         latency_total_ms = (time.time() - t_start) * 1000
 
         # Yield done event
-        answer = self._repair_answer("".join(emitted_tokens))
+        answer = to_plain_text(self._repair_answer("".join(emitted_tokens)))
         answer_gate = gate_answer(answer, top_chunks)
         if answer_gate["passed"] is False:
             caveat = (
