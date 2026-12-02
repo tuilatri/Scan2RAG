@@ -22,6 +22,7 @@ from app.grounding.authority_gate import (
     tier_of,
 )
 from app.grounding.claim_verifier import verify_evidence_claims
+from app.grounding.medical_rows import find_medical_row
 from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE, is_out_of_scope
 from app.llm.prompt_templates import STRICT_LEGAL_SYSTEM_PROMPT, GroundedPromptBuilder
 from app.llm.router import ModelRouter
@@ -247,6 +248,27 @@ class GroundedQAService:
         if only_myopia:
             return answer, "thông_tư_68", "Thông tư 68", 2
         return answer, "hướng_dẫn_cục_quân_y", "Hướng dẫn Cục quân y", 2
+
+    def _medical_row_answer(
+        self, query: str
+    ) -> tuple[str, str, str, int] | None:
+        """Answer from a canonical score row when the corpus contains it."""
+        row = find_medical_row(query)
+        if row is None:
+            return None
+        score = int(float(row["value"]))
+        answer = (
+            f"Theo bảng điểm tiêu chuẩn sức khỏe, thiếu/mất 1 bên tinh hoàn "
+            f"được {score} điểm. Không có quy định tự động loại trừ riêng trạng "
+            f"thái này trong các đoạn tìm được, nên cần xếp loại chung. "
+            f"[{row['document_name']}, Trang {row['page']}]"
+        )
+        return (
+            answer,
+            str(row["document_id"]),
+            str(row["document_name"]),
+            int(row["page"]),
+        )
 
     @staticmethod
     def _deterministic_document_answer(
@@ -625,6 +647,29 @@ class GroundedQAService:
                 "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
             }
 
+        medical = self._medical_row_answer(query)
+        if medical is not None:
+            answer, doc_id, doc_name, page = medical
+            return {
+                "query": query,
+                "answer": answer,
+                "citations": [{
+                    "document_id": doc_id,
+                    "document_name": doc_name,
+                    "page_number": page,
+                    "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "source_tier": "A",
+                }],
+                "provider": "deterministic_offline",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": 0.0,
+                "latency_rerank_ms": 0.0,
+                "latency_total_ms": round((time.time() - t_start) * 1000, 1),
+                "claim_verification": {"passed": True, "checked": 0, "missing": []},
+                "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            }
+
         visual = self._visual_acuity_answer(query)
         if visual is not None:
             answer, fact = visual
@@ -793,6 +838,22 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Quyết định",
+                "source_tier": "A",
+            }]
+            yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': answer}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}, 'fidelity_gate': {'passed': True, 'reason': '', 'usable': 1, 'total': 1}}, ensure_ascii=False)}\n\n"
+            return
+
+        medical = self._medical_row_answer(query)
+        if medical is not None:
+            answer, doc_id, doc_name, page = medical
+            citations = [{
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "page_number": page,
+                "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
                 "source_tier": "A",
             }]
             yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"

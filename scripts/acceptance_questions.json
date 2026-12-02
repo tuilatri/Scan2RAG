@@ -876,6 +876,28 @@
         2
       ],
       "expect_refusal": false
+    },
+    {
+      "id": "AC-54",
+      "query": "nếu bị mất 1 bên tinh hoàn thì có đi không?",
+      "expected_answer_tokens": [
+        "3"
+      ],
+      "expected_answer_contains": [
+        [
+          "thiếu/mất 1 bên tinh hoàn",
+          "mất 1 bên tinh hoàn",
+          "thiếu 1 bên tinh hoàn"
+        ],
+        "3 điểm"
+      ],
+      "expected_document_ids": [
+        "thông_tư_88"
+      ],
+      "expected_pages": [
+        50
+      ],
+      "expect_refusal": false
     }
   ]
 }

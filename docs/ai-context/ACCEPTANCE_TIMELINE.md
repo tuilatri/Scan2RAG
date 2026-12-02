@@ -318,6 +318,15 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - AC-37 nhãn BMI sửa `18` → `18,0` để đúng expectation. Subset 27: answer 25/27, semantic 25/25, doc 23/27, page 12/14; 2 miss answer là AC-37? (đã pass riêng) và AC-52 — lỗi thật/expectation cứng, không nới.
 - 226 pytest. Chưa commit/push/tag.
 
+## Medical row lookup + anti-placeholder (2026-12-02)
+
+- Owner báo local model trả lời sai cho "mất 1 bên tinh hoàn": nói không có thông tin và để placeholder `[Tên văn bản, Trang X]`.
+- Root cause: đồng nghĩa `mất/thiếu/thiu`, OCR thiếu dấu, table window dài; local 1.5B không nối được; prompt không cấm placeholder.
+- Thêm `medical_rows.py`: chuẩn hóa dấu + đồng nghĩa, tìm row trong processed corpus ưu tiên TT88 p50 (Tier A); row thật "Thiếu 1 bên tinh hoàn = 3 điểm".
+- `_medical_row_answer` trả answer có điểm + page thật, nói cần xếp loại chung; prompt cấm output placeholder.
+- AC-54 pass: answer/semantic/doc/page 1/1; answer thật: "…thiếu/mất 1 bên tinh hoàn được 3 điểm… [Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88), Trang 50]".
+- 228 pytest, new test file 49, doc-truth 1/1. Chưa commit/push/tag.
+
 ## Nhật ký fix mốc 3
 
 | ID | Fix | Kết quả |
