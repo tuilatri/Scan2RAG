@@ -359,7 +359,27 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - Test 5 câu miss/regression: AC-10/15/23/37/54 đạt answer/semantic/citation doc/page; AC-15+AC-10 cite TT105 trang 23, AC-37 cite HD trang 2, AC-23 cite TT68.
 - 235 pytest, verify --fast 12/12, doc-truth 1/1. Chưa commit/push/tag.
 
-## Nhật ký fix mốc 3
+## Mốc 17 — Release v0.6.2 (2026-12-02)
+
+- Owner duyệt release sau mốc 16. Bump version `0.6.2`, release note `docs/releases/v0.6.2.md`, gates 235 pytest + verify --fast 12/12 + doc-truth 1/1.
+- Tag dự kiến: `v0.6.2`. Phạm vi release: citation signature/accuracy fix, semantic row lookup, plain-text guard.
+
+## Mốc 16 — Re-measure sau citation fix (2026-12-02)
+
+- Owner yêu cầu chạy lại full 55 ×3 sau commit `b1c767c`. Report: `data/exports/post_citation_fix/run1..3.json`.
+| Chỉ số | Mốc 15 trước fix | Mốc 16 sau fix | Kết luận |
+|---|---|---|---|
+| Answer local | 46–47 | **47/55 ×3** | +ổn định, tốt hơn |
+| Answer cloud | 46–48 | **45–46** | giảm nhẹ do cloud variance |
+| Semantic local | 25/27 | **27/27 ×3** | +2 |
+| Semantic cloud | 25/27 | 24–26/27 | ~tương đương |
+| Citation doc local | 41/50 | **42/50 ×3** | +1 |
+| Citation doc cloud | 39–41/50 | 41–44/50 | +ổn định hơn |
+| Citation page local | 20/27 | **21/27 ×3** | +1 |
+| Citation page cloud | 18–20/27 | 19–21/27 | +ổn định hơn |
+| LangGraph | 4–5/5 | 4–5/5 | giữ |
+| Plain-text scan | 3 bị placeholder | **0/330** | fix AC-26 hiệu quả |
+- Kết luận đo: citation fix **cải thiện local rõ và không regression local**; cloud answer giảm nhẹ nhưng doc/page tốt hơn nên xem là tăng chất lượng. Recommend phát hành `v0.6.2` nếu owner duyệt. Chưa tag/push.
 
 | ID | Fix | Kết quả |
 |---|---|---|

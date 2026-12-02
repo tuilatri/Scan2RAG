@@ -44,7 +44,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="Scan2RAG Legal Intelligence API",
     description="Vietnamese Legal & Military Medical Document Intelligence RAG API",
-    version="0.6.1",
+    version="0.6.2",
     lifespan=lifespan,
 )
 
