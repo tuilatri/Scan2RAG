@@ -156,9 +156,16 @@ Muốn tự bật cùng Windows: Docker Desktop → Settings → General → *St
 Từ thư mục gốc repo:
 
 ```powershell
-docker compose build
-docker compose up -d
+# Docker dùng file env riêng để tránh lẫn với host
+docker compose --env-file .env.docker build
+docker compose --env-file .env.docker up -d
 docker compose ps
+```
+
+Nếu chưa có `.env.docker`, tạo từ `.env`:
+
+```powershell
+python scripts\build_docker_env.py
 ```
 
 Các volume sẽ tự tạo:
@@ -181,7 +188,9 @@ extra_hosts:
 
 Lưu ý:
 - `docker-compose.yml` hiện đã có sẵn cấu hình này.
-- `.env` hiện có `LM_STUDIO_BASE_URL=http://host.docker.internal:1234/v1` cho Docker.
+- `.env` dùng cho host/local: `LM_STUDIO_BASE_URL=http://localhost:1234/v1`, `QDRANT_HOST=localhost`.
+- `.env.docker` dùng cho Docker: `LM_STUDIO_BASE_URL=http://host.docker.internal:1234/v1`, `QDRANT_HOST=qdrant`.
+- `.env.docker` được gitignore; có mẫu `.env.docker.example` để tham khảo.
 - Backend warm-up có thể mất tới vài phút nếu volume HF cache còn trống; nên `healthcheck` có `start-period=180s`.
 - Docker image build bằng `backend/requirements.docker.txt` (paddlepaddle CPU) vì `paddlepaddle-gpu==3.3.1` không có wheel cho `python:3.12-slim`.
 
