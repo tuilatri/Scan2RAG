@@ -23,10 +23,9 @@ from app.grounding.authority_gate import (
 )
 from app.grounding.claim_verifier import verify_evidence_claims
 from app.grounding.medical_rows import find_medical_row  # kept for narrow fallback
-from app.grounding.row_index import find_canonical_row
+from app.grounding.row_index import display_condition, find_canonical_row
 from app.grounding.text_format import to_plain_text
 from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE, is_out_of_scope
-from app.ingestion.vietnamese_corrector import correct
 from app.llm.prompt_templates import STRICT_LEGAL_SYSTEM_PROMPT, GroundedPromptBuilder
 from app.llm.router import ModelRouter
 from app.retrieval.hybrid_searcher import LegalHybridSearcher
@@ -259,7 +258,7 @@ class GroundedQAService:
         row = find_canonical_row(query)
         if row is not None:
             score = int(float(row["value"]))
-            condition = correct(str(row["condition"]).strip().lstrip("-")).strip()
+            condition = display_condition(str(row["condition"]))
             doc_id = str(row["document_id"])
             doc_name = _document_name(doc_id)
             page = int(row["page"])
@@ -667,7 +666,9 @@ class GroundedQAService:
                     "document_name": doc_name,
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "is_table": True,
                     "source_tier": "A",
+                    "rerank_score": 0.0,
                 }],
                 "provider": "deterministic_offline",
                 "model": "rule-based",
@@ -863,7 +864,9 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                "is_table": True,
                 "source_tier": "A",
+                "rerank_score": 0.0,
             }]
             yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
             yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"

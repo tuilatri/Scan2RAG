@@ -25,11 +25,15 @@ class Condition:
     direction: str | None = None
 
 
-def _degree_value(text: str, label: str) -> tuple[float | None, str]:
+def _degree_value(text: str, label: str) -> tuple[float | None, str, str | None]:
     match = re.search(label + r"[^0-9]{0,12}" + _DEGREE_RE, text, re.IGNORECASE)
     if match:
-        return float(match.group(1).replace(",", ".")), match.group(0)
-    return None, label
+        raw = match.group(0)
+        direction = None
+        if any(token in raw for token in ("lớn hơn", "trên", "hơn", "tăng", ">")):
+            direction = "trên"
+        return float(match.group(1).replace(",", ".")), raw, direction
+    return None, label, None
 
 
 def parse_conditions(query: str) -> list[Condition]:
@@ -48,16 +52,16 @@ def parse_conditions(query: str) -> list[Condition]:
         conditions.append(Condition("bmi", "bmi"))
 
     if "loạn thị" in lowered:
-        value, raw = _degree_value(lowered, "loạn thị")
-        conditions.append(Condition("astigmatism", raw or "loạn thị", value))
+        value, raw, direction = _degree_value(lowered, "loạn thị")
+        conditions.append(Condition("astigmatism", raw or "loạn thị", value, direction))
 
     if "viễn thị" in lowered:
-        value, raw = _degree_value(lowered, "viễn thị")
-        conditions.append(Condition("hyperopia", raw or "viễn thị", value))
+        value, raw, direction = _degree_value(lowered, "viễn thị")
+        conditions.append(Condition("hyperopia", raw or "viễn thị", value, direction))
 
     if "cận thị" in lowered:
-        value, raw = _degree_value(lowered, "cận thị")
-        conditions.append(Condition("myopia", raw or "cận thị", value))
+        value, raw, direction = _degree_value(lowered, "cận thị")
+        conditions.append(Condition("myopia", raw or "cận thị", value, direction))
 
     if "thị lực" in lowered:
         conditions.append(Condition("visual_acuity", "thị lực"))

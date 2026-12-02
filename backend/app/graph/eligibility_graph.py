@@ -64,7 +64,10 @@ class EligibilityGraph:
         for condition in conditions:
             value = condition.value
             if condition.kind == "myopia":
-                if value is not None and value > 1.5:
+                above = (
+                    condition.direction == "trên" and value is not None and value >= 1.5
+                )
+                if value is not None and (value > 1.5 or above):
                     decision = self._disqualify(condition, "cận thị lớn hơn 1,5 diop")
                 else:
                     decision = {

@@ -25,6 +25,50 @@ def _fold(text: str) -> str:
     )
 
 
+def _numbers(text: str) -> set[str]:
+    """Numeric/vision-ratio signature with leading + or - kept."""
+    source = re.sub(r"([+-])\s+(\d)", r"\1\2", str(text))
+    out: set[str] = set()
+    for match in re.finditer(
+        r"\d+(?:[.,]\d+)?(?:/\d+(?:[.,]\d+)?)?", source
+    ):
+        value = match.group().replace(",", ".")
+        start = match.start()
+        if start > 0 and source[start - 1] in "+-":
+            sign = source[start - 1]
+            # A hyphen next to a slash-ratio is a range separator, not a sign.
+            if not (sign == "-" and "/" in value):
+                value = sign + value
+        out.add(value)
+    return out
+
+
+def display_condition(condition: str) -> str:
+    """Make an OCR row label human-readable without changing its numbers."""
+    from app.ingestion.vietnamese_corrector import correct
+
+    text = correct(str(condition).strip().lstrip("-")).strip()
+    replacements = (
+        (r"viễn\s+thịi\s+tù", "viễn thị từ"),
+        (r"cận\s+thịi\s+tù", "cận thị từ"),
+        (r"cân\s+thi\s+tù", "cận thị từ"),
+        (r"thịi", "thị"),
+        (r"tù\b", "từ"),
+        (r"đên", "đến"),
+        (r"dui", "dưới"),
+        (r"tr\s+lên", "trở lên"),
+    )
+    for pattern, replacement in replacements:
+        text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
+    return text.strip()
+
+
+def _has_numeric_match(row_text: str, query_text: str) -> bool:
+    row_numbers = _numbers(row_text)
+    query_numbers = _numbers(query_text)
+    return len(row_numbers) >= 2 and row_numbers == query_numbers
+
+
 def _normalize_label(text: str) -> str:
     """Fold a corpus row label but do not reinterpret legitimate words."""
     folded = _fold(text)
@@ -66,7 +110,10 @@ def _rows() -> list[dict[str, Any]]:
             page = int(node.get("page_number") or 0)
             for condition, value in extract_score_rows(str(node.get("content", ""))):
                 normalized = _normalize_label(condition).strip(" -")
-                tokens = [token for token in normalized.split() if token.isalnum()]
+                tokens = [
+            token.strip(",.-") for token in normalized.split()
+            if token.strip(",.-")
+        ]
                 if len(normalized) < 6 or len(tokens) < 2:
                     continue
                 rows.append({
@@ -87,6 +134,8 @@ def _load_json(path: Path) -> dict[str, Any]:
 
 
 def _match(row: dict[str, Any], normalized_query: str) -> bool:
+    if _has_numeric_match(row["condition"], normalized_query):
+        return True
     query_tokens = set(normalized_query.split())
     row_variants = {row["normalized"]}
 

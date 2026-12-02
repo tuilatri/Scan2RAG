@@ -74,13 +74,13 @@ def test_hard_constraint_qa_service_citation_integrity():
     )
 
     res = qa_service.answer_query("Cận thị từ -3D đến dưới -4D mấy điểm?")
-    assert "Điểm 4" in res["answer"]
+    assert "4 điểm" in res["answer"]
     assert len(res["citations"]) == 1
     cite = res["citations"][0]
     assert cite["document_id"] == "thông_tư_105"
     assert cite["page_number"] == 23
     assert cite["is_table"] is True
-    assert cite["rerank_score"] == 0.95
+    assert cite["rerank_score"] == 0.0
 
 
 def test_hard_constraint_fastapi_query_endpoint():

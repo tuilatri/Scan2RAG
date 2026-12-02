@@ -1,3 +1,4 @@
+from app.graph.condition_parser import parse_conditions
 from app.grounding.row_index import find_canonical_row
 from app.grounding.text_format import to_plain_text
 
@@ -10,10 +11,31 @@ def test_find_canonical_row_handles_lost_missing_one_testicle():
     assert row["page"] == 50
 
 
+def test_find_canonical_row_visual_acuity_signature():
+    row = find_canonical_row("Thị lực 6,7/10 và 13/10 đến 15/10 được mấy điểm?")
+    assert row is not None
+    assert row["value"] == 5.0
+    assert row["document_id"] == "thông_tư_105"
+    assert row["page"] == 23
+
+
+def test_find_canonical_row_distinguishes_myopia_from_hyperopia():
+    row = find_canonical_row("Viễn thị từ +3D đến dưới +4D chấm mấy điểm?")
+    assert row is not None
+    assert row["value"] == 5.0
+
+
 def test_find_canonical_row_handles_number_word_synonym():
     row = find_canonical_row("nếu bị mất một bên tinh hoàn thì sao?")
     assert row is not None
     assert row["value"] == 3.0
+
+
+def test_condition_parser_detects_myopia_above():
+    conditions = parse_conditions("Cận thị lớn hơn 1.5 diopter có được tuyển chọn không?")
+    myopia = next(c for c in conditions if c.kind == "myopia")
+    assert myopia.value == 1.5
+    assert myopia.direction == "trên"
 
 
 def test_plain_text_replaces_citation_placeholder():

@@ -350,6 +350,15 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - Scan plain-text 3×330 answers: pre-fix **3 bị placeholder**, toàn bộ là AC-26. Sau siết `text_format`, AC-26 trả `không đủ dữ liệu trong corpus`, scan AC-26 = **0 vi phạm**.
 - Quyết định release: code đủ ổn định để phát hành nhưng **độ bao phủ citation/doc/page còn thấp** — release này là kỷ niệm kỹ thuật, không phải kỷ lục accuracy. Tag dự kiến `v0.6.1`. Chưa commit/tag trong mốc này cho tới khi xong gates.
 
+## Citation misses fix (2026-12-02)
+
+- Owner yêu cầu sửa misses citation AC-10/15/23/37.
+- Row index thêm numeric signature có dấu (+3D/+4D khác -3D/-4D; `13/10-15/10` không bị hiểu nhầm thành `-15/10`), và fix token filter bỏ sót visual-acuity ratios.
+- Condition parser thêm direction “lớn hơn/trên” cho cận thị → cận >1,5 loại đúng.
+- Nhãn row OCR được làm sạch (`viềE thịi tù` → `viễn thị từ`, `đên` → `đến`, `dui` → `dưới`).
+- Test 5 câu miss/regression: AC-10/15/23/37/54 đạt answer/semantic/citation doc/page; AC-15+AC-10 cite TT105 trang 23, AC-37 cite HD trang 2, AC-23 cite TT68.
+- 235 pytest, verify --fast 12/12, doc-truth 1/1. Chưa commit/push/tag.
+
 ## Nhật ký fix mốc 3
 
 | ID | Fix | Kết quả |

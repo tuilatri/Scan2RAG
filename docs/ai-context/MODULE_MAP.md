@@ -37,8 +37,8 @@
 | File | Lines | Role |
 |---|---:|---|
 | `backend/app/graph/corpus_graph.py` | 116 | Resolve typed rule chains from Qdrant anchors |
-| `backend/app/graph/eligibility_graph.py` | 265 | DOCX-sourced rule chain + `decide()`/`decide_multi()` for compound conditions; inclusive BMI/visual-acuity boundaries; version note and evidence |
-| `backend/app/graph/condition_parser.py` | 59 | Split compound queries into cận/viễn/loạn/BMI conditions; understands "3 độ" as "3D"; never assigns scores |
+| `backend/app/graph/eligibility_graph.py` | 268 | DOCX-sourced rule chain + `decide()`/`decide_multi()` for compound conditions; inclusive BMI/myopia direction; version note and evidence |
+| `backend/app/graph/condition_parser.py` | 63 | Split compound queries into cận/viễn/loạn/BMI conditions; understands "3 độ" and "lớn hơn" direction; never assigns scores |
 
 ### `backend/app/guards/` — Deterministic pre-LLM guards
 
@@ -51,11 +51,11 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 914 | Retrieval → rerank → OCR repair → fidelity gate → synonym/medical-row deterministic answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
+| `backend/app/services/qa_service.py` | 917 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
 | `backend/app/grounding/claim_verifier.py` | 45 | Extract numeric/document claims from answers and compare with cited chunks |
 | `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
 | `backend/app/grounding/medical_rows.py` | 89 | Synonym-aware canonical score-row lookup (narrow fallback; mất/thiếu 1 bên tinh hoàn = 3 điểm, TT88 p50) |
-| `backend/app/grounding/row_index.py` | 94 | Generic Tier A row index + Vietnamese synonym folding (mất/thiếu/không có, một/1), no invented scores |
+| `backend/app/grounding/row_index.py` | 136 | Generic Tier A row index: numeric signature + Vietnamese synonym folding + OCR label display; no invented scores |
 | `backend/app/grounding/text_format.py` | 36 | Hard plain-text guard: strip Markdown/ellipsis/placeholder citations, preserve numbers and real citations |
 | `scripts/acceptance_run.py` | 430 | 52-question harness with sentence-safe decimal tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
 | `backend/app/llm/prompt_templates.py` | 55 | Strict legal system + grounded prompt builder with concise answer/citation and plain-text constraints |
