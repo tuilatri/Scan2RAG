@@ -6,8 +6,8 @@
 
 | Metric | Measured Value |
 |---|---|
-| Collected pytest items | 192 |
-| Backend test files | 45 |
+| Collected pytest items | 235 |
+| Backend test files | 50 |
 | Frontend Vitest items | 32 |
 | Frontend test files | 4 |
 | Lines in test_vlm_rectifier.py | 59 (non-empty) |

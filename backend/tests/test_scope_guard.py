@@ -48,7 +48,7 @@ def test_in_scope_query_still_retrieves():
     qa.model_router.classify_complexity.return_value = "simple"
     qa.model_router.generate_stream.return_value = iter([])
 
-    events = "\n".join(qa.stream_answer_query(IN_SCOPE[0]))
+    events = "\n".join(qa.stream_answer_query(IN_SCOPE[1]))
 
     assert '"status": "retrieving"' in events
     qa.hybrid_searcher.search.assert_called_once()

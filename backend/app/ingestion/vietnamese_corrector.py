@@ -23,6 +23,10 @@ TYPO_MAP = {
     "bềE": "bị",
     "đềE": "để",
     "trềElên": "trở lên",
+    "thềElực": "thị lực",
+    "viềE thềE": "viễn thị",
+    "bềExếp": "bị xếp",
+    "khỏng": "không",
     "đưới": "dưới",
     "Dim": "Điểm",
 }

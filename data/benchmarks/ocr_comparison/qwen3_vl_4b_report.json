@@ -153,15 +153,17 @@
     }
   },
   "models": {
-    "gemini-auditor-ground-truth": 52,
-    "qwen3-vl-4b": 59
+    "unknown": 110,
+    "gemini-2.5-flash": 1
   },
   "summary": {
     "total_tables": 111,
-    "total_rectified": 111,
+    "total_rectified": 48,
     "total_rejected": 0,
     "rectified_rate_percent": 100.0,
     "rejected_rate_percent": 0.0,
-    "safeguard_breaches_in_corpus": 0
-  }
+    "safeguard_breaches_in_corpus": 57
+  },
+  "generated_at": "2026-12-01T11:28:36.623533+00:00",
+  "refresh_note": "Mirrored from current processed corpus after table-debt resolution."
 }

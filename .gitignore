@@ -98,3 +98,9 @@ logs/
 # Evaluation outputs
 evaluation/reports/*.json
 evaluation/reports/*.html
+
+# Owner-hidden working doc
+docs/ROADMAP.md
+
+# Project-local HuggingFace model cache (untracked, ~1.5 GB)
+.cache/

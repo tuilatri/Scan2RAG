@@ -10,7 +10,7 @@
 | File | Lines | Role |
 |---|---:|---|
 | `backend/app/ingestion/image_preprocessor.py` | 85 | OpenCV deskew, denoise, adaptive thresholding |
-| `backend/app/ingestion/ocr_engine.py` | 65 | PaddleOCR Vietnamese text detection & recognition |
+| `backend/app/ingestion/ocr_engine.py` | 66 | PaddleOCR Vietnamese text detection & recognition; pre-imports torch to avoid shm.dll WinError 127 |
 | `backend/app/ingestion/pdf_inspector.py` | 79 | PyMuPDF text/scan inspection & page metadata |
 | `backend/app/ingestion/pdf_renderer.py` | 29 | PyMuPDF high-DPI page rendering to PNG/bytes |
 | `backend/app/ingestion/structure_parser.py` | 164 | Legal hierarchy parser (Chương - Điều - Khoản - Điểm) |
@@ -18,8 +18,8 @@
 | `backend/app/ingestion/text_normalizer.py` | 128 | Unicode NFC normalization & Vietnamese diacritics |
 | `backend/app/ingestion/vlm_rectifier.py` | 149 | Multi-modal VLM table rectification with Counter safeguard |
 | `backend/app/ingestion/table_structure.py` | 69 | Header-aware score-column parsing + standalone OCR score rows (inspired by SLANet layer) |
-| `backend/app/ingestion/vietnamese_corrector.py` | 88 | Deterministic OCR correction with phrase-level passes and curated dictionary (inspired by ProtonX, not the model) |
-| `backend/app/ingestion/correction_dictionary.json` | 38 | Tracked domain pairs + identity locks for protected legal phrases |
+| `backend/app/ingestion/vietnamese_corrector.py` | 92 | Deterministic OCR correction with phrase-level passes and curated dictionary (inspired by ProtonX, not the model) |
+| `backend/app/ingestion/correction_dictionary.json` | 39 | Tracked domain pairs + identity locks for protected legal phrases |
 | `backend/app/ingestion/ocr_pipeline.py` | 45 | Adapter: preprocess → OCR → correct → structure; engine swappable |
 
 ### `backend/app/agents/` — LangGraph compare workflow (additive)
@@ -37,7 +37,8 @@
 | File | Lines | Role |
 |---|---:|---|
 | `backend/app/graph/corpus_graph.py` | 116 | Resolve typed rule chains from Qdrant anchors |
-| `backend/app/graph/eligibility_graph.py` | 73 | DOCX-sourced canonical fact/rule chain for eligibility questions |
+| `backend/app/graph/eligibility_graph.py` | 268 | DOCX-sourced rule chain + `decide()`/`decide_multi()` for compound conditions; inclusive BMI/myopia direction; version note and evidence |
+| `backend/app/graph/condition_parser.py` | 63 | Split compound queries into cận/viễn/loạn/BMI conditions; understands "3 độ" and "lớn hơn" direction; never assigns scores |
 
 ### `backend/app/guards/` — Deterministic pre-LLM guards
 
@@ -50,13 +51,33 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 333 | Hybrid retrieval → rerank → citations → SSE; scope guard; top-k table fallback; statutory version notes |
+| `backend/app/services/qa_service.py` | 917 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
+| `backend/app/grounding/claim_verifier.py` | 45 | Extract numeric/document claims from answers and compare with cited chunks |
+| `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
+| `backend/app/grounding/medical_rows.py` | 89 | Synonym-aware canonical score-row lookup (narrow fallback; mất/thiếu 1 bên tinh hoàn = 3 điểm, TT88 p50) |
+| `backend/app/grounding/row_index.py` | 136 | Generic Tier A row index: numeric signature + Vietnamese synonym folding + OCR label display; no invented scores |
+| `backend/app/grounding/text_format.py` | 36 | Hard plain-text guard: strip Markdown/ellipsis/placeholder citations, preserve numbers and real citations |
+| `scripts/acceptance_run.py` | 430 | 52-question harness with sentence-safe decimal tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
+| `backend/app/llm/prompt_templates.py` | 55 | Strict legal system + grounded prompt builder with concise answer/citation and plain-text constraints |
+| `scripts/apply_authority_tiers.py` | 48 | Attach source_tier/verification_status to processed nodes from canonical DOCX facts |
+| `scripts/review_unverified_tables.py` | 86 | Build human review queue for 60 tables without canonical facts, with page evidence images |
+| `scripts/setup_model_cache.py` | 28 | Download/pin two HF models into project-local untracked `.cache/huggingface` |
+| `scripts/freeze_verification_snapshot.py` | 72 | Freeze hash of processed files, Qdrant points and LM models for a verifiable baseline |
+| `scripts/audit_text_fidelity.py` | 125 | Full text audit + owner-attestation awareness (`OWNER_VERIFIED` verdict) |
+| `scripts/apply_owner_review.py` | 66 | Apply owner manual sign-off to 709 nodes; records reviewer=owner + reviewed_at, never fakes per-row human review |
+| `scripts/resolve_table_debt.py` | 64 | Represent merged/empty cells as `—` with number-lock; 53 tables changed, 57 skipped |
+| `scripts/fix_invalid_score_cells.py` | 83 | Correct 6 OCR `9→6` cells from page images + canonical DOCX; add 2 owner-reviewed shifted exceptions |
+| `scripts/refresh_benchmark_truth.py` | 53 | Mirror OCR/Gemini benchmark artifacts from current corpus truth |
+| `scripts/audit_vector_store.py` | 77 | Gates dense score ≥0.70 and hybrid Top-1 relevance (production path) |
+| `scripts/audit_index_consistency.py` | 86 | Chunk/BM25/Qdrant consistency with 3 critical-rule anchors accounted |
+| `scripts/review_text_lines.py` | 90 | Build human review queue for 646 high-risk text lines; downgrade TT88 auto-Tier A |
+| `scripts/check_qdrant.py` | 32 | Point-count gate; updated 7266→7295 after 2026-12-01 re-bake |
 
 ### `backend/app/retrieval/` — Vector + BM25 + rerank
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/retrieval/hybrid_searcher.py` | 208 | Dense Qdrant + sparse BM25 via RRF; `table_chunks_for(document_id)`; carries `superseded_by`/`effective_date` |
+| `backend/app/retrieval/hybrid_searcher.py` | 216 | Dense Qdrant + sparse BM25 via RRF; `table_chunks_for(document_id)`; carries `source_tier`/`verification_status`, `superseded_by`/`effective_date` |
 | `backend/app/retrieval/reranker.py` | 92 | Cross-encoder; boosts score tables, and first-window table on location questions |
 | `backend/app/retrieval/qdrant_client.py` | 125 | Remote Qdrant client with local disk DEGRADED fallback |
 
@@ -73,7 +94,9 @@
 | File | Lines | Role |
 |---|---:|---|
 | `scripts/build_canonical_facts.py` | 141 | Scan all 111 tables, render 200 DPI evidence, parse score rows via `table_structure` + 3 guidance rules |
-| `scripts/ingest_docx_facts.py` | 166 | Read external VietNamOCR DOCX grid, map tables to doc/page with used-context de-dup, emit DOCX-sourced facts |
+| `scripts/ingest_docx_facts.py` | 172 | Read VietNamOCR DOCX grid, inherit parent labels for short sub-rows, map tables to doc/page with used-context de-dup |
+| `scripts/report_canonical_coverage.py` | 55 | Honest coverage report over 111 tables (DOCX facts / OCR facts / uncovered) |
+| `scripts/classify_coverage_gaps.py` | 65 | Classify uncovered tables as score / form / list instead of forcing facts |
 | `scripts/audit_canonical_facts.py` | 63 | Local gate over both stores: evidence exists, authoritative needs human decision or trusted DOCX source |
 | `scripts/review_canonical_fact.py` | 79 | Human review CLI for flagged rows: agent cannot approve; writes review_decisions.json |
 | `scripts/build_docx_review.py` | 83 | DOCX-first review-by-exception: auto-accept invariant-passing rows, flag the rest |

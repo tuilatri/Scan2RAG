@@ -133,5 +133,21 @@
 ## 26. Review Bằng Ảnh PDF Là Sai Chỗ
 - **Symptom**: `review_queue.md` bắt người so dòng trong ảnh render cả trang từ `data/raw`, dù DOCX VietNamOCR đã có lưới ô dễ đọc hơn.
 - **Root cause**: Nhầm "evidence image" thành "review surface"; image chỉ nên là bằng chứng khi có tranh chấp.
-- **Fix**: `build_docx_review.py` review-by-exception trên **DOCX cell grid**: 673/678 auto-accept qua invariant với `authoritative_source:"vietnamocr_docx"`, 5 dòng flagged cần người vào ảnh. Không gán `reviewer:human` cho dòng tự nhận.
+- **Fix**: `build_docx_review.py` review-by-exception trên **DOCX cell grid**: Sau inherit parent label: **687/687 auto-accept, 0 flagged** qua invariant với `authoritative_source:"vietnamocr_docx"`. Không gán `reviewer:human` cho dòng tự nhận.
+
+## 27. Dấu Thập Phân Làm Sai Metric
+- **Symptom**: AC-23 trả đúng "cận thị lớn hơn 1,5 diop" nhưng `answer_hit=False` vì expectation ghi `"1.5"`.
+- **Root cause**: Corpus/answer tiếng Việt dùng dấu phẩy; expectation corpus gốc dùng dấu chấm; `token_present` so chuỗi chính xác.
+- **Fix**: Phase E chuẩn hóa `,` ↔ `.` trong `token_present` của harness; expectation giữ nguyên `"1.5"`, answer `"1,5"` giờ khớp. Không đổi corpus, không nới ngưỡng.
+
+## 28. Nhiễu OCR "ềE" / "khỏng" Ăn Sang Câu Trả Lời
+- **Symptom**: AC-06/07 answer hiện `"ThềElực"` thay vì `"Thị lực"`, AC-38 hiện `"khỏng đạt"` thay vì `"không đạt"`; `semantic_hit` trượt dù ý đúng.
+- **Root cause**: Chunk corpus đã bị corrupt ở khâu OCR/corrector, prompt đưa nhiễu vào LLM; model copy nguyên nhiễu.
+- **Fix**: Bổ sung cụm vào `correction_dictionary.json` + `_sanitize_chunks`/`_repair_answer` (chạy runtime, ký số không đụng; `done.answer` là bản đã sửa). Không thêm biến thể metric cho chuỗi corrupt. Lưu ý: chỉ sửa runtime — re-review/re-ingest vẫn là nợ riêng.
+- **Đã thử nhưng loại**: inject canonical cho mọi score intent và inject tên văn bản vào prompt đều làm refusal tăng 2→5/24, semantic tụt → đã revert.
+
+## 29. Ranh Giới BMI & Graph Không Được Build
+- **Symptom**: `"BMI trên 29,9"` / `"dưới 18,0"` luôn trả `decided=False`; citation thiếu `hướng_dẫn_cục_quân_y` dù rule có trong corpus.
+- **Root cause**: (a) regex bắt chính số ranh giới rồi so `> 29,9` / `< 18,0` → sai; (b) `GroundedQAService.__init__` gán `eligibility_graph = eligibility_graph` nên mặc định `None`, `_graph_candidates` nhảy qua mọi nhánh canonical; (c) augment cắt `[:top_k_rerank]` làm rớt chunk decision.
+- **Fix**: so `>=29,9` / `<=18,0`; build graph mặc định; giữ chunk `decision-*`/`Canonical DOCX fact` trước khi cắt. Có fact canonical thì trả deterministic answer kèm citation thay vì để model nhỏ tự bịa.
 

@@ -26,7 +26,11 @@ def _point(point_id: int, chunk_id: str) -> dict:
 
 def test_consistent_indexes_pass():
     chunks = [_chunk("c1"), _chunk("c2")]
-    ok, summary = check_consistency(chunks, list(chunks), [_point(1, "c1"), _point(2, "c2")])
+    points = [
+        _point(1, "c1"), _point(2, "c2"),
+        _point(3, "critical-rule-1"), _point(4, "critical-rule-2"), _point(5, "critical-rule-3"),
+    ]
+    ok, summary = check_consistency(chunks, list(chunks), points)
     assert ok is True
     assert summary["chunk_ids_equal"] is True
     assert summary["errors"] == []

@@ -2,7 +2,7 @@
   "source": "data/processed/*.json metadata.rectified_model",
   "description": "Automated numeric audit of Gemini-rectified tables",
   "model": "gemini-auditor-ground-truth",
-  "verified_count": 52,
+  "verified_count": 1,
   "numeric_breaches": 0,
   "node_ids": [
     "thông_tư_105_table_p23",
@@ -58,5 +58,7 @@
     "thông_tư_88_table_p97",
     "thông_tư_88_table_p110"
   ],
-  "limitations": "Numeric invariance only; no visual comparison against scanned pages was performed."
+  "limitations": "Numeric invariance only; no visual comparison against scanned pages was performed.",
+  "generated_at": "2026-12-01T11:28:36.623533+00:00",
+  "refresh_note": "Mirrored from current processed corpus."
 }

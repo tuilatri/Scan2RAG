@@ -8,20 +8,30 @@ It never invents a score that is not in the canonical store.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
+
+from app.graph.condition_parser import condition_label, parse_conditions
 
 ROOT = Path(__file__).resolve().parents[3]
 FACTS = ROOT / "data" / "canonical" / "medical_scores_docx.json"
 RULES = ROOT / "data" / "canonical" / "medical_scores.json"
 
 CONDITION_PATTERNS = (
+    ("thị lực", "refraction"),
     ("viễn thị", "refraction"),
     ("cận thị", "refraction"),
     ("loạn thị", "astigmatism"),
     ("bmi", "bmi"),
 )
 DISQUALIFY_HINT = "không gọi nhập ngũ"
+DIOPTER_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*D", re.IGNORECASE)
+BMI_RE = re.compile(
+    r"BMI[^0-9]*(dưới|nhỏ hơn|<|trên|lớn hơn|>)\s*(\d+(?:[.,]\d+)?)",
+    re.IGNORECASE,
+)
+VERSION_NOTE = "VBHN 88 là văn bản hợp nhất được ưu tiên; TT105 đã được TT106 sửa đổi."
 
 
 class EligibilityGraph:
@@ -42,6 +52,198 @@ class EligibilityGraph:
             if needle in lowered:
                 return kind
         return None
+
+    def decide_multi(self, query: str) -> dict[str, Any]:
+        """Return a decision for every condition present in a compound query."""
+        conditions = parse_conditions(query)
+        if not conditions:
+            return {"decided": False, "reason": "no recognized condition", "decisions": []}
+
+        decisions: list[dict[str, Any]] = []
+        disqualified: list[dict[str, Any]] = []
+        for condition in conditions:
+            value = condition.value
+            if condition.kind == "myopia":
+                above = (
+                    condition.direction == "trên" and value is not None and value >= 1.5
+                )
+                if value is not None and (value > 1.5 or above):
+                    decision = self._disqualify(condition, "cận thị lớn hơn 1,5 diop")
+                else:
+                    decision = {
+                        "decided": False,
+                        "condition": condition.kind,
+                        "value": value,
+                        "status": "undecided_missing_value",
+                        "reason": "không đủ mức độ cận thị để chốt loại",
+                    }
+            elif condition.kind == "hyperopia":
+                decision = self._disqualify(condition, "viễn thị các mức độ")
+            elif condition.kind == "bmi":
+                if (
+                    condition.direction == "dưới"
+                    and value is not None
+                    and value <= 18.0
+                ) or (
+                    condition.direction == "trên"
+                    and value is not None
+                    and value >= 29.9
+                ):
+                    decision = self._disqualify(condition, "BMI ngoài ngưỡng 18,0–29,9")
+                else:
+                    decision = {
+                        "decided": False,
+                        "condition": condition.kind,
+                        "value": value,
+                        "status": "undecided_missing_value",
+                        "reason": "không đủ ngưỡng BMI để chốt loại",
+                    }
+            elif condition.kind == "astigmatism":
+                facts = self.supporting_facts("loạn thị")
+                exact = [
+                    fact for fact in facts
+                    if "loạn thị" in str(fact.get("condition", "")).lower()
+                    and fact.get("value") == value
+                ]
+                if exact:
+                    decision = {
+                        "decided": True,
+                        "condition": condition.kind,
+                        "value": value,
+                        "status": "scored",
+                        "conclusion": f"{int(float(exact[0]['value']))} điểm",
+                        "reason": "canonical DOCX",
+                        "fact_ids": [exact[0].get("id")],
+                        "pages": [exact[0].get("page")],
+                    }
+                else:
+                    decision = {
+                        "decided": False,
+                        "condition": condition.kind,
+                        "value": value,
+                        "status": "undecided_missing_fact",
+                        "reason": "chưa đủ fact canonical cho loạn thị ở mức này",
+                    }
+            else:
+                decision = {
+                    "decided": False,
+                    "condition": condition.kind,
+                    "value": value,
+                    "status": "not_eligibility_condition",
+                    "reason": "không phải điều kiện loại",
+                }
+
+            if decision.get("decided") and DISQUALIFY_HINT in str(decision.get("conclusion", "")):
+                disqualified.append(decision)
+            decisions.append(decision)
+
+        if disqualified:
+            return {
+                "decided": True,
+                "disqualified": True,
+                "conclusion": DISQUALIFY_HINT,
+                "reason": "; ".join(
+                    str(item.get("reason", "")) for item in disqualified
+                ),
+                "decisions": decisions,
+                "pages": [2],
+                "version_note": VERSION_NOTE,
+            }
+        return {
+            "decided": False,
+            "disqualified": False,
+            "conclusion": "chưa đủ dữ liệu để kết luận",
+            "decisions": decisions,
+            "version_note": VERSION_NOTE,
+        }
+
+    def _disqualify(self, condition: Any, reason: str) -> dict[str, Any]:
+        return {
+            "decided": True,
+            "condition": condition.kind,
+            "value": condition.value,
+            "label": condition_label(condition),
+            "status": "disqualified",
+            "conclusion": f"{DISQUALIFY_HINT} ({reason})",
+            "reason": reason,
+            "fact_ids": [],
+            "pages": [2],
+        }
+
+    def decide(self, query: str) -> dict[str, Any]:
+        """Return a deterministic decision, or decided=False when data is missing."""
+        kind = self.condition_kind(query)
+        if not kind:
+            return {"decided": False, "reason": "no recognized condition"}
+
+        lowered = query.lower()
+        decision: dict[str, Any] = {
+            "decided": False,
+            "condition": kind,
+            "value": None,
+            "conclusion": "không đủ dữ liệu để kết luận",
+            "reason": "",
+            "rule_ids": [],
+            "fact_ids": [],
+            "pages": [],
+            "version_note": VERSION_NOTE,
+        }
+        facts = self.supporting_facts(query)
+
+        if "viễn thị" in lowered:
+            decision.update({
+                "decided": True,
+                "conclusion": "không gọi nhập ngũ (viễn thị các mức độ)",
+                "reason": "tiêu chuẩn riêng, không cho điểm phân loại sức khỏe",
+            })
+        elif "cận thị" in lowered:
+            match = DIOPTER_RE.search(query)
+            value = float(match.group(1).replace(",", ".")) if match else None
+            decision["value"] = value
+            if value is not None and value > 1.5:
+                decision.update({
+                    "decided": True,
+                    "conclusion": "không gọi nhập ngũ (cận thị lớn hơn 1,5 diop)",
+                    "reason": "tiêu chuẩn riêng, không cho điểm phân loại sức khỏe",
+                })
+            else:
+                decision.update({
+                    "conclusion": "không bị loại bởi tiêu chuẩn riêng; cần xếp loại chung",
+                    "reason": "cận thị không lớn hơn 1,5 diop",
+                })
+        elif kind == "bmi":
+            match = BMI_RE.search(query)
+            if match:
+                direction, raw_value = match.group(1).lower(), match.group(2).replace(",", ".")
+                value = float(raw_value)
+                decision["value"] = value
+                # The query states the boundary itself ("trên 29,9"), so the
+                # captured value is the threshold — compare inclusively.
+                if (direction in {"dưới", "nhỏ hơn", "<"} and value <= 18.0) or (
+                    direction in {"trên", "lớn hơn", ">"} and value >= 29.9
+                ):
+                    decision.update({
+                        "decided": True,
+                        "conclusion": "không gọi nhập ngũ (BMI ngoài ngưỡng 18,0–29,9)",
+                        "reason": "tiêu chuẩn riêng, không cho điểm phân loại sức khỏe",
+                    })
+        elif kind == "astigmatism":
+            decision.update({
+                "conclusion": "chưa đủ fact authoritative để chốt điểm loạn thị",
+                "reason": "chỉ có fact 2 điểm cho mức sinh lý/<1D; thiếu fact mức ≥1D",
+            })
+
+        decision["fact_ids"] = [str(fact.get("id")) for fact in facts]
+        decision["pages"] = sorted({int(fact.get("page", 0)) for fact in facts if fact.get("page")})
+        decision["rule_ids"] = [
+            str(rule.get("id"))
+            for rule in self.rules
+            if any(
+                hint in str(rule.get("raw_text", "")).lower()
+                for hint in ("không gọi nhập ngũ", "loại 1", "không cho điểm")
+            )
+        ]
+        return decision
 
     def supporting_facts(self, query: str) -> list[dict[str, Any]]:
         kind = self.condition_kind(query)
@@ -80,4 +282,8 @@ class EligibilityGraph:
         parts = ["CANONICAL RULE CHAIN (DOCX source):"]
         parts.extend(f"- {text}" for text in rule_texts)
         parts.extend(f"- {text}" for text in fact_texts)
+        decision = self.decide(query)
+        if decision["decided"]:
+            parts.append(f"- DECISION: {decision['conclusion']}")
+            parts.append(f"- Version: {VERSION_NOTE}")
         return "\n".join(parts)

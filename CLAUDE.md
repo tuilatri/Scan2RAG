@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **Scan2RAG** (1975 symbols, 3474 relationships, 97 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **Scan2RAG** (2583 symbols, 4548 relationships, 117 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
 
@@ -174,7 +174,7 @@ For every **non-trivial** request (code/config/docs/skill changes, or ≥3 files
 `docs/ai-context/README.md` là điểm vào knowledge base **tracked trong git**:
 ARCHITECTURE.md · MODULE_MAP.md · API_MAP.md · FRONTEND_MAP.md · TESTING_GUIDE.md ·
 PROMPT_TEMPLATES.md · BEHAVIORAL_GUIDELINES.md · KNOWN_TRAPS.md · UI_UX_RULES.md ·
-SKILL-SOURCES.md (manifest skills).
+`SKILL-SOURCES.md` ở repo root (manifest skills).
 Docs mô tả code hiện tại — **khi mâu thuẫn, code đúng, docs sai** (và docs cần được cập nhật theo).
 
 ## Doc Trigger table — một điều kiện, hai chiều

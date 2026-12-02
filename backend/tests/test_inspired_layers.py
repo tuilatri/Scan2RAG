@@ -23,6 +23,14 @@ def test_corrector_fixes_noise_without_touching_numbers():
     assert "4 điểm" in result
 
 
+def test_table_structure_finds_header_beyond_first_rows():
+    table = (
+        "| TT | Bệnh tật |\n| --- | --- |\n| 1 | Một bệnh |\n"
+        "| TT | Bệnh tật | Điểm |\n|  | - Cận thị -3D đến -4D | 4 |\n"
+    )
+    assert extract_score_rows(table) == [("- Cận thị -3D đến -4D", 4)]
+
+
 def test_corrector_uses_curated_domain_dictionary():
     assert correct("Bnh tt").lower() == "bệnh tật"
     assert correct("Đim").lower() == "điểm"

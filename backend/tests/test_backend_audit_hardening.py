@@ -129,6 +129,8 @@ def test_stream_answer_query_reuses_breadcrumb_page_fallback():
         "document_name": "TT88",
         "breadcrumb": "Thông tư 88 > Phụ lục (Trang 42)",
         "content": "x",
+        "source_tier": "A",
+        "verification_status": "verified_canonical_docx",
     }]
     router = MagicMock()
     router.classify_complexity.return_value = "simple"

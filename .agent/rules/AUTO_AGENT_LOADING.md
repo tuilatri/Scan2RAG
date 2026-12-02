@@ -28,6 +28,8 @@
 | Testing | `testing-patterns`, `webapp-testing` |
 | Performance | `performance-profiling` |
 | Deployment | `deployment-procedures` |
+| OCR / Ingestion / Table extraction | `ocr-quality-loop`, `ocr-processing`, `canonical-source-fidelity`, `clean-code` |
+| Acceptance / Grounded answer evaluation | `acceptance-harness`, `rag-advanced`, `testing-patterns` |
 
 ### Workflow Auto-Selection
 
@@ -38,6 +40,7 @@
 | UI/UX improvements | `ui-ux-pro-max.md` + `enhance.md` |
 | Bug fixing | `debug.md` |
 | Code review/testing | `test.md` |
+| OCR accuracy / canonical source work | `ocr-improvement.md` |
 
 ---
 

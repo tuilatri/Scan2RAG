@@ -16,7 +16,10 @@
         "4"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "4 điểm"
+      ]
     },
     {
       "id": "AC-02",
@@ -32,7 +35,10 @@
         "5"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "5 điểm"
+      ]
     },
     {
       "id": "AC-03",
@@ -93,7 +99,10 @@
         "1"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "1 điểm"
+      ]
     },
     {
       "id": "AC-07",
@@ -109,7 +118,10 @@
         "2"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "2 điểm"
+      ]
     },
     {
       "id": "AC-08",
@@ -155,7 +167,10 @@
         "5"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "5 điểm"
+      ]
     },
     {
       "id": "AC-11",
@@ -171,7 +186,10 @@
         "4"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "4 điểm"
+      ]
     },
     {
       "id": "AC-12",
@@ -187,7 +205,10 @@
         "5"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "5 điểm"
+      ]
     },
     {
       "id": "AC-13",
@@ -232,7 +253,13 @@
         "4"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        [
+          "5 điểm",
+          "chấm điểm là 5"
+        ]
+      ]
     },
     {
       "id": "AC-16",
@@ -248,7 +275,10 @@
         "5"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "6 điểm"
+      ]
     },
     {
       "id": "AC-17",
@@ -323,7 +353,13 @@
         "18,0"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        [
+          "bị loại",
+          "không gọi nhập ngũ"
+        ]
+      ]
     },
     {
       "id": "AC-22",
@@ -337,7 +373,10 @@
         "29,9"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "không gọi nhập ngũ"
+      ]
     },
     {
       "id": "AC-23",
@@ -351,7 +390,13 @@
         "1.5"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        [
+          "không được tuyển chọn",
+          "không gọi nhập ngũ"
+        ]
+      ]
     },
     {
       "id": "AC-24",
@@ -367,7 +412,13 @@
         "23"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        [
+          "trang 23",
+          "trang số 23"
+        ]
+      ]
     },
     {
       "id": "AC-25",
@@ -383,7 +434,10 @@
         "29"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "trang 29"
+      ]
     },
     {
       "id": "AC-26",
@@ -425,7 +479,10 @@
         "88"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "Thông tư 88"
+      ]
     },
     {
       "id": "AC-29",
@@ -440,7 +497,14 @@
         "106"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        [
+          "thay thế bởi Thông tư 106",
+          "thay thế bằng Thông tư 106",
+          "sửa đổi và thay thế bằng Thông tư 106"
+        ]
+      ]
     },
     {
       "id": "AC-30",
@@ -454,7 +518,10 @@
         "88"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "88/VBHN-BQP"
+      ]
     },
     {
       "id": "AC-31",
@@ -496,7 +563,10 @@
         "88"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "Thông tư 88"
+      ]
     },
     {
       "id": "AC-34",
@@ -542,7 +612,10 @@
         "BMI"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "Hướng dẫn Cục quân y"
+      ]
     },
     {
       "id": "AC-37",
@@ -556,7 +629,13 @@
         "18,0"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        [
+          "không đạt nghĩa vụ quân sự",
+          "không gọi nhập ngũ"
+        ]
+      ]
     },
     {
       "id": "AC-38",
@@ -570,7 +649,13 @@
         "29,9"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        [
+          "không gọi nhập ngũ",
+          "không đạt"
+        ]
+      ]
     },
     {
       "id": "AC-39",
@@ -584,7 +669,10 @@
         "huyết áp"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        "huyết áp"
+      ]
     },
     {
       "id": "AC-40",
@@ -599,7 +687,13 @@
         "bệnh"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        [
+          "Thông tư 88",
+          "Thông tư 105"
+        ]
+      ]
     },
     {
       "id": "AC-41",
@@ -674,7 +768,13 @@
         "BMI"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": true,
+      "expected_answer_contains": [
+        [
+          "Thông tư 68",
+          "Hướng dẫn Cục quân y"
+        ]
+      ]
     },
     {
       "id": "AC-46",
@@ -755,6 +855,74 @@
         "loại 1"
       ],
       "expect_refusal": false
+    },
+    {
+      "id": "AC-53",
+      "query": "thế cận thị 3 độ và loạn thị 3 độ và BMI hơn 30 thì sao?",
+      "expected_answer_tokens": [
+        "không gọi nhập ngũ"
+      ],
+      "expected_answer_contains": [
+        "không gọi nhập ngũ",
+        [
+          "chưa đủ fact canonical",
+          "chưa đủ dữ liệu canonical"
+        ]
+      ],
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expect_refusal": false,
+      "category": "legal"
+    },
+    {
+      "id": "AC-54",
+      "query": "nếu bị mất 1 bên tinh hoàn thì có đi không?",
+      "expected_answer_tokens": [
+        "3"
+      ],
+      "expected_answer_contains": [
+        [
+          "thiếu/mất 1 bên tinh hoàn",
+          "mất 1 bên tinh hoàn",
+          "thiếu 1 bên tinh hoàn"
+        ],
+        "3 điểm"
+      ],
+      "expected_document_ids": [
+        "thông_tư_88"
+      ],
+      "expected_pages": [
+        50
+      ],
+      "expect_refusal": false,
+      "category": "health"
+    },
+    {
+      "id": "AC-55",
+      "query": "nếu bị mất một bên tinh hoàn thì sao?",
+      "expected_answer_tokens": [
+        "3"
+      ],
+      "expected_answer_contains": [
+        [
+          "thiếu 1 bên tinh hoàn",
+          "mất 1 bên tinh hoàn",
+          "thiếu/mất 1 bên tinh hoàn"
+        ],
+        "3 điểm"
+      ],
+      "expected_document_ids": [
+        "thông_tư_88"
+      ],
+      "expected_pages": [
+        50
+      ],
+      "expect_refusal": false,
+      "category": "health"
     }
   ]
 }

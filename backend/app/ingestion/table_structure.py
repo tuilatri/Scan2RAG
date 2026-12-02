@@ -12,7 +12,7 @@ import re
 import unicodedata
 
 SCORE_RE = re.compile(r"^[1-6]$")
-HEADER_HINTS = ("diem", "điem", "iem", "dim", "đim", "ieam")
+HEADER_HINTS = ("diem", "điem", "iem", "dim", "đim", "die", "ieam")
 
 
 def normalize(text: str) -> str:
@@ -30,7 +30,7 @@ def extract_score_rows(content: str) -> list[tuple[str, int]]:
         return []
 
     score_column: int | None = None
-    for line in lines[:4]:
+    for line in lines:
         cells = [cell.strip() for cell in line.strip("|").split("|")]
         for index, cell in enumerate(cells):
             if any(hint in normalize(cell) for hint in HEADER_HINTS):

@@ -289,6 +289,30 @@
       "timestamp": "2026-11-25T16:56:54.202071+00:00",
       "evidence": "scan_page_image",
       "needs_human": false
+    },
+    {
+      "node_id": "thông_tư_105_table_p47",
+      "page_number": 47,
+      "row": 15,
+      "col": 2,
+      "cell_value": "6",
+      "reason": "owner_manual_review_shifted_score",
+      "reviewer": "owner",
+      "timestamp": "2026-12-01T11:09:05.653763+00:00",
+      "evidence": "owner_attestation_2026-12-01",
+      "needs_human": false
+    },
+    {
+      "node_id": "thông_tư_88_table_p42",
+      "page_number": 42,
+      "row": 39,
+      "col": 2,
+      "cell_value": "5",
+      "reason": "owner_manual_review_shifted_score",
+      "reviewer": "owner",
+      "timestamp": "2026-12-01T11:09:05.653763+00:00",
+      "evidence": "owner_attestation_2026-12-01",
+      "needs_human": false
     }
   ],
   "corrections": [
