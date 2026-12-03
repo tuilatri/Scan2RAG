@@ -217,39 +217,4 @@ Bao gồm các nhóm:
 
 ---
 
-## 7. LỘ TRÌNH TRIỂN KHAI RÚT GỌN (3 MILESTONES THỰC CHIẾN)
 
-### 🎯 Milestone 1: Data Pipeline & Ingestion MVP (Tuần 1 - 2)
-- [ ] Thu thập 4-5 file PDF scan chính thức (TT 105, TT 106, VBHN 88, TT 68).
-- [ ] Xây dựng script tiền xử lý ảnh với OpenCV (Deskew, Denoise).
-- [ ] Tích hợp PaddleOCR bóc tách chữ tiếng Việt; lưu thử nghiệm ra JSON.
-- [ ] Viết bộ parser rule-based khôi phục cấu trúc `Chương -> Điều -> Khoản`.
-- [ ] Xây dựng giao diện xem và đối soát OCR đơn giản (Human-in-the-loop).
-
-### 🎯 Milestone 2: Core RAG & Benchmark Suite (Tuần 3 - 4)
-- [ ] Cài đặt Qdrant và PostgreSQL qua Docker Compose.
-- [ ] Nạp vector embeddings với `multilingual-e5-small`.
-- [ ] Xây dựng Hybrid Search (Dense + BM25) kèm Reranker.
-- [ ] Viết API hoàn chỉnh với FastAPI trả về câu trả lời kèm citation (trang PDF, điều khoản).
-- [ ] Tích hợp Local LLM qua **LM Studio** (`Qwen2.5-1.5B`) và Free Cloud LLM (**Groq / OpenRouter**).
-- [ ] Xây dựng bộ test 50 câu hỏi ground truth và chạy benchmark với RAGAS.
-
-### 🎯 Milestone 3: Agentic Workflow, Frontend & Portfolio Showcase (Tuần 5 - 6)
-- [ ] Xây dựng LangGraph workflow xử lý câu hỏi so sánh đa văn bản.
-- [ ] Dựng Web UI React + TypeScript: Cửa sổ Chatbot, Panel hiển thị file scan PDF gốc tương ứng với trích dẫn.
-- [ ] Đóng gói Docker Compose, hoàn thiện tài liệu kỹ thuật, bảng số liệu benchmark (`BENCHMARK.md`).
-- [ ] Quay video demo 3 phút giải thích bài toán, kiến trúc và kết quả thực nghiệm.
-
----
-
-## 8. HƯỚNG DẪN MÔ TẢ DỰ ÁN TRONG CV (CV DESCRIPTION)
-
-```text
-Vietnamese Document Intelligence — Hybrid Local/Cloud Agentic RAG System
-- Built an end-to-end Document AI platform processing scanned Vietnamese legal PDFs (Military Service & Health Regulations) featuring noisy pages, seals, and complex medical classification tables.
-- Engineered a document ingestion pipeline using OpenCV for preprocessing (deskew, denoise) and PaddleOCR for Vietnamese text extraction, coupled with a human-in-the-loop correction workflow.
-- Implemented structure-aware hierarchical chunking (Chapter-Article-Clause-Point) and hybrid retrieval (Dense + BM25) reranked with cross-encoders in Qdrant.
-- Designed a hybrid local/cloud routing architecture: running lightweight quantized models (Qwen2.5 1.5B) locally via LM Studio under 4GB VRAM constraint, falling back to free high-speed Cloud LLMs (Groq, OpenRouter) for complex multi-hop reasoning.
-- Implemented an additive, version-aware LangGraph compare workflow (plan → retrieve → evidence_check → bounded retry → resolve_versions → synthesize → verify_answer) for cross-statute comparison with grounded PDF citations; the LLM planner and the multi-turn checkpointer are opt-in (deterministic fallback); default chat remains a rule-based ModelRouter.
-- Benchmarked OCR (CER/WER) and RAG generation metrics (Faithfulness, Context Recall) using RAGAS across a 50+ ground-truth Q&A dataset.
-```
