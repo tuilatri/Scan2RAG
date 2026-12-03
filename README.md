@@ -123,6 +123,7 @@ Dự án được tối ưu hóa để chạy và thử nghiệm trên laptop c�
 | Serving (M3) | quality 100/100 · `eval_passed=true` · latency trích dẫn TB 5.290,4 ms | `data/benchmark_milestone3_report.json` |
 | HITL | 24 ngoại lệ điểm có `reason/reviewer/timestamp` · number-lock 0 breach | `KNOWN_TRAPS.md` §2, §6 |
 | Experiment local model | `qwen3.5-2b` vs `qwen2.5-1.5b`, 3 vòng trên experiment corpus riêng: median answer `45/55` · semantic `23/27` · doc `32/50` · page `14/27` cho cả hai; baseline gốc `v0.6.2`: `47/55`, `27/27`, `42/50`, `21/27` | `docs/reports/EXPERIMENT_QWEN35_2B_INTERIM.md` |
+| Evaluation suite | 9 notebook Jupyter đã execute local · 9/9 OK · local HTML render | `evaluation/README.md` |
 
 > **Caveat:** report RAGAS M2 là snapshot đã migrate schema (`migrated_from_legacy: true`), **không chạy lại LLM**. Report M3 có `overall_quality_score=100` nhưng `overall_passed=false` vì `citations_under_1s=false` — không diễn giải thành "mọi benchmark đều xanh". Các số trên là bằng chứng tại thời điểm tạo artifact, không phải cam kết trên dữ liệu mới.
 
@@ -203,5 +204,6 @@ Scan2RAG/
 
 - **[Tài liệu Đặc tả Kỹ thuật Toàn diện](docs/project-blueprint-and-specs.md)** — kiến trúc, pipeline, chi tiết kỹ thuật từng module, thiết kế đánh giá, phân tích rủi ro.
 - **[docs/ai-context/](docs/ai-context/README.md)** — bản đồ module, API, frontend, hướng dẫn testing và known traps.
+- **[Evaluation suite](evaluation/README.md)** — 9 notebook Jupyter cho OCR, chunking, retrieval, acceptance, experiment local model và future priorities.
 - **[Báo cáo thử nghiệm qwen3.5-2b](docs/reports/EXPERIMENT_QWEN35_2B_INTERIM.md)** — so sánh `qwen3.5-2b` vs `qwen2.5-1.5b-instruct` trên experiment corpus đã cloud verify.
 - **[Third-party attribution](docs/THIRD_PARTY_ATTRIBUTION.md)** — tài liệu và nguồn tài nguyên bên thứ ba.
