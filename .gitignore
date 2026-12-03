@@ -39,6 +39,7 @@ venv.bak/
 .env
 .env.local
 .env.*.local
+.env.docker
 *.env
 !*.env.example
 
@@ -104,3 +105,6 @@ docs/ROADMAP.md
 
 # Project-local HuggingFace model cache (untracked, ~1.5 GB)
 .cache/
+
+# Experiment sandboxes
+data_experiments/
