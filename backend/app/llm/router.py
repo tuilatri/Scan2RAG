@@ -30,6 +30,15 @@ CLOUD_TIMEOUT_DEFAULT = 5.0
 class ModelRouter:
     """Intelligent Model Router managing Local LM Studio and 3 Cloud Providers."""
 
+    @staticmethod
+    def _local_model_from_env() -> str:
+        """Resolve the local model, honoring `SCAN2RAG_EXPERIMENT=NN`."""
+        default = os.getenv("LOCAL_LLM_MODEL", "qwen2.5-1.5b-instruct")
+        experiment = os.getenv("SCAN2RAG_EXPERIMENT", "").strip()
+        if experiment:
+            return os.getenv(f"LOCAL_LLM_MODEL_EXPERIMENT_{experiment}") or default
+        return default
+
     def __init__(
         self,
         local_base_url: str | None = None,
@@ -44,7 +53,7 @@ class ModelRouter:
         except ValueError:
             self.cloud_timeout = CLOUD_TIMEOUT_DEFAULT
         self.local_base_url = local_base_url or os.getenv("LM_STUDIO_BASE_URL", "http://localhost:1234/v1")
-        self.local_model = local_model or os.getenv("LOCAL_LLM_MODEL", "qwen2.5-1.5b-instruct")
+        self.local_model = local_model or self._local_model_from_env()
         self.default_cloud_provider = (default_cloud_provider or os.getenv("DEFAULT_CLOUD_PROVIDER", "groq")).lower().strip()
         self.prefer_local = os.getenv("PREFER_LOCAL", "").strip().lower() in {"1", "true", "yes", "on"}
 
