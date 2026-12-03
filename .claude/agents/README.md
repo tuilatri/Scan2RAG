@@ -1,6 +1,6 @@
 # Agent roles — Scan2RAG
 
-The 10 role files in this directory are ready to use — no copying needed.
+The 14 role files in this directory are ready to use — no copying needed.
 Fill in the per-role markers (each appears exactly once, in the role's
 "Verify (definition of done)" section, except where noted):
 
@@ -34,3 +34,7 @@ intentional fill-in marker.
 Delete roles you don't use; add domain-specific roles following the same
 frontmatter + section pattern (Required Reading / Owned Scope / Verify /
 Escalate / Never Do / Handover Format).
+
+Current project roles include engineering roles plus Scan2RAG domain roles:
+`data-pipeline-engineer`, `rag-eval-engineer`, `ocr-vision-specialist`,
+`legal-domain-specialist`, and `gardener`.

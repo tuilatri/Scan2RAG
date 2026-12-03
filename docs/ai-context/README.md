@@ -19,6 +19,12 @@ SOURCE OF TRUTH for one domain — docs contradict code ⇒ code is right, docs 
 | TESTING_GUIDE.md | How to run tests + current counts |
 | ACCEPTANCE_TIMELINE.md | 50-question acceptance runs: before/after metrics, fix log, doc update queue |
 | KNOWN_TRAPS.md | Pitfalls already hit — don't repeat them |
+| FEATURE_MAP.md | Domain behavior map used by verification |
+| VERIFICATION_HARNESS.md | Evidence standard for behavior-facing changes |
+| CORRECT_REFLECT_LOOP.md | Failure-to-enforcement loop |
+| SKILL_EVAL.md | Baseline vs treatment evaluation rules |
+| EXPLAIN_THE_NUMBER.md | Metric provenance and run-count rules |
+| ROLE_MODEL_ROUTING.md | Agent/model work lanes and VRAM sequencing |
 | UI_UX_RULES.md | Component conventions |
 | BEHAVIORAL_GUIDELINES.md | Principles + skill/agent selection |
 | PROMPT_TEMPLATES.md | Reusable templates |

@@ -87,6 +87,7 @@ Before executing any implementation, display a brief **Activation Report** to th
 |-----------|------------------|
 | PDF Processing, OpenCV, PaddleOCR | `ocr-processing`, `python-patterns`, `clean-code` |
 | Legal Document Structure, Chunking | `document-intelligence`, `python-patterns`, `clean-code` |
+| OCR/VLM/table extraction/retrieval/citation verification | `scan2rag-domain-verifier`, `ocr-processing`, `rag-advanced`, `clean-code` |
 | RAG, Vector Search, Qdrant, Rerank | `rag-advanced`, `api-patterns`, `database-design` |
 | Local/Cloud LLM Routing, LangGraph | `rag-advanced`, `api-patterns`, `python-patterns` |
 | FastAPI / Backend API | `api-patterns`, `python-patterns`, `clean-code` |
@@ -209,6 +210,11 @@ Docs mô tả code hiện tại — **khi mâu thuẫn, code đúng, docs sai** 
 | OCR, Ingestion, Preprocessing scripts | `docs/ai-context/MODULE_MAP.md` + `docs/ai-context/ARCHITECTURE.md` | MODULE_MAP.md |
 | Debug / fix bug (đặc biệt bug lặp lại) | `docs/ai-context/KNOWN_TRAPS.md` | KNOWN_TRAPS.md |
 | Viết/sửa UI, component, theme | `docs/ai-context/UI_UX_RULES.md` | UI_UX_RULES.md |
+| OCR/VLM/retrieval/citation behavior | `docs/ai-context/FEATURE_MAP.md` + `docs/ai-context/VERIFICATION_HARNESS.md` | FEATURE_MAP.md, VERIFICATION_HARNESS.md |
+| Bug lặp lại / correction trở thành trap | `docs/ai-context/CORRECT_REFLECT_LOOP.md` | CORRECT_REFLECT_LOOP.md |
+| Đổi skill/prompt/workflow và cần đo | `docs/ai-context/SKILL_EVAL.md` | SKILL_EVAL.md |
+| Ghi số liệu/metric/report | `docs/ai-context/EXPLAIN_THE_NUMBER.md` | EXPLAIN_THE_NUMBER.md |
+| Giao việc theo role/model lane | `docs/ai-context/ROLE_MODEL_ROUTING.md` | ROLE_MODEL_ROUTING.md |
 | Bất kỳ | `docs/ai-context/README.md` | README.md nếu summary stale |
 
 **Khai báo bắt buộc**: dòng đầu của mỗi câu trả lời phải là:  
@@ -236,6 +242,8 @@ Tóm tắt 3 trap sống còn của Scan2RAG:
 | Cloud LLM | Groq `qwen/qwen3.8-27b`, OpenRouter `google/gemma-4-26b-a4b-it:free`, Gemini `gemini-3.5-flash-lite` | API calls |
 | Ingestion & OCR | PyMuPDF, OpenCV (deskew, denoise), PaddleOCR (Vietnamese) | Pipeline module |
 | Vector & DB | Qdrant (implemented); PostgreSQL (`DATABASE_URL_TEST` / `DATABASE_URL_PRODUCTION`) — planned, not implemented | Database layer |
+| Agent roles | 14 role files trong `.claude/agents/` | `.claude/agents/` |
+| Domain verification | `scripts/evaluation/verify_domain_behavior.py` + `domain-behavior` gate | Local deterministic checks |
 | Verification Gate | `node scripts/verify.mjs` | Gate runner |
 
 ---

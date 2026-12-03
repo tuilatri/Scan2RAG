@@ -156,3 +156,15 @@
 - **Root cause**: `Path(__file__).resolve().parents[3]` từ `/app/app/core/paths.py` trả `/`, nên repo root bị tính sai; image cũng chỉ copy `app/` nên thiếu `scripts/`.
 - **Fix**: path resolver tập trung trong `app/core/paths.py`, chấp nhận `SCAN2RAG_ROOT`, host repo, và `/app`; Dockerfile build context root repo + copy `scripts/`.
 
+## 31. PaddleOCR Import Order Gây `shm.dll` WinError 127
+- **Symptom**: `import paddle` xảy ra trước `torch` trong host venv có thể lỗi khi load OCR engine; lệnh ingestion dừng trước khi OCR chạy.
+- **Root cause**: thứ tự import không ổn định trên Windows khi `torch` chưa nạp trước PaddleOCR/Paddle.
+- **Fix**: `backend/app/ingestion/ocr_engine.py` phải import `torch` trước `paddle`; giữ nguyên comment/known-trap reference để không regression.
+- **Enforcement**: gate `domain-behavior` cho corpus artifact; regression import nằm trong pipeline ingestion tests khi chạy backend test đầy đủ.
+
+## 32. Ranh Giới Domain Cần Có Unit + Gate Enforcement
+- **Symptom**: Boundary BMI (`<18,0` / `>29,9`) và tật khúc xạ có thể bị đổi nhẹ trong code/QA mà không bị phát hiện.
+- **Root cause**: Boundary từng chỉ được diễn giải trong prose/acceptance, không có helper deterministic riêng.
+- **Fix**: `scripts/evaluation/verify_domain_behavior.py` kiểm tra `classify_bmi`, `myopia_disqualifying`, `hyperopia_disqualifying`; `backend/tests/test_domain_behavior_verifier.py` khóa boundary; `kit.config.json` có gate `domain-behavior`.
+- **Enforcement**: `backend\.venv\Scripts\python.exe -m pytest backend/tests/test_domain_behavior_verifier.py -q` và `node scripts/verify.mjs --only domain-behavior`.
+
