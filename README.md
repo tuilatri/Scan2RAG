@@ -205,5 +205,10 @@ Scan2RAG/
 - **[Tài liệu Đặc tả Kỹ thuật Toàn diện](docs/project-blueprint-and-specs.md)** — kiến trúc, pipeline, chi tiết kỹ thuật từng module, thiết kế đánh giá, phân tích rủi ro.
 - **[docs/ai-context/](docs/ai-context/README.md)** — bản đồ module, API, frontend, hướng dẫn testing và known traps.
 - **[Evaluation suite](evaluation/README.md)** — 9 notebook Jupyter cho OCR, chunking, retrieval, acceptance, experiment local model và future priorities.
+- **[Feature Map](docs/ai-context/FEATURE_MAP.md)** — behavior map cho OCR/VLM/retrieval/citation domain verification.
+- **[Verification Harness](docs/ai-context/VERIFICATION_HARNESS.md)** — evidence standard trước khi claim done.
+- **[Skill Eval](docs/ai-context/SKILL_EVAL.md)** — baseline vs treatment cho skill/prompt/workflow.
+- **[Explain the Number](docs/ai-context/EXPLAIN_THE_NUMBER.md)** — metric provenance, run count, generated_at.
+- **[Role Model Routing](docs/ai-context/ROLE_MODEL_ROUTING.md)** — agent/model work lanes và VRAM sequencing.
 - **[Báo cáo thử nghiệm qwen3.5-2b](docs/reports/EXPERIMENT_QWEN35_2B_INTERIM.md)** — so sánh `qwen3.5-2b` vs `qwen2.5-1.5b-instruct` trên experiment corpus đã cloud verify.
 - **[Third-party attribution](docs/THIRD_PARTY_ATTRIBUTION.md)** — tài liệu và nguồn tài nguyên bên thứ ba.

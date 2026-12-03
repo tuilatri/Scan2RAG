@@ -11,10 +11,10 @@ convenience only and must not be required by repo docs.
 | Root | Top-level folders | Triage | Note |
 |---|---:|---|---|
 | `.agent/skills/` | 45 | ACTIVE | repo-local kit + project skills |
-| `.claude/skills/` | 101 | ACTIVE | repo-local kit + project skills; 43 names overlap with `.agent/skills` |
+| `.claude/skills/` | 105 | ACTIVE | repo-local kit + project skills; 43 names overlap with `.agent/skills` |
 | `.claude/skills-disabled/` | 13 | DISABLED | inactive pool, not counted as active |
 
-Active top-level folders: **146** (45 + 101), with **43** duplicate names across
+Active top-level folders: **150** (45 + 105), with **43** duplicate names across
 roots; disabled pool **13**. No current `verify.mjs` gate checks this count —
 this manifest is the audit record, not a generated assertion.
 
@@ -25,6 +25,7 @@ this manifest is the audit record, not a generated assertion.
 | `ocr-quality-loop` | `.claude/skills/ocr-quality-loop/` | Local custom | Apache-2.0 | ACTIVE |
 | `canonical-source-fidelity` | `.claude/skills/canonical-source-fidelity/` | Local custom | Apache-2.0 | ACTIVE |
 | `acceptance-harness` | `.claude/skills/acceptance-harness/` | Local custom | Apache-2.0 | ACTIVE |
+| `scan2rag-domain-verifier` | `.claude/skills/scan2rag-domain-verifier/` | Local custom | Apache-2.0 | ACTIVE |
 
 ### Group members (existing, notable)
 
