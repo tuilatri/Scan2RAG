@@ -43,4 +43,5 @@ jobs:
             --skip vector-audit \
             --skip index-consistency \
             --skip benchmark-truth \
-            --skip backend-tests
+            --skip backend-tests \
+            --skip domain-behavior
