@@ -28,7 +28,7 @@ Hệ thống cung cấp:
 
 ### 1.2. Hai mục tiêu chiến lược
 1. **Mục tiêu 1 — Giải quyết bài toán thực tế**: Tạo trợ lý số tin cậy giúp người dân, công dân tra cứu chính xác quy định về khám sức khỏe và nghĩa vụ quân sự mà không bị phụ thuộc vào thông tin truyền miệng thiếu kiểm chứng.
-2. **Mục tiêu 2 — Chứng minh năng lực AI Engineering**: Xây dựng kiến trúc module hóa (pluggable) có khả năng chuyển đổi trực tiếp sang bài toán **Enterprise Document Intelligence / Enterprise RAG** (hợp đồng kinh tế, quy định nội bộ, tài liệu kỹ thuật, SOP).
+2. **Mục tiêu 2 — Chứng minh năng lực AI Engineering**: Xây dựng kiến trúc module hóa (pluggable), các tầng OCR/layout/chunking/retrieval/grounding tách riêng để có thể tiếp cận bài toán **Document Intelligence / RAG** khác trong tương lai (hợp đồng kinh tế, quy định nội bộ, tài liệu kỹ thuật, SOP). Hiện tại Scan2RAG chỉ được thiết kế và kiểm chứng trên corpus pháp luật nghĩa vụ quân sự; việc mở rộng sang domain enterprise là hướng dài hạn, không nằm trong acceptance hiện tại và cần bộ dataset/gate riêng.
 
 ---
 

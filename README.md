@@ -23,7 +23,9 @@ Cài đặt, cấu hình `.env`, sinh artifact dữ liệu, chạy backend/front
 
 **Scan2RAG (Vietnamese Document Intelligence)** là hệ thống AI end-to-end xử lý tài liệu chuyên biệt cho văn bản tiếng Việt dạng **PDF scan / ảnh scan** (chất lượng từ scan văn bản giấy, chứa bảng biểu phức tạp, con dấu, chữ ký và độ nhiễu thực tế).
 
-Dự án ban đầu tập trung vào bộ corpus **pháp luật về khám sức khỏe và tuyển chọn công dân nhập ngũ (nghĩa vụ quân sự tại Việt Nam)**, sau đó được thiết kế dạng module hóa có thể mở rộng (pluggable) phục vụ cho hệ thống tri thức nội bộ doanh nghiệp (**Enterprise Document Intelligence & RAG**).
+Scan2RAG là hệ thống hỏi đáp có trích dẫn cho văn bản scan tiếng Việt trong domain **pháp luật về khám sức khỏe và tuyển chọn công dân nhập ngũ (nghĩa vụ quân sự tại Việt Nam)**. Các tầng OCR, layout/table parsing, chunking, retrieval, rerank và answer grounding được tách riêng để dễ bảo trì, nhưng hiện hệ thống được validate trực tiếp trên corpus pháp luật/domain này; chưa có test hay bằng chứng cho enterprise corpus nội bộ.
+
+Hướng dài hạn: mở rộng sang domain mới là một hướng có thể thử nghiệm sau, nhưng hiện không nằm trong acceptance scope.
 
 ```
                [ Scanned PDF / Image ]
