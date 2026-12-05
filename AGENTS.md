@@ -242,7 +242,7 @@ Tóm tắt 3 trap sống còn của Scan2RAG:
 | Cloud LLM | Groq `qwen/qwen3.8-27b`, OpenRouter `google/gemma-4-26b-a4b-it:free`, Gemini `gemini-3.5-flash-lite` | API calls |
 | Ingestion & OCR | PyMuPDF, OpenCV (deskew, denoise), PaddleOCR (Vietnamese) | Pipeline module |
 | Vector & DB | Qdrant (implemented); PostgreSQL (`DATABASE_URL_TEST` / `DATABASE_URL_PRODUCTION`) — planned, not implemented | Database layer |
-| Agent roles | 14 role files trong `.claude/agents/` | `.claude/agents/` |
+| Agent roles | 15 role files trong `.claude/agents/` | `.claude/agents/` |
 | Domain verification | `scripts/evaluation/verify_domain_behavior.py` + `domain-behavior` gate | Local deterministic checks |
 | Verification Gate | `node scripts/verify.mjs` | Gate runner |
 
