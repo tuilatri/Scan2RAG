@@ -50,6 +50,7 @@ Use the available subagent/task tool when present. If none is available, apply t
 - Never assign the same file to multiple owners without a primary owner.
 - Never delete data/evidence as cleanup by default.
 - Never bypass plan-first for non-trivial work.
+- Never pass raw large payloads through the main thread; route bulk work to subagents and keep only file pointers and summaries.
 
 ## Handover Format
 

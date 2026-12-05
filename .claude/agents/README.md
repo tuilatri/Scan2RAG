@@ -1,40 +1,52 @@
 # Agent roles — Scan2RAG
 
-The 15 role files in this directory are ready to use — no copying needed.
-Fill in the per-role markers (each appears exactly once, in the role's
-"Verify (definition of done)" section, except where noted):
+The 15 role files in this directory are ready to use. This is the canonical role-card root.
 
-| Marker | File(s) | Fill with |
+Each role card follows the same structure:
+
+```text
+frontmatter
+Required Reading
+Owned Scope
+Verify (definition of done)
+Escalate
+Never Do
+Handover Format
+```
+
+General rules live in `AGENTS.md`. Role cards only add domain-specific constraints and verification.
+
+## Current roles
+
+| Role | File | Scope |
 |---|---|---|
-| `{{VERIFY_BE}}` | be-engineer.md | backend verify command (see AGENTS.md Quick Facts) |
-| `{{VERIFY_FE}}` | fe-engineer.md | frontend verify command |
-| `{{VERIFY_DB}}` | db-engineer.md | DB migration/verify command |
-| `{{VERIFY_CI}}` | devops-ci.md | CI/lint gate command |
-| `{{VERIFY_MOBILE}}` | mobile-engineer.md | mobile verify command |
-| `{{LANG_FRAMEWORK}}` | be-engineer.md | backend language + framework |
+| Backend engineer | `be-engineer.md` | Backend API, services, tests |
+| Frontend engineer | `fe-engineer.md` | React UI, frontend tests, build |
+| Database engineer | `db-engineer.md` | Database schema, vector/index audits |
+| DevOps/CI | `devops-ci.md` | CI, lint, verify gates |
+| Documentation writer | `doc-writer.md` | Docs and doc-truth |
+| QA reviewer | `qa-reviewer.md` | Independent read-only QA |
+| Security auditor | `security-auditor.md` | Auth matrix, security audit |
+| Test writer | `test-writer.md` | Unit/integration tests, counts |
+| Release manager | `release-manager.md` | PR readiness, release checks |
+| Data pipeline engineer | `data-pipeline-engineer.md` | Ingestion, corpus audit, domain behavior |
+| RAG/eval engineer | `rag-eval-engineer.md` | Retrieval, reranking, acceptance |
+| OCR/vision specialist | `ocr-vision-specialist.md` | OCR, layout, table/number-lock |
+| Legal/health specialist | `legal-domain-specialist.md` | Authority, versioning, domain invariants |
+| Gardener | `gardener.md` | Maintenance and drift detection |
+| Orchestrator | `orchestrator.md` | Task sequencing, role assignment, verification |
 
-## What to fill — command shapes (adapt to your repo)
+## Verify rule
 
-| Marker | Shape to write | Example wording (replace with your real command) |
-|---|---|---|
-| `{{VERIFY_BE}}` | venv python + test runner | `<venv-python> -m pytest -q` |
-| `{{VERIFY_FE}}` | package-manager test/build | `npm run test && npm run build` |
-| `{{VERIFY_DB}}` | migration status | `alembic current` |
-| `{{VERIFY_CI}}` | repo harness gate | `node scripts/verify.mjs` |
-| `{{VERIFY_MOBILE}}` | real command, or N/A | `N/A — no native mobile app; browser viewport E2E instead` |
-| `{{LANG_FRAMEWORK}}` | language + framework | `Python/FastAPI` |
+A role card is not done just because it exists. Its Verify section must point to real commands or artifacts. Do not use placeholder text like `audit report` or `PR checklist`.
 
-Also fix each role's **Owned Scope** paths to the directories that actually exist in
-your repo (the shipped defaults are generic `backend/**`, `frontend/**`).
+## Legacy root
 
-`Scan2RAG` and `Vietnamese` are replaced automatically by
-`engineering-kit init`. Every other `{{...}}` you may still find after init is an
-intentional fill-in marker.
+`.agent/agents/` is the legacy Claude-native set. The canonical orchestrator is this directory's `orchestrator.md`. See `.agent/agents/README.md` for the legacy note.
 
-Delete roles you don't use; add domain-specific roles following the same
-frontmatter + section pattern (Required Reading / Owned Scope / Verify /
-Escalate / Never Do / Handover Format).
+## Change policy
 
-Current project roles include engineering roles plus Scan2RAG domain roles:
-`data-pipeline-engineer`, `rag-eval-engineer`, `ocr-vision-specialist`,
-`legal-domain-specialist`, `gardener`, and `orchestrator`.
+- Add new roles only when they own a real scope.
+- Keep one owner per file.
+- Update role count here and in `AGENTS.md` Quick Facts when adding/removing roles.
+- Never add skills or roles without updating `SKILL-SOURCES.md` when the change introduces a skill.

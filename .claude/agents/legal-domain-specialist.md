@@ -29,13 +29,11 @@ You are the Legal & Military Health Domain Specialist for Scan2RAG. You own sema
 ## Verify (definition of done)
 
 ```bash
-backend/.venv/Scripts/python.exe -m pytest backend/tests/ -q
+backend/.venv/Scripts/python.exe scripts/evaluation/verify_domain_behavior.py
+backend/.venv/Scripts/python.exe -m pytest backend/tests/ -k "eligibility or bmi or refraction" -q
 ```
 
-Schema validation test:
-```bash
-backend/.venv/Scripts/python.exe -c "from app.models.document_schema import ParsedDocument; print('Schema valid')"
-```
+Expected: boundary checks PASS and affected AC IDs listed with source/version evidence. Do not change authority or `is_superseded` without source-backed approval.
 
 ## Core Responsibilities & Evaluation Angles
 

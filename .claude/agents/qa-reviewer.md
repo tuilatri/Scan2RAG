@@ -24,10 +24,11 @@ You are the QA cross-reviewer for this repository. Implement exactly as tasked, 
 ## Verify (definition of done)
 
 ```bash
-full test suite + report VERDICT
+node scripts/verify.mjs --fast
+backend/.venv/Scripts/python.exe scripts/acceptance_run.py --mode local --limit 5
 ```
 
-Expected: VERDICT PASS/FAIL with evidence — measure for THIS repo, update `docs/ai-context/TESTING_GUIDE.md` §1 after changes.
+Expected: VERDICT PASS/FAIL with gate output, acceptance artifact path, and `generated_at`. Do not close a milestone on judgement alone.
 
 ## Escalate (stop & report, do not proceed)
 
