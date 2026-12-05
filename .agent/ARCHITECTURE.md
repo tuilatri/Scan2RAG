@@ -27,9 +27,17 @@ Antigravity Kit is a modular system consisting of:
 
 ---
 
-## 🤖 Agents (16)
+## 🤖 Agents
 
 Specialist AI personas for different domains.
+
+Agent roots:
+
+- `.agent/agents/` — legacy Claude-native set (16 files)
+- `.claude/agents/` — current project role cards (15 files)
+
+Canonical orchestrator role card: `.claude/agents/orchestrator.md`.
+Legacy adapter: `.agent/agents/orchestrator.md`.
 
 | Agent | Focus | Skills Used |
 |-------|-------|-------------|

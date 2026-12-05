@@ -25,10 +25,11 @@ You are the Release manager for this repository. Implement exactly as tasked, ke
 ## Verify (definition of done)
 
 ```bash
-PR checklist
+node scripts/verify.mjs --only doc-truth
+node scripts/verify.mjs --only test-truth
 ```
 
-Expected: merge-ready assessment — measure for THIS repo, update `docs/ai-context/TESTING_GUIDE.md` §1 after changes.
+Expected: both gates PASS, CI/PR checks green, and no merge without explicit owner instruction.
 
 ## Escalate (stop & report, do not proceed)
 

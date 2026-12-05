@@ -28,13 +28,11 @@ You are the Data Pipeline Engineer for Scan2RAG. You own document ingestion thro
 ## Verify (definition of done)
 
 ```bash
-backend/.venv/Scripts/python.exe -m pytest backend/tests/ -q
+backend/.venv/Scripts/python.exe scripts/audit_processed_data.py
+node scripts/verify.mjs --only domain-behavior
 ```
 
-Harness check:
-```bash
-node scripts/verify.mjs
-```
+Expected: corpus audit PASS plus boundary/acceptance artifact evidence. Number-lock must remain 0-breach.
 
 ## Core Responsibilities & Evaluation Angles
 

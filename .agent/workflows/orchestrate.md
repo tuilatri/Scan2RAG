@@ -53,7 +53,7 @@ $ARGUMENTS
 
 | Step | Agent | Action |
 |------|-------|--------|
-| 1 | `project-planner` | Create docs/PLAN.md |
+| 1 | `project-planner` | Create drafts/plans/<MMDDYY>_<n>_draft/implementation_plan.md + task.md |
 | 2 | (optional) `explorer-agent` | Codebase discovery if needed |
 
 > 🔴 **NO OTHER AGENTS during planning!** Only project-planner and explorer-agent.
@@ -63,7 +63,7 @@ $ARGUMENTS
 ```
 After PLAN.md is complete, ASK:
 
-"✅ Plan oluşturuldu: docs/PLAN.md
+"✅ Plan oluşturuldu: drafts/plans/<MMDDYY>_<n>_draft/implementation_plan.md
 
 Onaylıyor musunuz? (Y/N)
 - Y: Implementation başlatılır
@@ -120,20 +120,26 @@ Identify ALL domains this task touches:
 □ Performance  → performance-optimizer
 □ SEO          → seo-specialist
 □ Planning     → project-planner
+□ Data/Pipeline → data-pipeline-engineer
+□ RAG/Eval     → rag-eval-engineer
+□ OCR/Vision   → ocr-vision-specialist
+□ Legal/Health → legal-domain-specialist
+□ Maintenance  → gardener
+□ Coordination → orchestrator
 ```
 
 ### Step 2: Phase Detection
 
 | If Plan Exists | Action |
 |----------------|--------|
-| NO `docs/PLAN.md` | → Go to PHASE 1 (planning only) |
-| YES `docs/PLAN.md` + user approved | → Go to PHASE 2 (implementation) |
+| NO `drafts/plans/<MMDDYY>_<n>_draft/implementation_plan.md` | → Go to PHASE 1 (planning only) |
+| YES approved plan + `task.md` | → Go to PHASE 2 (implementation) |
 
 ### Step 3: Execute Based on Phase
 
 **PHASE 1 (Planning):**
 ```
-Use the project-planner agent to create PLAN.md
+Use the project-planner agent to create implementation_plan.md + task.md under drafts/plans/<MMDDYY>_<n>_draft/
 → STOP after plan is created
 → ASK user for approval
 ```

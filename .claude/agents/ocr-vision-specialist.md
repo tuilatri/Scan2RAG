@@ -30,13 +30,12 @@ You are the OCR & Computer Vision Specialist for Scan2RAG. You own image fidelit
 ## Verify (definition of done)
 
 ```bash
-backend/.venv/Scripts/python.exe -m pytest backend/tests/ -q
+backend/.venv/Scripts/python.exe scripts/test_ocr_sample.py
+backend/.venv/Scripts/python.exe scripts/audit_processed_data.py
+node scripts/verify.mjs --only domain-behavior
 ```
 
-Targeted vision check:
-```bash
-backend/.venv/Scripts/python.exe scripts/test_ocr_sample.py
-```
+Expected: OCR sample output, corpus audit, and table/number-lock evidence. Do not rely on model confidence as proof.
 
 ## Core Responsibilities & Evaluation Angles
 

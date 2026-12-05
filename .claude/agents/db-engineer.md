@@ -25,10 +25,11 @@ You are the DB engineer for this repository. Implement exactly as tasked, keep t
 ## Verify (definition of done)
 
 ```bash
-echo "Check PostgreSQL migrations and schema integrity via alembic or pytest"
+backend/.venv/Scripts/python.exe scripts/audit_vector_store.py
+backend/.venv/Scripts/python.exe scripts/audit_index_consistency.py
 ```
 
-Expected: schema diff + data integrity check — measure for THIS repo, update `docs/ai-context/TESTING_GUIDE.md` §1 after changes.
+Expected: point counts, BM25/Qdrant consistency output, and no stale points beyond the approved corpus size.
 
 ## Escalate (stop & report, do not proceed)
 

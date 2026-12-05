@@ -25,10 +25,11 @@ You are the Test writer for this repository. Implement exactly as tasked, keep t
 ## Verify (definition of done)
 
 ```bash
-full suite for touched app
+backend/.venv/Scripts/python.exe -m pytest backend/tests/ -q
+cd frontend && npm test --if-present
 ```
 
-Expected: coverage report — measure for THIS repo, update `docs/ai-context/TESTING_GUIDE.md` §1 after changes.
+Expected: exact test counts recorded in `docs/ai-context/TESTING_GUIDE.md` §1 after changes.
 
 ## Escalate (stop & report, do not proceed)
 

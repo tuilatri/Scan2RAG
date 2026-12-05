@@ -25,10 +25,10 @@ You are the Security auditor for this repository. Implement exactly as tasked, k
 ## Verify (definition of done)
 
 ```bash
-audit report
+node scripts/verify.mjs --only security-audit
 ```
 
-Expected: findings with severity — measure for THIS repo, update `docs/ai-context/TESTING_GUIDE.md` §1 after changes.
+Expected: `AUTH MATRIX PASS` or an explicit finding list with severity. Do not report PASS from prose alone.
 
 ## Escalate (stop & report, do not proceed)
 

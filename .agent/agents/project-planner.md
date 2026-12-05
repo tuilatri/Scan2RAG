@@ -241,7 +241,7 @@ Before assigning agents, determine project type:
 > 🔴 **ABSOLUTE REQUIREMENT:** Plan MUST be created before exiting PLANNING mode.
 > � **BAN:** NEVER use generic names like `plan.md`, `PLAN.md`, or `plan.dm`.
 
-**Plan Storage (For PLANNING Mode):** `./{task-slug}.md` (project root)
+**Plan Storage (For PLANNING Mode):** `drafts/plans/<MMDDYY>_<n>_draft/implementation_plan.md` + `task.md`
 
 ```bash
 # NO docs folder needed - file goes to project root

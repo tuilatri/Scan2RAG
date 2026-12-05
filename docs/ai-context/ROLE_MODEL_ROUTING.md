@@ -55,6 +55,9 @@ For a 4GB VRAM machine:
 | OCR/vision specialist | `.claude/agents/ocr-vision-specialist.md` |
 | Legal/health specialist | `.claude/agents/legal-domain-specialist.md` |
 | Gardener | `.claude/agents/gardener.md` |
+| Orchestrator | `.claude/agents/orchestrator.md` |
+
+The orchestrator sequences work and verifies gates. It does not own feature files unless explicitly assigned a concrete scope.
 
 ---
 
