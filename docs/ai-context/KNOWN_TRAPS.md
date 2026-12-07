@@ -168,3 +168,10 @@
 - **Fix**: `scripts/evaluation/verify_domain_behavior.py` kiểm tra `classify_bmi`, `myopia_disqualifying`, `hyperopia_disqualifying`; `backend/tests/test_domain_behavior_verifier.py` khóa boundary; `kit.config.json` có gate `domain-behavior`.
 - **Enforcement**: `backend\.venv\Scripts\python.exe -m pytest backend/tests/test_domain_behavior_verifier.py -q` và `node scripts/verify.mjs --only domain-behavior`.
 
+## 33. Rule Ngắn "mc" Phá Thuật Ngữ Y Khoa
+- **Symptom**: Global `mc` → `mục` biến `giác mc` → `giác mục` (giác mạc), `niêm mc` → `niêm mục` (niêm mạc), `mc bnh` → `mục bệnh` (mắc bệnh), `bút mc` → `bút mục` (bút mực), `mc qun` → `mục quần` (mặc quần), `mc đ` → `mục độ` (mức độ) trong build clean corpus.
+- **Root cause**: `mc` là mảnh OCR 2 ký tự có ít nhất 6 cách mở rộng hợp lệ (`mục`, `mức`, `mắc`, `mạc`, `mực`, `mặc`); một key toàn cục không thể phân biệt. Rule ngắn an toàn cho nhãn điểm (`mc 1.1`) nhưng phá văn bản y khoa.
+- **Fix**: Bỏ key toàn cục `mc`; dùng key theo ngữ cảnh (`mc đ`→`mức độ`, `mc bnh`→`mắc bệnh`, `giác mc`→`giác mạc`, `niêm mc`→`niêm mạc`, `bút mc`→`bút mực`, `mc qun`→`mặc quần`, `mc 1.`/`mc 2.` chỉ cho nhãn điểm). Thêm known artifacts vào `build_clean_corpus.py` (`giác mục`, `niêm mục`, `mục tật`, ...) + 113 test corrector.
+- **Residual**: `mc 137`, `mc 10 - 15`, `mc 1 qun` là ngữ cảnh có chữ số/đa nghĩa — không tự sửa, ghi memo.
+- **Enforcement**: `backend/tests/test_vietnamese_corrector.py` (113 cases) + `build_clean_corpus.py` artifact scan (`artifact_scan.clean=true`).
+

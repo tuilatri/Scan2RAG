@@ -14,8 +14,8 @@ from pathlib import Path
 TYPO_MAP = {
     "đnh": "định",
     "gii thích": "giải thích",
-    "mc 1": "mục 1",
-    "mc 2": "mục 2",
+    "mc 1.": "mục 1.",
+    "mc 2.": "mục 2.",
     "lon th": "loạn thị",
     "thềE": "thị",
     "viềE": "viễn",

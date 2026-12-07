@@ -34,6 +34,7 @@ Maintain this pairing inside the change report or `KNOWN_TRAPS.md` when a new tr
 | Mistake / trap | Current enforcement | Gap / next action | Evidence |
 |---|---|---|---|
 | *(example only)* BMI boundary drift | `backend/tests/test_domain_behavior_verifier.py` | None for boundary unit logic | pytest output |
+| Short `mc` → `mục` rule corrupts medical terms (`giác mạc`, `niêm mạc`, `mắc bệnh`, `bút mực`, `mặc quần`, `mức độ`) | `backend/tests/test_vietnamese_corrector.py` (113 cases) + `build_clean_corpus.py` known-artifact scan | Residual digit-bearing `mc` contexts documented in `P9_FINETUNE_READINESS.md` | 406 backend tests passed; `artifact_scan.clean=true` |
 
 A mistake with no mechanical enforcement is allowed temporarily, but must be listed as a gap, not ignored.
 
