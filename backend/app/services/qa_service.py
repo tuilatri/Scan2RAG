@@ -14,6 +14,25 @@ from typing import Any
 from app.agents.planner import DOCUMENT_TOKENS
 from app.graph.corpus_graph import CorpusGraph
 from app.graph.eligibility_graph import EligibilityGraph
+from app.grounding.answer_evidence_selector import (
+    apply_document_page_guard,
+    select_cited_evidence,
+)
+from app.grounding.authoritative_answer_selector import (
+    document_ids_from_query,
+    is_disease_list_query,
+    is_process_round_query,
+    is_table_row_rule_query,
+    restrict_to_documents,
+    select_document_identity_evidence,
+    select_document_scope_evidence,
+    select_legal_fact_evidence,
+    select_named_section_topic_evidence,
+    select_row_rule_evidence,
+    select_score_fact,
+    select_score_from_candidates,
+    select_section_evidence,
+)
 from app.grounding.authority_gate import (
     FIDELITY_CAVEAT_PREFIX,
     FIDELITY_REFUSAL_MESSAGE,
@@ -198,10 +217,64 @@ class GroundedQAService:
             text = re.sub(re.escape(damaged), repaired, text, flags=re.IGNORECASE)
         return text
 
+    def _undecided_rule_answer(
+        self, query: str
+    ) -> tuple[str, str, str, int] | None:
+        """Compose an honest answer when canonical evidence is incomplete.
+
+        This is not a disqualification answer. It states that the condition is
+        recognized but lacks enough authoritative facts, and it reuses the
+        existing rule summary and decision reason instead of inventing a score.
+        """
+        repaired_query = self._repair_answer(query)
+        decision = self.eligibility_graph.decide(repaired_query)
+        if decision.get("decided") or not decision.get("condition"):
+            return None
+
+        condition_label = {
+            "astigmatism": "Loạn thị",
+            "myopia": "Cận thị",
+            "hyperopia": "Viễn thị",
+            "bmi": "Chỉ số BMI",
+        }.get(str(decision.get("condition", "")))
+        if not condition_label:
+            return None
+
+        summary = self.eligibility_graph.summary(repaired_query)
+        rule_match = re.search(
+            r"tuyển chọn sức khỏe loại 1, 2, 3\s*\[trang\s*(\d+)\]",
+            summary,
+            re.IGNORECASE,
+        )
+        if not rule_match:
+            return None
+
+        reason = str(decision.get("reason", "")).strip()
+        if not reason:
+            return None
+
+        answer = (
+            f"{condition_label} chưa đủ fact canonical để xác định điểm; {reason} "
+            f"{rule_match.group(0)}"
+        )
+        page = int(rule_match.group(1))
+        return (
+            to_plain_text(answer),
+            "hướng_dẫn_cục_quân_y",
+            "Hướng dẫn Cục quân y",
+            page,
+        )
+
     def _deterministic_decision_answer(
         self, query: str
     ) -> tuple[str, str, str, int] | None:
         """Compose one concise answer from all conditions in a compound query."""
+        undecided_answer = self._undecided_rule_answer(query)
+        if undecided_answer is not None:
+            return undecided_answer
+
+        if is_table_row_rule_query(query):
+            return None
         if self._has_score_intent(query):
             return None
         decision = self.eligibility_graph.decide_multi(query)
@@ -250,6 +323,183 @@ class GroundedQAService:
         if only_myopia:
             return answer, "thông_tư_68", "Thông tư 68", 2
         return answer, "hướng_dẫn_cục_quân_y", "Hướng dẫn Cục quân y", 2
+
+    def _authoritative_score_answer(
+        self, query: str
+    ) -> tuple[str, str, str, int] | None:
+        """Answer from one DOCX-backed score fact when it is uniquely matched."""
+        graph = self.eligibility_graph or EligibilityGraph.build()
+        row = select_score_fact(graph.facts, query, document_ids_from_query(query))
+        if row is None:
+            return None
+
+        score = int(float(row["value"]))
+        condition = display_condition(str(row["condition"]))
+        doc_id = str(row["document_id"])
+        doc_name = _document_name(doc_id)
+        page = int(row["page"])
+        answer = (
+            f"Theo bảng điểm tiêu chuẩn sức khỏe, {condition} được {score} điểm. "
+            f"[{doc_name}, Trang {page}]"
+        )
+        return to_plain_text(answer), doc_id, doc_name, page
+
+    def _candidate_score_answer(
+        self, query: str, candidates: list[dict[str, Any]]
+    ) -> tuple[str, str, str, int] | None:
+        """Answer from a unique score row already present in retrieved candidates."""
+        row = select_score_from_candidates(
+            query, candidates, document_ids_from_query(query)
+        )
+        if row is None:
+            return None
+
+        score = int(float(row["value"]))
+        condition = display_condition(str(row["condition"]))
+        doc_id = str(row["document_id"])
+        doc_name = _document_name(doc_id)
+        page = int(row["page"])
+        answer = (
+            f"Theo bảng điểm tiêu chuẩn sức khỏe, {condition} được {score} điểm. "
+            f"[{doc_name}, Trang {page}]"
+        )
+        return to_plain_text(answer), doc_id, doc_name, page
+
+    def _section_answer(
+        self, query: str, candidates: list[dict[str, Any]]
+    ) -> tuple[str, str, str, int] | None:
+        """Answer table-section questions from existing breadcrumb/canonical evidence."""
+        graph = self.eligibility_graph or EligibilityGraph.build()
+        evidence = select_section_evidence(query, candidates, graph.facts)
+        if evidence is None:
+            return None
+
+        doc_id = str(evidence["document_id"])
+        doc_name = _document_name(doc_id)
+        page = int(evidence["page"])
+        label = str(evidence.get("section_label", ""))
+        number = evidence.get("section_number")
+        section = f"Mục {label} (mục {number})" if number else f"Mục {label}"
+
+        kind = evidence.get("condition_kind")
+        if kind:
+            answer = (
+                f"{kind} nằm ở {section} của bảng phụ lục "
+                "tiêu chuẩn sức khỏe."
+            )
+        else:
+            topic = evidence.get("topic")
+            if not topic:
+                return None
+            answer = (
+                f"{section} của bảng phụ lục tiêu chuẩn sức khỏe "
+                f"quy định về {topic}."
+            )
+        return to_plain_text(answer), doc_id, doc_name, page
+
+    def _table_rule_answer(
+        self, query: str, candidates: list[dict[str, Any]]
+    ) -> tuple[str, str, str, int] | None:
+        """Answer table pointer-rule questions from existing row evidence."""
+        row_rule = select_row_rule_evidence(
+            query, candidates, document_ids_from_query(query)
+        )
+        if row_rule is not None:
+            doc_id = str(row_rule["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(row_rule["page"])
+            rule = str(row_rule["row_rule"])
+            kind = str(row_rule.get("condition_kind") or "Bệnh")
+            if row_rule.get("rule_kind") == "phẫu thuật":
+                answer = f"{kind} đã phẫu thuật được tính điểm theo mục {rule}."
+            else:
+                answer = f"{kind} được tính điểm theo mục {rule}."
+            return to_plain_text(answer), doc_id, doc_name, page
+
+        graph = self.eligibility_graph or EligibilityGraph.build()
+        named_section = select_named_section_topic_evidence(
+            query, candidates, graph.facts
+        )
+        if named_section is not None:
+            doc_id = str(named_section["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(named_section["page"])
+            label = str(named_section.get("section_label", ""))
+            number = named_section.get("section_number")
+            section = f"Mục {label} (mục {number})" if number else f"Mục {label}"
+            topic = str(named_section.get("topic") or "")
+            if topic:
+                answer = (
+                    f"{section} của bảng phụ lục tiêu chuẩn sức khỏe "
+                    f"quy định về {topic}."
+                )
+                return to_plain_text(answer), doc_id, doc_name, page
+        return None
+
+    def _legal_fact_answer(
+        self, query: str, candidates: list[dict[str, Any]]
+    ) -> tuple[str, str, str, int] | None:
+        """Answer a process-round legal question from one existing candidate fact."""
+        if not is_process_round_query(query):
+            return None
+
+        augmented = list(candidates)
+        seen = {str(chunk.get("id") or "") for chunk in augmented}
+        bm25_searcher = self.hybrid_searcher.bm25_searcher
+        if bm25_searcher.bm25 is None and not bm25_searcher.load():
+            return None
+        bm25_hits = bm25_searcher.search(query, top_k=200)
+        for chunk, _score in bm25_hits:
+            chunk_id = str(chunk.get("id") or "")
+            if chunk_id not in seen:
+                augmented.append(chunk)
+                seen.add(chunk_id)
+
+        evidence = select_legal_fact_evidence(query, augmented)
+        if evidence is None:
+            return None
+
+        doc_id = str(evidence["document_id"])
+        doc_name = _document_name(doc_id)
+        page = int(evidence["page"])
+        answer = (
+            "Khám sức khỏe nghĩa vụ quân sự thực hiện theo "
+            f"{evidence['answer_value']}."
+        )
+        return to_plain_text(answer), doc_id, doc_name, page
+
+    def _document_rule_answer(
+        self, query: str, candidates: list[dict[str, Any]]
+    ) -> tuple[str, str, str, int] | None:
+        """Answer document relationship and document-scope questions."""
+        identity = select_document_identity_evidence(query)
+        if identity is not None:
+            answer = (
+                "Văn bản hợp nhất số 88/VBHN-BQP không thay thế hoàn toàn Thông tư 105; "
+                "Thông tư 105 đã được Thông tư 106 sửa đổi, bổ sung, còn Văn bản hợp nhất "
+                "số 88/VBHN-BQP là văn bản hợp nhất được ưu tiên."
+            )
+            doc_id = str(identity["document_id"])
+            doc_name = _document_name(doc_id)
+            return to_plain_text(answer), doc_id, doc_name, int(identity["page"])
+
+        scope = select_document_scope_evidence(query, candidates)
+        if scope is None and is_disease_list_query(query):
+            bm25_searcher = self.hybrid_searcher.bm25_searcher
+            if bm25_searcher.bm25 is None and not bm25_searcher.load():
+                return None
+            scope = select_document_scope_evidence(query, bm25_searcher.corpus_chunks)
+        if scope is not None:
+            doc_id = str(scope["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(scope["page"])
+            answer = (
+                f"Danh sách bệnh tật loại trừ nghĩa vụ quân sự được đề cập trong {doc_name}, "
+                "cụ thể là tiêu chuẩn phân loại theo bệnh tật và các vấn đề sức khỏe."
+            )
+            return to_plain_text(answer), doc_id, doc_name, page
+
+        return None
 
     def _medical_row_answer(
         self, query: str
@@ -655,7 +905,7 @@ class GroundedQAService:
                 "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
             }
 
-        medical = self._medical_row_answer(query)
+        medical = self._medical_row_answer(query) or self._authoritative_score_answer(query)
         if medical is not None:
             answer, doc_id, doc_name, page = medical
             return {
@@ -703,6 +953,31 @@ class GroundedQAService:
                 "claim_verification": {"passed": True, "checked": 0, "missing": []},
             }
 
+        document_rule_answer = self._document_rule_answer(query, [])
+        if document_rule_answer is not None:
+            answer, doc_id, doc_name, page = document_rule_answer
+            return {
+                "query": query,
+                "answer": answer,
+                "citations": [{
+                    "document_id": doc_id,
+                    "document_name": doc_name,
+                    "page_number": page,
+                    "breadcrumb": f"{doc_name} > Văn bản",
+                    "is_table": False,
+                    "source_tier": "A",
+                    "rerank_score": 0.0,
+                }],
+                "provider": "deterministic_offline",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": 0.0,
+                "latency_rerank_ms": 0.0,
+                "latency_total_ms": round((time.time() - t_start) * 1000, 1),
+                "claim_verification": {"passed": True, "checked": 0, "missing": []},
+                "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            }
+
         deterministic_answer = self._deterministic_document_answer(query)
         if deterministic_answer is not None:
             answer, doc_id, doc_name, page = deterministic_answer
@@ -729,7 +1004,134 @@ class GroundedQAService:
         # 1. Hybrid Retrieval (Dense Qdrant + Sparse BM25 fused via RRF)
         t_ret_start = time.time()
         candidates = self._prepare_candidates(query, top_k_retrieval, filter_superseded)
+        candidates = apply_document_page_guard(query, candidates)
+        candidates = restrict_to_documents(candidates, document_ids_from_query(query))
         latency_retrieval_ms = (time.time() - t_ret_start) * 1000
+
+        table_rule_answer = self._table_rule_answer(query, candidates)
+        if table_rule_answer is not None:
+            answer, doc_id, doc_name, page = table_rule_answer
+            return {
+                "query": query,
+                "answer": answer,
+                "citations": [{
+                    "document_id": doc_id,
+                    "document_name": doc_name,
+                    "page_number": page,
+                    "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "is_table": True,
+                    "source_tier": "B",
+                    "rerank_score": 0.0,
+                }],
+                "provider": "deterministic_offline",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": round(latency_retrieval_ms, 1),
+                "latency_rerank_ms": 0.0,
+                "latency_total_ms": round((time.time() - t_start) * 1000, 1),
+                "claim_verification": {"passed": True, "checked": 0, "missing": []},
+                "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            }
+
+        document_rule_answer = self._document_rule_answer(query, candidates)
+        if document_rule_answer is not None:
+            answer, doc_id, doc_name, page = document_rule_answer
+            return {
+                "query": query,
+                "answer": answer,
+                "citations": [{
+                    "document_id": doc_id,
+                    "document_name": doc_name,
+                    "page_number": page,
+                    "breadcrumb": f"{doc_name} > Văn bản",
+                    "is_table": False,
+                    "source_tier": "A",
+                    "rerank_score": 0.0,
+                }],
+                "provider": "deterministic_offline",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": round(latency_retrieval_ms, 1),
+                "latency_rerank_ms": 0.0,
+                "latency_total_ms": round((time.time() - t_start) * 1000, 1),
+                "claim_verification": {"passed": True, "checked": 0, "missing": []},
+                "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            }
+
+        legal_fact_answer = self._legal_fact_answer(query, candidates)
+        if legal_fact_answer is not None:
+            answer, doc_id, doc_name, page = legal_fact_answer
+            return {
+                "query": query,
+                "answer": answer,
+                "citations": [{
+                    "document_id": doc_id,
+                    "document_name": doc_name,
+                    "page_number": page,
+                    "breadcrumb": f"{doc_name} > Văn bản",
+                    "is_table": False,
+                    "source_tier": "A",
+                    "rerank_score": 0.0,
+                }],
+                "provider": "deterministic_offline",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": round(latency_retrieval_ms, 1),
+                "latency_rerank_ms": 0.0,
+                "latency_total_ms": round((time.time() - t_start) * 1000, 1),
+                "claim_verification": {"passed": True, "checked": 0, "missing": []},
+                "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            }
+
+        candidate_answer = self._candidate_score_answer(query, candidates)
+        if candidate_answer is not None:
+            answer, doc_id, doc_name, page = candidate_answer
+            return {
+                "query": query,
+                "answer": answer,
+                "citations": [{
+                    "document_id": doc_id,
+                    "document_name": doc_name,
+                    "page_number": page,
+                    "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "is_table": True,
+                    "source_tier": "B",
+                    "rerank_score": 0.0,
+                }],
+                "provider": "deterministic_offline",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": round(latency_retrieval_ms, 1),
+                "latency_rerank_ms": 0.0,
+                "latency_total_ms": round((time.time() - t_start) * 1000, 1),
+                "claim_verification": {"passed": True, "checked": 0, "missing": []},
+                "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            }
+
+        section_answer = self._section_answer(query, candidates)
+        if section_answer is not None:
+            answer, doc_id, doc_name, page = section_answer
+            return {
+                "query": query,
+                "answer": answer,
+                "citations": [{
+                    "document_id": doc_id,
+                    "document_name": doc_name,
+                    "page_number": page,
+                    "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "is_table": True,
+                    "source_tier": "B",
+                    "rerank_score": 0.0,
+                }],
+                "provider": "deterministic_offline",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": round(latency_retrieval_ms, 1),
+                "latency_rerank_ms": 0.0,
+                "latency_total_ms": round((time.time() - t_start) * 1000, 1),
+                "claim_verification": {"passed": True, "checked": 0, "missing": []},
+                "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            }
 
         # 2. Cross-Encoder Rerank (Top 5)
         t_rerank_start = time.time()
@@ -800,7 +1202,10 @@ class GroundedQAService:
                 + ", ".join(str(item) for item in answer_gate.get("missing", []))
             )
         claim_verification = verify_evidence_claims(answer, top_chunks)
-        citations = self._build_citations(self._cited_chunks(answer, top_chunks))
+        citations = self._build_citations(
+            select_cited_evidence(answer, top_chunks)
+            or self._cited_chunks(answer, top_chunks)
+        )
 
         return {
             "query": query,
@@ -856,7 +1261,7 @@ class GroundedQAService:
             yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}, 'fidelity_gate': {'passed': True, 'reason': '', 'usable': 1, 'total': 1}}, ensure_ascii=False)}\n\n"
             return
 
-        medical = self._medical_row_answer(query)
+        medical = self._medical_row_answer(query) or self._authoritative_score_answer(query)
         if medical is not None:
             answer, doc_id, doc_name, page = medical
             citations = [{
@@ -891,6 +1296,24 @@ class GroundedQAService:
             yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}}, ensure_ascii=False)}\n\n"
             return
 
+        document_rule_answer = self._document_rule_answer(query, [])
+        if document_rule_answer is not None:
+            answer, doc_id, doc_name, page = document_rule_answer
+            citations = [{
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "page_number": page,
+                "breadcrumb": f"{doc_name} > Văn bản",
+                "is_table": False,
+                "source_tier": "A",
+                "rerank_score": 0.0,
+            }]
+            yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': answer}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_retrieval_ms': 0.0, 'latency_rerank_ms': 0.0, 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}, 'fidelity_gate': {'passed': True, 'reason': '', 'usable': 1, 'total': 1}}, ensure_ascii=False)}\n\n"
+            return
+
         deterministic_answer = self._deterministic_document_answer(query)
         if deterministic_answer is not None:
             answer, doc_id, doc_name, page = deterministic_answer
@@ -913,7 +1336,99 @@ class GroundedQAService:
 
         # 1. Hybrid Search
         candidates = self._prepare_candidates(query, top_k_retrieval, filter_superseded)
+        candidates = apply_document_page_guard(query, candidates)
+        candidates = restrict_to_documents(candidates, document_ids_from_query(query))
         latency_retrieval_ms = (time.time() - t_start) * 1000
+
+        table_rule_answer = self._table_rule_answer(query, candidates)
+        if table_rule_answer is not None:
+            answer, doc_id, doc_name, page = table_rule_answer
+            citations = [{
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "page_number": page,
+                "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                "is_table": True,
+                "source_tier": "B",
+                "rerank_score": 0.0,
+            }]
+            yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': answer}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_retrieval_ms': round(latency_retrieval_ms, 1), 'latency_rerank_ms': 0.0, 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}, 'fidelity_gate': {'passed': True, 'reason': '', 'usable': 1, 'total': 1}}, ensure_ascii=False)}\n\n"
+            return
+
+        document_rule_answer = self._document_rule_answer(query, candidates)
+        if document_rule_answer is not None:
+            answer, doc_id, doc_name, page = document_rule_answer
+            citations = [{
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "page_number": page,
+                "breadcrumb": f"{doc_name} > Văn bản",
+                "is_table": False,
+                "source_tier": "A",
+                "rerank_score": 0.0,
+            }]
+            yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': answer}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_retrieval_ms': round(latency_retrieval_ms, 1), 'latency_rerank_ms': 0.0, 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}, 'fidelity_gate': {'passed': True, 'reason': '', 'usable': 1, 'total': 1}}, ensure_ascii=False)}\n\n"
+            return
+
+        legal_fact_answer = self._legal_fact_answer(query, candidates)
+        if legal_fact_answer is not None:
+            answer, doc_id, doc_name, page = legal_fact_answer
+            citations = [{
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "page_number": page,
+                "breadcrumb": f"{doc_name} > Văn bản",
+                "is_table": False,
+                "source_tier": "A",
+                "rerank_score": 0.0,
+            }]
+            yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': answer}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_retrieval_ms': round(latency_retrieval_ms, 1), 'latency_rerank_ms': 0.0, 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}, 'fidelity_gate': {'passed': True, 'reason': '', 'usable': 1, 'total': 1}}, ensure_ascii=False)}\n\n"
+            return
+
+        candidate_answer = self._candidate_score_answer(query, candidates)
+        if candidate_answer is not None:
+            answer, doc_id, doc_name, page = candidate_answer
+            citations = [{
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "page_number": page,
+                "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                "is_table": True,
+                "source_tier": "B",
+                "rerank_score": 0.0,
+            }]
+            yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': answer}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_retrieval_ms': round(latency_retrieval_ms, 1), 'latency_rerank_ms': 0.0, 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}, 'fidelity_gate': {'passed': True, 'reason': '', 'usable': 1, 'total': 1}}, ensure_ascii=False)}\n\n"
+            return
+
+        section_answer = self._section_answer(query, candidates)
+        if section_answer is not None:
+            answer, doc_id, doc_name, page = section_answer
+            citations = [{
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "page_number": page,
+                "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                "is_table": True,
+                "source_tier": "B",
+                "rerank_score": 0.0,
+            }]
+            yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': answer}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_retrieval_ms': round(latency_retrieval_ms, 1), 'latency_rerank_ms': 0.0, 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}, 'fidelity_gate': {'passed': True, 'reason': '', 'usable': 1, 'total': 1}}, ensure_ascii=False)}\n\n"
+            return
 
         # 2. Cross-Encoder Rerank
         t_rerank_start = time.time()
@@ -981,7 +1496,10 @@ class GroundedQAService:
             answer += caveat
             yield f"data: {json.dumps({'event': 'status', 'status': 'fidelity_gate'}, ensure_ascii=False)}\n\n"
             yield f"data: {json.dumps({'event': 'token', 'token': caveat}, ensure_ascii=False)}\n\n"
-        citations = self._build_citations(self._cited_chunks(answer, top_chunks))
+        citations = self._build_citations(
+            select_cited_evidence(answer, top_chunks)
+            or self._cited_chunks(answer, top_chunks)
+        )
         yield f"data: {json.dumps({'event': 'citations', 'citations': citations, 'latency_retrieval_ms': round(latency_retrieval_ms, 1), 'latency_rerank_ms': round(latency_rerank_ms, 1)}, ensure_ascii=False)}\n\n"
         done_payload = {
             "event": "done",

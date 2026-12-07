@@ -1,0 +1,472 @@
+from app.grounding.authoritative_answer_selector import (
+    document_ids_from_query,
+    is_table_row_rule_query,
+    restrict_to_documents,
+    select_condition_fact,
+    select_document_identity_evidence,
+    select_document_scope_evidence,
+    select_legal_fact_evidence,
+    select_named_section_topic_evidence,
+    select_row_rule_evidence,
+    select_score_fact,
+    select_score_from_candidates,
+    select_section_evidence,
+)
+
+MYOPIA_FACT = {
+    "id": "docx_tt105_p23_001",
+    "document_id": "thông_tư_105",
+    "page": 23,
+    "condition": "- Cận thềEtừ - 4D đến dừới - 5D",
+    "value": 5,
+}
+
+HYPEROPIA_FACT = {
+    "id": "docx_tt105_p23_002",
+    "document_id": "thông_tư_105",
+    "page": 23,
+    "condition": "- ViềE thềEtừ + 1,5D đến dừới + 3D",
+    "value": 4,
+}
+
+TT88_CHUNK = {
+    "id": "thông_tư_88_table_p29",
+    "document_id": "thông_tư_88",
+    "page_number": 29,
+}
+
+TT105_CHUNK = {
+    "id": "thông_tư_105_table_p23",
+    "document_id": "thông_tư_105",
+    "page_number": 23,
+}
+
+
+def test_selects_exact_myopia_range():
+    fact = select_score_fact(
+        [MYOPIA_FACT, HYPEROPIA_FACT],
+        "Cận thềEtừ -4D đến dừới -5D đừợc mấy điểm?",
+    )
+    assert fact == MYOPIA_FACT
+
+
+def test_returns_none_when_document_not_requested_by_fact():
+    fact = select_score_fact(
+        [MYOPIA_FACT],
+        "Cận thềEtừ -4D đến dừới -5D theo VBHN 88 chấm bao nhiêu điểm?",
+        {"thông_tư_88"},
+    )
+    assert fact is None
+
+
+def test_returns_none_when_facts_conflict():
+    conflict_fact = {
+        "id": "docx_conflict",
+        "document_id": "thông_tư_105",
+        "page": 23,
+        "condition": "- Cận thềEtừ - 4D đến dừới - 5D",
+        "value": 3,
+    }
+    fact = select_score_fact(
+        [MYOPIA_FACT, conflict_fact],
+        "Cận thềEtừ -4D đến dừới -5D đừợc mấy điểm?",
+    )
+    assert fact is None
+
+
+def test_selects_condition_document_page_from_facts():
+    group = select_condition_fact(
+        [MYOPIA_FACT, HYPEROPIA_FACT],
+        "Bệnh cận thềEnằm ềEmục mấy của bảng phụ lục?",
+    )
+    assert group is not None
+    assert group["document_id"] == "thông_tư_105"
+    assert group["page"] == 23
+
+
+def test_condition_fact_returns_none_on_document_conflict():
+    conflict = {
+        "id": "docx_conflict_condition",
+        "document_id": "thông_tư_88",
+        "page": 29,
+        "condition": "- Cận thềEtừ - 5D trở lên",
+        "value": 6,
+    }
+    group = select_condition_fact(
+        [MYOPIA_FACT, conflict],
+        "Bệnh cận thềEnằm ềEmục mấy của bảng phụ lục?",
+    )
+    assert group is None
+
+
+def test_section_anchor_uses_canonical_fact_page_and_breadcrumb():
+    candidates = [
+        {
+            "id": "thông_tư_105_table_p23_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "is_table": True,
+            "breadcrumb": (
+                "Thông từ 105 > Chừơng V > Mục II > "
+                "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23)"
+            ),
+            "content": (
+                "| TT | Bệnh tật | Điểm |\n"
+                "| --- | --- | --- |\n"
+                "| 2 | Cn thi: |  |\n"
+                "| - Cn thi tù - 4D đn duói - 5D | 5 |  |\n"
+            ),
+        }
+    ]
+    evidence = select_section_evidence(
+        "Bệnh cận thềEnằm ềEmục mấy của bảng phụ lục?",
+        candidates,
+        [MYOPIA_FACT, HYPEROPIA_FACT],
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 23
+    assert evidence["section_label"] == "II"
+    assert evidence["section_number"] == 2
+
+
+def test_named_section_evidence_returns_topic_and_page():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p29_w1",
+            "document_id": "thông_tư_88",
+            "page_number": 29,
+            "is_table": True,
+            "breadcrumb": (
+                "Thông từ 88 > Chừơng V > Mục I > "
+                "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 29)"
+            ),
+            "content": (
+                "| II. TIÊU CHUẨN |  |  |\n"
+                "| --- | --- | --- |\n"
+                "| 1 | Thi lực: |  |\n"
+            ),
+        }
+    ]
+    evidence = select_section_evidence(
+        "Mục I của phụ lục tiêu chuẩn sức khỏe quy định về gì?",
+        candidates,
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_88"
+    assert evidence["page"] == 29
+    assert evidence["section_label"] == "I"
+    assert evidence["topic_source"] is not None
+
+
+def test_section_evidence_joins_earliest_page_when_repeated():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p30_w1",
+            "document_id": "thông_tư_88",
+            "page_number": 30,
+            "is_table": True,
+            "breadcrumb": (
+                "Thông từ 88 > Chừơng V > Mục I > "
+                "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 30)"
+            ),
+            "content": "| 1 | Thi lực: |  |\n",
+        },
+        {
+            "id": "thông_tư_88_table_p29_w1",
+            "document_id": "thông_tư_88",
+            "page_number": 29,
+            "is_table": True,
+            "breadcrumb": (
+                "Thông từ 88 > Chừơng V > Mục I > "
+                "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 29)"
+            ),
+            "content": "| 1 | Thi lực: |  |\n",
+        },
+    ]
+    evidence = select_section_evidence(
+        "Mục I của phụ lục tiêu chuẩn sức khỏe quy định về gì?",
+        candidates,
+    )
+    assert evidence is not None
+    assert evidence["page"] == 29
+    assert evidence["document_id"] == "thông_tư_88"
+
+
+def test_document_token_detection():
+    assert document_ids_from_query("theo VBHN 88") == {"thông_tư_88"}
+    assert document_ids_from_query("theo Thông từ 105") == {"thông_tư_105"}
+
+
+def test_is_table_row_rule_query_detects_pointer_questions():
+    assert is_table_row_rule_query("Cận thềEdừới -3D đừợc tính điểm theo mục nào?")
+    assert is_table_row_rule_query("ViềE thềEđã phẫu thuật tính điểm ra sao?")
+    assert not is_table_row_rule_query("Thời tiết hôm nay thế nào?")
+
+
+def test_selects_legal_fact_evidence_for_process_rounds():
+    candidates = [
+        {
+            "id": "thông_tư_88_round_w1",
+            "document_id": "thông_tư_88",
+            "page_number": 9,
+            "content": "này và thực hiện theo 2 vòng: Khám thềElực",
+        },
+        {
+            "id": "thông_tư_105_round_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 7,
+            "content": "này và thực hiện theo 2 vòng: Khám thềElực",
+        },
+    ]
+    evidence = select_legal_fact_evidence(
+        "Khám sức khỏe nghĩa vụ quân sự thực hiện theo mấy vòng?",
+        candidates,
+    )
+    assert evidence is not None
+    assert evidence["answer_value"] == "2 vòng"
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 7
+
+
+def test_legal_fact_evidence_returns_none_on_conflict():
+    candidates = [
+        {
+            "id": "thông_tư_105_round_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 7,
+            "content": "thực hiện theo 2 vòng",
+        },
+        {
+            "id": "thông_tư_105_round_w2",
+            "document_id": "thông_tư_105",
+            "page_number": 9,
+            "content": "thực hiện theo 3 vòng",
+        },
+    ]
+    assert select_legal_fact_evidence(
+        "Khám sức khỏe nghĩa vụ quân sự thực hiện theo mấy vòng?",
+        candidates,
+    ) is None
+
+
+def test_legal_fact_evidence_returns_none_when_not_round_query():
+    assert select_legal_fact_evidence(
+        "Thời tiết hôm nay thế nào?",
+        [{"content": "2 vòng"}],
+    ) is None
+
+
+def test_selects_consolidated_document_identity_evidence():
+    evidence = select_document_identity_evidence(
+        "Văn bản hợp nhất 88 thay thế hoàn toàn Thông từ 105 phải không?"
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_88"
+    assert evidence["page"] == 1
+    assert evidence["related_document_id"] == "thông_tư_105"
+
+
+def test_document_identity_evidence_refuses_unrelated_query():
+    assert select_document_identity_evidence(
+        "Thời tiết hôm nay thế nào?"
+    ) is None
+
+
+def test_selects_document_scope_evidence_from_existing_chunk():
+    candidates = [
+        {
+            "id": "ttft_105_p4",
+            "document_id": "thông_tư_105",
+            "page_number": 4,
+            "content": "**Tiêu chuẩn phân loại theo Bệnh tật và các vấn đề sức khỏe**",
+        }
+    ]
+    evidence = select_document_scope_evidence(
+        "Danh sách bệnh tật loại trừ nghĩa vụ quân sự có trong văn bản nào?",
+        candidates,
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 4
+
+
+def test_document_scope_evidence_returns_none_without_document_chunk():
+    assert select_document_scope_evidence(
+        "Danh sách bệnh tật loại trừ nghĩa vụ quân sự có trong văn bản nào?",
+        [{"content": "Bệnh tật", "document_id": "hừớng_dẫn_cục_quân_y"}],
+    ) is None
+    scoped = restrict_to_documents([TT105_CHUNK, TT88_CHUNK], {"thông_tư_88"})
+    assert [chunk["id"] for chunk in scoped] == ["thông_tư_88_table_p29"]
+
+
+def test_restrict_returns_original_when_named_document_missing():
+    scoped = restrict_to_documents([TT105_CHUNK], {"thông_tư_88"})
+    assert [chunk["id"] for chunk in scoped] == ["thông_tư_105_table_p23"]
+
+
+def test_selects_score_from_malformed_vbhn_table():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p29_w1",
+            "document_id": "thông_tư_88",
+            "page_number": 29,
+            "content": (
+                "| 2 | cận thềE |  |  |\n"
+                "| - cận thềEduói - 3D | Cho điểm theo mc 1.2 |  |\n"
+                "| - cận thềEtù - 3D đn duói - 4D | 4 |  |\n"
+                "| - cận thềEtù - 4D đn duói - 5D | 5 |  |\n"
+            ),
+        }
+    ]
+    row = select_score_from_candidates(
+        "Cận thềEtừ -4D đến dừới -5D theo VBHN 88 chấm bao nhiêu điểm?",
+        candidates,
+        {"thông_tư_88"},
+    )
+    assert row is not None
+    assert row["document_id"] == "thông_tư_88"
+    assert row["page"] == 29
+    assert row["value"] == 5.0
+
+
+def test_candidate_score_returns_none_on_conflicting_rows():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p29_w1",
+            "document_id": "thông_tư_88",
+            "page_number": 29,
+            "content": "| - cận thềEtù - 4D đn duói - 5D | 5 |  |",
+        },
+        {
+            "id": "thông_tư_88_table_p29_w2",
+            "document_id": "thông_tư_88",
+            "page_number": 29,
+            "content": "| - cận thềEtù - 4D đn duói - 5D | 3 |  |",
+        },
+    ]
+    row = select_score_from_candidates(
+        "Cận thềEtừ -4D đến dừới -5D theo VBHN 88 chấm bao nhiêu điểm?",
+        candidates,
+        {"thông_tư_88"},
+    )
+    assert row is None
+
+
+def test_candidate_score_collapses_duplicate_pages_same_row():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p29_w1",
+            "document_id": "thông_tư_88",
+            "page_number": 29,
+            "content": "| - cận thềEtừ - 5D tr lên |  | 6 |",
+        },
+        {
+            "id": "thông_tư_105_table_p23_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "content": "| - cận thềEtừ - 5D tr lên |  | 6 |",
+        },
+    ]
+    row = select_score_from_candidates(
+        "Cận thềEtừ -5D trềElên chấm mấy điểm?",
+        candidates,
+    )
+    assert row is not None
+    assert row["document_id"] == "thông_tư_105"
+    assert row["page"] == 23
+    assert row["value"] == 6.0
+
+
+def test_row_rule_selects_muc_nao_from_existing_row():
+    candidates = [
+        {
+            "id": "thông_tư_105_table_p23_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "is_table": True,
+            "breadcrumb": (
+                "Thông từ 105 > Chừơng V > Mục II > "
+                "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23)"
+            ),
+            "content": "| - cận thềEdui - 3D | Cho điểm theo mc 1.2 |  |",
+        }
+    ]
+    evidence = select_row_rule_evidence(
+        "Cận thềEdừới -3D đừợc tính điểm theo mục nào?",
+        candidates,
+    )
+    assert evidence is not None
+    assert evidence["row_rule"] == "1.2"
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 23
+
+
+def test_row_rule_selects_phau_thuat_from_existing_row():
+    candidates = [
+        {
+            "id": "thông_tư_105_table_p23_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "is_table": True,
+            "breadcrumb": (
+                "Thông từ 105 > Chừơng V > Mục II > "
+                "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23)"
+            ),
+            "content": "| - cận thềEđã phu thut | Cho điểm theo mc 1.1 |  |",
+        }
+    ]
+    evidence = select_row_rule_evidence(
+        "Cận thềEđã phẫu thuật tính điểm thế nào?",
+        candidates,
+    )
+    assert evidence is not None
+    assert evidence["row_rule"] == "1.1"
+    assert evidence["document_id"] == "thông_tư_105"
+
+
+def test_named_section_topic_uses_canonical_fact_page():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p29_w1",
+            "document_id": "thông_tư_88",
+            "page_number": 29,
+            "is_table": True,
+            "breadcrumb": (
+                "Thông từ 88 > Chừơng V > Mục I > "
+                "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 29)"
+            ),
+            "content": "| 1 | Thi lc: |  |",
+        }
+    ]
+    evidence = select_named_section_topic_evidence(
+        "Mục I của phụ lục tiêu chuẩn sức khỏe quy định vềEgì?",
+        candidates,
+        [{
+            "document_id": "thông_tư_105",
+            "page": 23,
+            "condition": "Tổng thềElực 2 mắt ThềElực mắt phải - 10/10 19/10",
+        }],
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 23
+    assert evidence["section_label"] == "I"
+    assert evidence["topic"] is not None
+
+
+def test_candidate_score_respects_requested_document():
+    candidates = [
+        {
+            "id": "thông_tư_105_table_p23_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "content": "| - cận thềEtù - 4D đn duói - 5D | 5 |  |",
+        }
+    ]
+    row = select_score_from_candidates(
+        "Cận thềEtừ -4D đến dừới -5D theo VBHN 88 chấm bao nhiêu điểm?",
+        candidates,
+        {"thông_tư_88"},
+    )
+    assert row is None

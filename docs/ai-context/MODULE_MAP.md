@@ -51,13 +51,15 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 917 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata |
+| `backend/app/services/qa_service.py` | 1400 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata; answer/stream call sites use `answer_evidence_selector` and `authoritative_answer_selector`; deterministic score, section, row-rule, legal-fact, document-scope, and honest undecided-rule guards before LLM |
 | `backend/app/grounding/claim_verifier.py` | 45 | Extract numeric/document claims from answers and compare with cited chunks |
 | `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
 | `backend/app/grounding/medical_rows.py` | 89 | Synonym-aware canonical score-row lookup (narrow fallback; mất/thiếu 1 bên tinh hoàn = 3 điểm, TT88 p50) |
 | `backend/app/grounding/row_index.py` | 136 | Generic Tier A row index: numeric signature + Vietnamese synonym folding + OCR label display; no invented scores |
+| `backend/app/grounding/answer_evidence_selector.py` | 139 | Pure cited-evidence selector + document/page guard for answer citations; never invents document/page |
+| `backend/app/grounding/authoritative_answer_selector.py` | 664 | Pure score-fact lookup + candidate score-row extraction + row-rule, section topic, legal-fact, and document-scope selection + explicit-document restriction for grounded QA; never invents document/page/topic |
 | `backend/app/grounding/text_format.py` | 36 | Hard plain-text guard: strip Markdown/ellipsis/placeholder citations, preserve numbers and real citations |
-| `scripts/acceptance_run.py` | 430 | 52-question harness with sentence-safe decimal tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
+| `scripts/acceptance_run.py` | 430 | 55-question harness with sentence-safe decimal tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
 | `backend/app/llm/prompt_templates.py` | 55 | Strict legal system + grounded prompt builder with concise answer/citation and plain-text constraints |
 | `scripts/apply_authority_tiers.py` | 48 | Attach source_tier/verification_status to processed nodes from canonical DOCX facts |
 | `scripts/review_unverified_tables.py` | 86 | Build human review queue for 60 tables without canonical facts, with page evidence images |
