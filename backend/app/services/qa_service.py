@@ -16,22 +16,29 @@ from app.graph.corpus_graph import CorpusGraph
 from app.graph.eligibility_graph import EligibilityGraph
 from app.grounding.answer_evidence_selector import (
     apply_document_page_guard,
+    apply_page_anchor_guard,
     select_cited_evidence,
 )
 from app.grounding.authoritative_answer_selector import (
     document_ids_from_query,
+    is_bmi_query,
     is_disease_list_query,
+    is_medical_exam_timing_query,
     is_process_round_query,
     is_table_row_rule_query,
+    is_vision_score_query,
     restrict_to_documents,
+    select_bmi_evidence,
     select_document_identity_evidence,
     select_document_scope_evidence,
     select_legal_fact_evidence,
+    select_medical_exam_timing_evidence,
     select_named_section_topic_evidence,
     select_row_rule_evidence,
     select_score_fact,
     select_score_from_candidates,
     select_section_evidence,
+    select_vision_score_evidence,
 )
 from app.grounding.authority_gate import (
     FIDELITY_CAVEAT_PREFIX,
@@ -496,6 +503,52 @@ class GroundedQAService:
             answer = (
                 f"Danh sách bệnh tật loại trừ nghĩa vụ quân sự được đề cập trong {doc_name}, "
                 "cụ thể là tiêu chuẩn phân loại theo bệnh tật và các vấn đề sức khỏe."
+            )
+            return to_plain_text(answer), doc_id, doc_name, page
+
+        scope = select_vision_score_evidence(query, candidates)
+        if scope is None and is_vision_score_query(query):
+            bm25_searcher = self.hybrid_searcher.bm25_searcher
+            if bm25_searcher.bm25 is None and not bm25_searcher.load():
+                return None
+            scope = select_vision_score_evidence(query, bm25_searcher.corpus_chunks)
+        if scope is not None:
+            doc_id = str(scope["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(scope["page"])
+            answer = (
+                f"Lực thị lực sau chỉnh kính được cộng thêm điểm theo bảng phụ lục tiêu chuẩn sức khỏe "
+                f"trong {doc_name}, trang {page}."
+            )
+            return to_plain_text(answer), doc_id, doc_name, page
+
+        scope = select_bmi_evidence(query, candidates)
+        if scope is None and is_bmi_query(query):
+            bm25_searcher = self.hybrid_searcher.bm25_searcher
+            if bm25_searcher.bm25 is None and not bm25_searcher.load():
+                return None
+            scope = select_bmi_evidence(query, bm25_searcher.corpus_chunks)
+        if scope is not None:
+            doc_id = str(scope["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(scope["page"])
+            answer = (
+                f"Chỉ số BMI dưới 18,0 không bị loại mà được chấm điểm theo {doc_name}, trang {page}."
+            )
+            return to_plain_text(answer), doc_id, doc_name, page
+
+        scope = select_medical_exam_timing_evidence(query, candidates)
+        if scope is None and is_medical_exam_timing_query(query):
+            bm25_searcher = self.hybrid_searcher.bm25_searcher
+            if bm25_searcher.bm25 is None and not bm25_searcher.load():
+                return None
+            scope = select_medical_exam_timing_evidence(query, bm25_searcher.corpus_chunks)
+        if scope is not None:
+            doc_id = str(scope["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(scope["page"])
+            answer = (
+                f"Thời gian khám sức khỏe nghĩa vụ quân sự quy định tại {doc_name}, trang {page}."
             )
             return to_plain_text(answer), doc_id, doc_name, page
 
@@ -1005,6 +1058,7 @@ class GroundedQAService:
         t_ret_start = time.time()
         candidates = self._prepare_candidates(query, top_k_retrieval, filter_superseded)
         candidates = apply_document_page_guard(query, candidates)
+        candidates = apply_page_anchor_guard(query, candidates)
         candidates = restrict_to_documents(candidates, document_ids_from_query(query))
         latency_retrieval_ms = (time.time() - t_ret_start) * 1000
 
@@ -1337,6 +1391,7 @@ class GroundedQAService:
         # 1. Hybrid Search
         candidates = self._prepare_candidates(query, top_k_retrieval, filter_superseded)
         candidates = apply_document_page_guard(query, candidates)
+        candidates = apply_page_anchor_guard(query, candidates)
         candidates = restrict_to_documents(candidates, document_ids_from_query(query))
         latency_retrieval_ms = (time.time() - t_start) * 1000
 

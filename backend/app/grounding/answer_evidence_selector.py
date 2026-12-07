@@ -172,3 +172,44 @@ def apply_document_page_guard(
         if _chunk_key(chunk, index) not in scoped_keys
     ]
     return scoped + rest
+
+
+def apply_page_anchor_guard(
+    query: str, candidates: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Anchor candidates to the earliest page of the document when the query asks for a page.
+
+    Queries like "trang nao" or "muc diem toi da" often retrieve a later page of the same
+    document. This guard reorders candidates so the earliest page of the matching document
+    comes first; it never adds or removes chunks.
+    """
+
+    if not candidates:
+        return list(candidates)
+
+    folded = fold_text(query)
+    if "trang" not in folded and "muc diem" not in folded and "bang phu luc" not in folded:
+        return list(candidates)
+
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        groups.setdefault(doc_id, []).append(chunk)
+
+    anchored: list[dict[str, Any]] = []
+    rest: list[dict[str, Any]] = []
+    for _doc_id, chunks in groups.items():
+        pages = [p for chunk in chunks for p in _chunk_pages(chunk)]
+        valid_pages = [p for p in pages if p > 0]
+        if not valid_pages:
+            rest.extend(chunks)
+            continue
+        earliest_page = min(valid_pages)
+        for chunk in chunks:
+            chunk_pages = _chunk_pages(chunk)
+            if earliest_page in chunk_pages:
+                anchored.append(chunk)
+            else:
+                rest.append(chunk)
+
+    return anchored + rest

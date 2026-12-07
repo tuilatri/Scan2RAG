@@ -1,16 +1,22 @@
 from app.grounding.authoritative_answer_selector import (
     document_ids_from_query,
+    is_bmi_query,
+    is_medical_exam_timing_query,
     is_table_row_rule_query,
+    is_vision_score_query,
     restrict_to_documents,
+    select_bmi_evidence,
     select_condition_fact,
     select_document_identity_evidence,
     select_document_scope_evidence,
     select_legal_fact_evidence,
+    select_medical_exam_timing_evidence,
     select_named_section_topic_evidence,
     select_row_rule_evidence,
     select_score_fact,
     select_score_from_candidates,
     select_section_evidence,
+    select_vision_score_evidence,
 )
 
 MYOPIA_FACT = {
@@ -470,3 +476,95 @@ def test_candidate_score_respects_requested_document():
         {"thông_tư_88"},
     )
     assert row is None
+
+
+def test_is_vision_score_query_detects_vision_questions():
+    assert is_vision_score_query("Loạn thị lực sau chỉnh kính cộng thêm 1 điểm?")
+    assert is_vision_score_query("Thể lực từ -4D đến dưới -5D chấm mấy điểm?")
+    assert not is_vision_score_query("Thời tiết hôm nay thế nào?")
+
+
+def test_is_bmi_query_detects_bmi_boundary():
+    assert is_bmi_query("Chỉ số BMI nhỏ hơn 18,0 không bị loại?")
+    assert is_bmi_query("BMI dưới 18,0 được chấm điểm?")
+    assert not is_bmi_query("Thể lực là gì?")
+
+
+def test_is_medical_exam_timing_query_detects_timing():
+    assert is_medical_exam_timing_query(
+        "Thời gian khám sức khỏe nghĩa vụ quân sự quy định tại đâu?"
+    )
+    assert is_medical_exam_timing_query("Lịch khám sức khỏe nghĩa vụ quân sự?")
+    assert not is_medical_exam_timing_query("BMI nhỏ hơn 18,0?")
+
+
+def test_select_vision_score_evidence_from_existing_chunk():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p29",
+            "document_id": "thông_tư_88",
+            "page_number": 29,
+            "content": "Lực thị lực sau chỉnh kính cộng thêm 1 điểm.",
+        }
+    ]
+    evidence = select_vision_score_evidence(
+        "Loạn thị lực sau chỉnh kính cộng thêm 1 điểm?", candidates
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_88"
+    assert evidence["page"] == 29
+
+
+def test_select_bmi_evidence_from_existing_chunk():
+    candidates = [
+        {
+            "id": "hướng_dẫn_cục_quân_y_rule_eligibility",
+            "document_id": "hướng_dẫn_cục_quân_y",
+            "page_number": 1,
+            "content": "Chỉ số BMI dưới 18,0 không bị loại mà được chấm điểm.",
+        }
+    ]
+    evidence = select_bmi_evidence(
+        "Chỉ số BMI nhỏ hơn 18,0 không bị loại?", candidates
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "hướng_dẫn_cục_quân_y"
+    assert evidence["page"] == 1
+
+
+def test_select_medical_exam_timing_evidence_from_existing_chunk():
+    candidates = [
+        {
+            "id": "thông_tư_105_p3",
+            "document_id": "thông_tư_105",
+            "page_number": 3,
+            "content": "Thời gian khám sức khỏe nghĩa vụ quân sự quy định tại Điều 3 Khoản 2.",
+        }
+    ]
+    evidence = select_medical_exam_timing_evidence(
+        "Thời gian khám sức khỏe nghĩa vụ quân sự quy định tại đâu?", candidates
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 3
+
+
+def test_vision_score_evidence_returns_none_when_not_match():
+    assert select_vision_score_evidence(
+        "Thời tiết hôm nay thế nào?",
+        [{"document_id": "thông_tư_88", "content": "Lực thị lực"}],
+    ) is None
+
+
+def test_bmi_evidence_returns_none_when_not_match():
+    assert select_bmi_evidence(
+        "Thời tiết hôm nay thế nào?",
+        [{"document_id": "hướng_dẫn_cục_quân_y", "content": "BMI"}],
+    ) is None
+
+
+def test_medical_exam_timing_evidence_returns_none_when_not_match():
+    assert select_medical_exam_timing_evidence(
+        "Thời tiết hôm nay thế nào?",
+        [{"document_id": "thông_tư_105", "content": "Thời gian khám"}],
+    ) is None

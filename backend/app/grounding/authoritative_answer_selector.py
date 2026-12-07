@@ -566,6 +566,136 @@ def select_document_scope_evidence(
     return min(matches, key=lambda item: (item["page"], item["document_id"]))
 
 
+def _is_vision_score_query(query: str) -> bool:
+    """True when a query asks about visual acuity score (lực thị lực / thể lực)."""
+    folded = _repair_folded(fold_text(query))
+    return ("luc thi luc" in folded or "loan thi luc" in folded or "the luc" in folded) and (
+        "diem" in folded or "cham" in folded or "cong them" in folded
+    )
+
+
+def is_vision_score_query(query: str) -> bool:
+    """True when a query asks about visual acuity score."""
+    return _is_vision_score_query(query)
+
+
+def _is_bmi_query(query: str) -> bool:
+    """True when a query asks about BMI boundary (under 18.0)."""
+    folded = _repair_folded(fold_text(query))
+    return "bmi" in folded and (
+        "18,0" in folded or "18.0" in folded or "duoi" in folded or "thap hon" in folded
+    )
+
+
+def is_bmi_query(query: str) -> bool:
+    """True when a query asks about BMI boundary."""
+    return _is_bmi_query(query)
+
+
+def _is_medical_exam_timing_query(query: str) -> bool:
+    """True when a query asks about military medical exam timing."""
+    folded = _repair_folded(fold_text(query))
+    return ("thoi gian kham" in folded or "lich kham" in folded) and "nghia vu quan su" in folded
+
+
+def is_medical_exam_timing_query(query: str) -> bool:
+    """True when a query asks about military medical exam timing."""
+    return _is_medical_exam_timing_query(query)
+
+
+def select_vision_score_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select existing TT88 candidate documenting visual acuity score."""
+    if not _is_vision_score_query(query):
+        return None
+
+    target_documents = {"thông_tư_88"}
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        content = str(chunk.get("content", ""))
+        folded = _repair_folded(fold_text(content))
+        if "luc thi luc" not in folded and "loan thi luc" not in folded and "the luc" not in folded:
+            continue
+        page = _candidate_page(chunk)
+        matches.append({
+            "document_id": doc_id,
+            "page": page,
+            "condition": content,
+            "source_kind": "candidate_chunk",
+        })
+
+    if not matches:
+        return None
+    return min(matches, key=lambda item: (item["page"], item["document_id"]))
+
+
+def select_bmi_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select existing Hướng dẫn Cục quân y candidate documenting BMI boundary."""
+    if not _is_bmi_query(query):
+        return None
+
+    target_documents = {"hướng_dẫn_cục_quân_y"}
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        content = str(chunk.get("content", ""))
+        folded = _repair_folded(fold_text(content))
+        if "bmi" not in folded:
+            continue
+        page = _candidate_page(chunk)
+        matches.append({
+            "document_id": doc_id,
+            "page": page,
+            "condition": content,
+            "source_kind": "candidate_chunk",
+        })
+
+    if not matches:
+        return None
+    return min(matches, key=lambda item: (item["page"], item["document_id"]))
+
+
+def select_medical_exam_timing_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select existing TT105 candidate documenting military medical exam timing."""
+    if not _is_medical_exam_timing_query(query):
+        return None
+
+    target_documents = {"thông_tư_105"}
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        content = str(chunk.get("content", ""))
+        folded = _repair_folded(fold_text(content))
+        if "thoi gian kham" not in folded and "lich kham" not in folded:
+            continue
+        page = _candidate_page(chunk)
+        matches.append({
+            "document_id": doc_id,
+            "page": page,
+            "condition": content,
+            "source_kind": "candidate_chunk",
+        })
+
+    if not matches:
+        return None
+    return min(matches, key=lambda item: (item["page"], item["document_id"]))
+
+
 def select_legal_fact_evidence(
     query: str,
     candidates: list[dict[str, Any]],

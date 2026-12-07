@@ -1,5 +1,6 @@
 from app.grounding.answer_evidence_selector import (
     apply_document_page_guard,
+    apply_page_anchor_guard,
     has_table_intent,
     select_cited_evidence,
 )
@@ -116,3 +117,58 @@ def test_guard_cannot_invent_missing_document():
 def test_table_intent_detection():
     assert has_table_intent("Bệnh cận thị nằm ở mục mấy của bảng phụ lục?")
     assert not has_table_intent("Thời tiết hôm nay thế nào?")
+
+
+def test_page_anchor_guard_keeps_earliest_page():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p48",
+            "document_id": "thông_tư_88",
+            "page_number": 48,
+            "content": "Mức điểm tối đa là 6 (trang 48).",
+        },
+        {
+            "id": "thông_tư_88_table_p23",
+            "document_id": "thông_tư_88",
+            "page_number": 23,
+            "content": "Mức điểm tối đa là 6 (trang 23).",
+        },
+    ]
+    guarded = apply_page_anchor_guard(
+        "Mức điểm tối đa trong bảng phụ lục là bao nhiêu trang?", candidates
+    )
+    # Earliest page (23) should come first
+    assert [chunk["id"] for chunk in guarded] == [
+        "thông_tư_88_table_p23",
+        "thông_tư_88_table_p48",
+    ]
+
+
+def test_page_anchor_guard_no_op_when_no_page_keyword():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p48",
+            "document_id": "thông_tư_88",
+            "page_number": 48,
+            "content": "Mức điểm tối đa là 6.",
+        },
+    ]
+    guarded = apply_page_anchor_guard(
+        "Thời tiết hôm nay thế nào?", candidates
+    )
+    assert [chunk["id"] for chunk in guarded] == ["thông_tư_88_table_p48"]
+
+
+def test_page_anchor_guard_single_document_unchanged():
+    candidates = [
+        {
+            "id": "thông_tư_88_table_p23",
+            "document_id": "thông_tư_88",
+            "page_number": 23,
+            "content": "Mức điểm tối đa là 6 (trang 23).",
+        },
+    ]
+    guarded = apply_page_anchor_guard(
+        "Mức điểm tối đa trong bảng phụ lục là bao nhiêu trang?", candidates
+    )
+    assert [chunk["id"] for chunk in guarded] == ["thông_tư_88_table_p23"]
