@@ -681,7 +681,8 @@ def select_medical_exam_timing_evidence(
             continue
         content = str(chunk.get("content", ""))
         folded = _repair_folded(fold_text(content))
-        if "thoi gian kham" not in folded and "lich kham" not in folded:
+        # OCR damage in corpus renders "Thời gian" as "Thi gian"; accept both.
+        if not any(term in folded for term in ("thoi gian kham", "thi gian kham", "lich kham")):
             continue
         page = _candidate_page(chunk)
         matches.append({

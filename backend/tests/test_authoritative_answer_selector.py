@@ -568,3 +568,46 @@ def test_medical_exam_timing_evidence_returns_none_when_not_match():
         "Thời tiết hôm nay thế nào?",
         [{"document_id": "thông_tư_105", "content": "Thời gian khám"}],
     ) is None
+
+
+def test_is_medical_exam_timing_query_detects_place_question():
+    assert is_medical_exam_timing_query(
+        "Quy định về thời gian khám sức khỏe nghĩa vụ quân sự ở đâu?"
+    )
+
+
+def test_select_medical_exam_timing_evidence_accepts_ocr_damaged_thoigian():
+    # Corpus OCR folds "Thời gian" to "Thi gian"; the matcher must accept it.
+    candidates = [
+        {
+            "id": "thong_tu_105_chunk_0274",
+            "document_id": "thông_tư_105",
+            "page_number": 8,
+            "content": "Thi gian khám sức khỏe: Tù ngày 01 tháng 11 đn ht ngày 31 tháng 12",
+        }
+    ]
+    evidence = select_medical_exam_timing_evidence(
+        "Quy định về thời gian khám sức khỏe nghĩa vụ quân sự ở đâu?",
+        candidates,
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 8
+
+
+def test_medical_exam_timing_evidence_rejects_ocr_damage_in_wrong_document():
+    candidates = [
+        {
+            "id": "thong_tu_88_chunk_0353",
+            "document_id": "thông_tư_88",
+            "page_number": 10,
+            "content": "Thi gian khám sức khỏe: Tù ngày 01 tháng 11 đn ht ngày 31 tháng 12",
+        }
+    ]
+    assert (
+        select_medical_exam_timing_evidence(
+            "Quy định về thời gian khám sức khỏe nghĩa vụ quân sự ở đâu?",
+            candidates,
+        )
+        is None
+    )
