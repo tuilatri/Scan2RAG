@@ -1,0 +1,207 @@
+{
+  "source": "data\\exports\\analysis\\P9_CLEAN_CORPUS_SAMPLES_OWNER_REVIEWED_20261208.md",
+  "count": 20,
+  "note": "Owner-reviewed P9-03 targets; expected_after includes P11-00G for sample 3.",
+  "cases": [
+    {
+      "id": "thông_tư_105_point_33",
+      "document_id": "thông_tư_105",
+      "page": 1,
+      "before_window": "Khám sức khỏe tuyn sinh quân s;",
+      "source": "Khám sức khỏe tuyn sinh quân s;",
+      "owner_target": "Khám sức khỏe tuyển sinh quân sự;",
+      "expected_after": "Khám sức khỏe tuyển sinh quân sự;",
+      "owner_note": "- Document: `thông_tư_105` - Hierarchy: Chương I > Điều 1 > Khoản 1 > Điểm d - sửa, \"+ …Khám sức khỏe tuyển sinh quân sự;…\""
+    },
+    {
+      "id": "thông_tư_105_text_12",
+      "document_id": "thông_tư_105",
+      "page": 1,
+      "before_window": "cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng",
+      "source": "cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng",
+      "owner_target": "cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "expected_after": "cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "owner_note": "- Document: `thông_tư_105` - Hierarchy: (root) - lỗi nhé, sau khi đổi thì phải thành \"→ …cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng…\" - từ \"qun\" thành \"quản\""
+    },
+    {
+      "id": "thông_tư_105_text_13",
+      "document_id": "thông_tư_105",
+      "page": 1,
+      "before_window": "Căn cứ Lut Khám bnh, cha bnh ngày 09 tháng 01 năm 2023;",
+      "source": "Căn cứ Lut Khám bnh, cha bnh ngày 09 tháng 01 năm 2023;",
+      "owner_target": "Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;",
+      "expected_after": "Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;",
+      "owner_note": "- Document: `thông_tư_105` - Hierarchy: (root) - lỗi, từ \"Lut\" thành \"Luật\" - \"+ …Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;…\""
+    },
+    {
+      "id": "thông_tư_105_text_24",
+      "document_id": "thông_tư_105",
+      "page": 1,
+      "before_window": "khóe, khám sức khỏe cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng.",
+      "source": "khóe, khám sức khỏe cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng.",
+      "owner_target": "khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "expected_after": "khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "owner_note": "- Document: `thông_tư_105` - Hierarchy: (root) - sửa, \"+ …khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng…\""
+    },
+    {
+      "id": "thông_tư_105_text_29",
+      "document_id": "thông_tư_105",
+      "page": 1,
+      "before_window": "tung thuc phm vi qun lý của Bộ Quốc phòng, bao gồm:",
+      "source": "tung thuc phm vi qun lý của Bộ Quốc phòng, bao gồm:",
+      "owner_target": "đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng, bao gồm:",
+      "expected_after": "đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng, bao gồm:",
+      "owner_note": "- Document: `thông_tư_105` - Hierarchy: Chương I > Điều 1 > Khoản 1 - sửa, \"+ …đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng, bao gồm:…\""
+    },
+    {
+      "id": "thông_tư_106_text_12",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "before_window": "khám sức khỏe cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng",
+      "source": "khám sức khỏe cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng",
+      "owner_target": "khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "expected_after": "khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "owner_note": "- Document: `thông_tư_106` - Hierarchy: (root) - lỗi nhé, sau khi đổi thì phải thành \"→ …khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng…\" - từ \"qun\" thành \"quản\""
+    },
+    {
+      "id": "thông_tư_106_text_13",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "before_window": "Căn cứ Lut Khám bnh, cha bnh ngày 09 tháng 01 năm 2023;",
+      "source": "Căn cứ Lut Khám bnh, cha bnh ngày 09 tháng 01 năm 2023;",
+      "owner_target": "Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;",
+      "expected_after": "Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;",
+      "owner_note": "- Document: `thông_tư_106` - Hierarchy: (root) - sửa, \"+ …Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;…\""
+    },
+    {
+      "id": "thông_tư_106_text_34",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "before_window": "đi tưng thuc phm vi qun lý của Bộ Quốc phòng.",
+      "source": "đi tưng thuc phm vi qun lý của Bộ Quốc phòng.",
+      "owner_target": "đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "expected_after": "đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "owner_note": "- Document: `thông_tư_106` - Hierarchy: (root) - sửa, \"+ …đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng…\""
+    },
+    {
+      "id": "thông_tư_106_text_37",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "before_window": "chun súc khőe, khám súc khőe cho các đi tuơng thuc phm vi quăn lý",
+      "source": "chun súc khőe, khám súc khőe cho các đi tuơng thuc phm vi quăn lý",
+      "owner_target": "chuẩn sức khỏe, khám sức khỏe cho các đối tượng thuộc phạm vi quản lý",
+      "expected_after": "chuẩn sức khỏe, khám sức khỏe cho các đối tượng thuộc phạm vi quản lý",
+      "owner_note": "- Document: `thông_tư_106` - Hierarchy: Điều 1 - sửa, \"+ …chuẩn sức khỏe, khám sức khỏe cho các đối tượng thuộc phạm vi quản lý…\""
+    },
+    {
+      "id": "thông_tư_106_text_41",
+      "document_id": "thông_tư_106",
+      "page": 2,
+      "before_window": "theo ch đ kiêm nhim do Ch tch y ban nhân dân tinh, thành ph trc thuc",
+      "source": "theo ch đ kiêm nhim do Ch tch y ban nhân dân tinh, thành ph trc thuc",
+      "owner_target": "theo chế độ kiêm nhiệm do Chủ tịch Ủy ban nhân dân tỉnh, thành phố trực thuộc",
+      "expected_after": "theo chế độ kiêm nhiệm do Chủ tịch Ủy ban nhân dân tỉnh, thành phố trực thuộc",
+      "owner_note": "- Document: `thông_tư_106` - Hierarchy: Điều 1 > Khoản 1 - sửa, \"+ …theo chế độ kiêm nhiệm do Chủ tịch Ủy ban nhân dân tỉnh, thành phố trực thuộc…\""
+    },
+    {
+      "id": "thông_tư_68_text_31",
+      "document_id": "thông_tư_68",
+      "page": 1,
+      "before_window": "\"a) Tuyn chn nhng công dân đt sức khỏe loi 1, loi 2 và loi 3 theo",
+      "source": "\"a) Tuyn chn nhng công dân đt sức khỏe loi 1, loi 2 và loi 3 theo",
+      "owner_target": "\"a) Tuyển chọn những công dân đt sức khỏe loại 1, loại 2 và loại 3 theo",
+      "expected_after": "\"a) Tuyển chọn những công dân đạt sức khỏe loại 1, loại 2 và loại 3 theo",
+      "owner_note": "- Document: `thông_tư_68` - Hierarchy: Điều 1 > Khoản 1 - sai nhé, sau khi đổi thì thành \"→ …\"a) Tuyển chọn những công dân đt sức khỏe loại 1, loại 2 và loại 3 theo…\" - từ \"Tuyn chn nhng\" thành \"Tuyển chọn những\""
+    },
+    {
+      "id": "thông_tư_68_text_34",
+      "document_id": "thông_tư_68",
+      "page": 1,
+      "before_window": "sức khỏe cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng.\".",
+      "source": "sức khỏe cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng.\".",
+      "owner_target": "sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng.\"",
+      "expected_after": "sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng.\"",
+      "owner_note": "- Document: `thông_tư_68` - Hierarchy: Điều 1 > Khoản 1 - sửa, \"+ …sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng.\"…\""
+    },
+    {
+      "id": "thông_tư_68_text_36",
+      "document_id": "thông_tư_68",
+      "page": 1,
+      "before_window": "“c) Không goi nhp ngǔ vào Quân đi nhng công dân mc tật khúc xạ",
+      "source": "“c) Không goi nhp ngǔ vào Quân đi nhng công dân mc tật khúc xạ",
+      "owner_target": "“c) Không gọi nhập ngũ vào Quân đội những công dân mắc tật khúc xạ",
+      "expected_after": "“c) Không gọi nhập ngũ vào Quân đội những công dân mắc tật khúc xạ",
+      "owner_note": "- Document: `thông_tư_68` - Hierarchy: Điều 1 > Khoản 1 - sửa, \"+ …“c) Không gọi nhập ngũ vào Quân đội những công dân mắc tật khúc xạ…\""
+    },
+    {
+      "id": "thông_tư_68_text_37",
+      "document_id": "thông_tư_68",
+      "page": 1,
+      "before_window": "cận thị lớn hơn 1.5 diop tr lên, viễn thị các mc đ; chi s BMI nhỏ hơn 18.0",
+      "source": "cận thị lớn hơn 1.5 diop tr lên, viễn thị các mc đ; chi s BMI nhỏ hơn 18.0",
+      "owner_target": "cận thị lớn hơn 1.5 diop trở lên, viễn thị các mức độ; chỉ số BMI nhỏ hơn 18.0",
+      "expected_after": "cận thị lớn hơn 1.5 diop trở lên, viễn thị các mức độ; chỉ số BMI nhỏ hơn 18.0",
+      "owner_note": "- Document: `thông_tư_68` - Hierarchy: Điều 1 > Khoản 1 - sửa, \"+ …cận thị lớn hơn 1.5 diop trở lên, viễn thị các mức độ; chỉ số BMI nhỏ hơn 18.0…\""
+    },
+    {
+      "id": "thông_tư_68_text_43",
+      "document_id": "thông_tư_68",
+      "page": 2,
+      "before_window": "v ngưi và tài sn do tai nn, thiên tai, dch bnh nguy him gây ra đưc y",
+      "source": "v ngưi và tài sn do tai nn, thiên tai, dch bnh nguy him gây ra đưc y",
+      "owner_target": "về người và tài sản do tai nạn, thiên tai, dịch bệnh nguy hiểm gây ra được y",
+      "expected_after": "về người và tài sản do tai nạn, thiên tai, dịch bệnh nguy hiểm gây ra được y",
+      "owner_note": "- Document: `thông_tư_68` - Hierarchy: Điều 1 > Khoản 2 - sửa, \"+ …về người và tài sản do tai nạn, thiên tai, dịch bệnh nguy hiểm gây ra được y…\""
+    },
+    {
+      "id": "thông_tư_88_text_14",
+      "document_id": "thông_tư_88",
+      "page": 1,
+      "before_window": "chun sức khỏe, khám sức khỏe cho các đi tung thuc phm vi qun lý ca",
+      "source": "chun sức khỏe, khám sức khỏe cho các đi tung thuc phm vi qun lý ca",
+      "owner_target": "chuẩn sức khỏe, khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của",
+      "expected_after": "chuẩn sức khỏe, khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của",
+      "owner_note": "- Document: `thông_tư_88` - Hierarchy: (root) - sửa, \"+ …chuẩn sức khỏe, khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của…\""
+    },
+    {
+      "id": "thông_tư_88_text_15",
+      "document_id": "thông_tư_88",
+      "page": 1,
+      "before_window": "Bộ Quốc phòng, có hiu lc thi hành tù ngày 30 tháng 9 năm 2025.",
+      "source": "Bộ Quốc phòng, có hiu lc thi hành tù ngày 30 tháng 9 năm 2025.",
+      "owner_target": "Bộ Quốc phòng, có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025",
+      "expected_after": "Bộ Quốc phòng, có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025",
+      "owner_note": "- Document: `thông_tư_88` - Hierarchy: (root) - sửa, \"+ …Bộ Quốc phòng, có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025…\""
+    },
+    {
+      "id": "thông_tư_88_text_16",
+      "document_id": "thông_tư_88",
+      "page": 1,
+      "before_window": "Căn cứ Lut Khám bnh, cha bnh ngày 09 tháng 01 năm 2023;",
+      "source": "Căn cứ Lut Khám bnh, cha bnh ngày 09 tháng 01 năm 2023;",
+      "owner_target": "Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;",
+      "expected_after": "Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;",
+      "owner_note": "- Document: `thông_tư_88` - Hierarchy: (root) - sửa \"+ …Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;…\""
+    },
+    {
+      "id": "thông_tư_88_text_6",
+      "document_id": "thông_tư_88",
+      "page": 1,
+      "before_window": "cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng",
+      "source": "cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng",
+      "owner_target": "cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "expected_after": "cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "owner_note": "- Document: `thông_tư_88` - Hierarchy: (root) - lỗi - từ \"qun\" thành \"quản\" - \"+ …cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng…\""
+    },
+    {
+      "id": "thông_tư_88_text_9",
+      "document_id": "thông_tư_88",
+      "page": 1,
+      "before_window": "đi tưng thuc phm vi qun lý của Bộ Quốc phòng, có hiu lc thi hành t",
+      "source": "đi tưng thuc phm vi qun lý của Bộ Quốc phòng, có hiu lc thi hành t",
+      "owner_target": "đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng, có hiệu lực thi hành từ",
+      "expected_after": "đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng, có hiệu lực thi hành từ",
+      "owner_note": "- Document: `thông_tư_88` - Hierarchy: (root) - sửa, \"+ …đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng, có hiệu lực thi hành từ…\""
+    }
+  ]
+}

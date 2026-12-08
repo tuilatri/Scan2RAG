@@ -59,6 +59,8 @@ _PATTERN = re.compile(
     re.IGNORECASE,
 )
 _LOOKUP = {key.lower(): value for key, value in TYPO_MAP.items()}
+# A truncated "từ" at end-of-text is only safe in this exact legal phrase.
+_TAIL_RE = re.compile(r"\bthi hành t$", re.IGNORECASE)
 
 
 def correct(text: str) -> str:
@@ -74,6 +76,8 @@ def correct(text: str) -> str:
             if updated == text:
                 break
             text = updated
+
+    text = _TAIL_RE.sub("thi hành từ", text)
 
     numbers = _NUMBER_RE.findall(text)
     placeholders: list[tuple[str, str]] = []
