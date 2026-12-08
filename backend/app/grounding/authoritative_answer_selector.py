@@ -634,6 +634,145 @@ def select_vision_score_evidence(
     return min(matches, key=lambda item: (item["page"], item["document_id"]))
 
 
+def _is_vision_score_addition_query(query: str) -> bool:
+    """True when a query asks how many points corrected visual acuity adds."""
+    folded = _repair_folded(fold_text(query))
+    return (
+        "thi luc" in folded
+        and "sau chinh" in folded
+        and "diem" in folded
+        and ("cong them" in folded or "tang len" in folded or "may diem" in folded)
+    )
+
+
+def is_vision_score_addition_query(query: str) -> bool:
+    """True when a query asks how many points corrected visual acuity adds."""
+    return _is_vision_score_addition_query(query)
+
+
+def select_vision_score_addition_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select existing TT105 evidence for the corrected-vision score addition."""
+    if not _is_vision_score_addition_query(query):
+        return None
+
+    target_documents = {"thông_tư_105"}
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        content = str(chunk.get("content", ""))
+        folded = _repair_folded(fold_text(content))
+        raw_lines = content.splitlines()
+        lines = folded.splitlines()
+        for index, line in enumerate(lines):
+            if "thi luc sau chinh" not in line:
+                continue
+            window = "\n".join(lines[index : index + 3])
+            values = sorted(
+                {
+                    int(value)
+                    for value in re.findall(
+                        r"(?:tang len|cong them)\s+(\d+)\s+diem", window
+                    )
+                }
+            )
+            if len(values) != 1:
+                continue
+            page = _candidate_page(chunk)
+            if page <= 0:
+                continue
+            matches.append({
+                "answer_value": values[0],
+                "document_id": doc_id,
+                "page": page,
+                "condition": raw_lines[index] if index < len(raw_lines) else line,
+                "source_kind": "candidate_chunk",
+            })
+
+    if not matches:
+        return None
+    values = {item["answer_value"] for item in matches}
+    if len(values) != 1:
+        return None
+    return min(matches, key=lambda item: (item["page"], item["document_id"]))
+
+
+def _max_score_in_chunk(chunk: dict[str, Any]) -> int | None:
+    """Return the maximum score cell of one score-table chunk, if any."""
+    if not _is_score_table(chunk):
+        return None
+    values: list[int] = []
+    for line in str(chunk.get("content", "")).splitlines():
+        if "|" not in line:
+            continue
+        value = _score_cell(_cells(line))
+        if value is not None:
+            values.append(value)
+    return max(values) if values else None
+
+
+def _is_max_score_query(query: str) -> bool:
+    """True when a query asks the maximum score in the health score table."""
+    folded = _repair_folded(fold_text(query))
+    return (
+        "muc diem toi da" in folded
+        and "bang phu luc" in folded
+        and "tieu chuan suc khoe" in folded
+    )
+
+
+def is_max_score_query(query: str) -> bool:
+    """True when a query asks the maximum score in the health score table."""
+    return _is_max_score_query(query)
+
+
+def select_max_score_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select the earliest existing score table with the global maximum score."""
+    if not _is_max_score_query(query):
+        return None
+
+    best_by_group: dict[tuple[str, int], int] = {}
+    original_document_ids: dict[str, str] = {}
+    target_documents = {"thông_tư_105", "thông_tư_88"}
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        score = _max_score_in_chunk(chunk)
+        if score is None:
+            continue
+        page = _candidate_page(chunk)
+        if page <= 0:
+            continue
+        key = (doc_id, page)
+        original_document_ids.setdefault(doc_id, str(chunk.get("document_id", "")).strip())
+        best_by_group[key] = max(best_by_group.get(key, 0), score)
+
+    if not best_by_group:
+        return None
+    max_score = max(best_by_group.values())
+    if max_score < 1:
+        return None
+    doc_id, page = min(
+        (key for key, value in best_by_group.items() if value == max_score),
+        key=lambda key: (key[1], key[0]),
+    )
+    return {
+        "answer_value": max_score,
+        "document_id": original_document_ids.get(doc_id, doc_id),
+        "page": page,
+        "condition": "score_table",
+        "source_kind": "candidate_table",
+    }
+
+
 def select_bmi_evidence(
     query: str,
     candidates: list[dict[str, Any]],

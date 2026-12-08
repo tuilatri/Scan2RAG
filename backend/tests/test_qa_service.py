@@ -6,6 +6,7 @@ Defines invariant assertions that MUST pass:
 3. INV-API-01: POST /api/v1/query returns valid schema with citations matching ground truth.
 """
 
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
@@ -158,3 +159,62 @@ def test_prompt_marks_superseded_document():
         "BASE PROMPT", [{"document_id": "thông_tư_88"}]
     )
     assert unchanged == "BASE PROMPT"
+
+
+TT105_P23_TABLE = {
+    "id": "thông_tư_105_chunk_0863_w1",
+    "document_id": "thông_tư_105",
+    "page_number": 23,
+    "is_table": True,
+    "breadcrumb": "Thông tư 105 > Chương V > Mục II > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23)",
+    "content": (
+        "| 1 | Thi luc: .: |  |\n"
+        "| 1,2,3,4,5/10 | 6/10-12/10 | 6 |\n"
+        "| 1.2 | Thi luc sau chinh kính | Cho điểm theo muc 1.1 |\n"
+        "| và tǎng lên 1 điểm |  |  |"
+    ),
+}
+
+
+def _service_with_loaded_corpus(chunks):
+    # __new__ bypasses Qdrant/LLM init; only the BM25 fallback path is exercised.
+    service = GroundedQAService.__new__(GroundedQAService)
+    service.hybrid_searcher = SimpleNamespace(
+        bm25_searcher=SimpleNamespace(bm25=object(), corpus_chunks=chunks)
+    )
+    return service
+
+
+def test_document_rule_answer_vision_score_addition_uses_corpus_without_candidates():
+    service = _service_with_loaded_corpus([TT105_P23_TABLE])
+    result = service._document_rule_answer(
+        "Thị lực sau chỉnh kính cộng thêm mấy điểm?", []
+    )
+    assert result is not None
+    answer, doc_id, doc_name, page = result
+    assert "1 điểm" in answer
+    assert doc_id == "thông_tư_105"
+    assert doc_name == "Thông tư 105"
+    assert page == 23
+
+
+def test_document_rule_answer_max_score_uses_corpus_without_candidates():
+    service = _service_with_loaded_corpus([TT105_P23_TABLE])
+    result = service._document_rule_answer(
+        "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là bao nhiêu?", []
+    )
+    assert result is not None
+    answer, doc_id, doc_name, page = result
+    assert "6 điểm" in answer
+    assert doc_id == "thông_tư_105"
+    assert doc_name == "Thông tư 105"
+    assert page == 23
+
+
+def test_document_rule_answer_does_not_reload_loaded_bm25():
+    # SimpleNamespace has no load(); a loaded bm25 must short-circuit the fallback.
+    service = _service_with_loaded_corpus([TT105_P23_TABLE])
+    result = service._document_rule_answer(
+        "Thị lực sau chỉnh kính cộng thêm mấy điểm?", []
+    )
+    assert result is not None

@@ -23,21 +23,25 @@ from app.grounding.authoritative_answer_selector import (
     document_ids_from_query,
     is_bmi_query,
     is_disease_list_query,
+    is_max_score_query,
     is_medical_exam_timing_query,
     is_process_round_query,
     is_table_row_rule_query,
+    is_vision_score_addition_query,
     is_vision_score_query,
     restrict_to_documents,
     select_bmi_evidence,
     select_document_identity_evidence,
     select_document_scope_evidence,
     select_legal_fact_evidence,
+    select_max_score_evidence,
     select_medical_exam_timing_evidence,
     select_named_section_topic_evidence,
     select_row_rule_evidence,
     select_score_fact,
     select_score_from_candidates,
     select_section_evidence,
+    select_vision_score_addition_evidence,
     select_vision_score_evidence,
 )
 from app.grounding.authority_gate import (
@@ -506,6 +510,25 @@ class GroundedQAService:
             )
             return to_plain_text(answer), doc_id, doc_name, page
 
+        scope = select_vision_score_addition_evidence(query, candidates)
+        if scope is None and is_vision_score_addition_query(query):
+            bm25_searcher = self.hybrid_searcher.bm25_searcher
+            if bm25_searcher.bm25 is None and not bm25_searcher.load():
+                return None
+            scope = select_vision_score_addition_evidence(
+                query, bm25_searcher.corpus_chunks
+            )
+        if scope is not None:
+            doc_id = str(scope["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(scope["page"])
+            value = int(scope["answer_value"])
+            answer = (
+                f"Thị lực sau chỉnh kính cộng thêm {value} điểm theo bảng phụ lục "
+                f"tiêu chuẩn sức khỏe trong {doc_name}, trang {page}."
+            )
+            return to_plain_text(answer), doc_id, doc_name, page
+
         scope = select_vision_score_evidence(query, candidates)
         if scope is None and is_vision_score_query(query):
             bm25_searcher = self.hybrid_searcher.bm25_searcher
@@ -519,6 +542,23 @@ class GroundedQAService:
             answer = (
                 f"Lực thị lực sau chỉnh kính được cộng thêm điểm theo bảng phụ lục tiêu chuẩn sức khỏe "
                 f"trong {doc_name}, trang {page}."
+            )
+            return to_plain_text(answer), doc_id, doc_name, page
+
+        scope = select_max_score_evidence(query, candidates)
+        if scope is None and is_max_score_query(query):
+            bm25_searcher = self.hybrid_searcher.bm25_searcher
+            if bm25_searcher.bm25 is None and not bm25_searcher.load():
+                return None
+            scope = select_max_score_evidence(query, bm25_searcher.corpus_chunks)
+        if scope is not None:
+            doc_id = str(scope["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(scope["page"])
+            value = int(scope["answer_value"])
+            answer = (
+                f"Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là "
+                f"{value} điểm theo {doc_name}, trang {page}."
             )
             return to_plain_text(answer), doc_id, doc_name, page
 

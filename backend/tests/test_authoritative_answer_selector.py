@@ -1,8 +1,10 @@
 from app.grounding.authoritative_answer_selector import (
     document_ids_from_query,
     is_bmi_query,
+    is_max_score_query,
     is_medical_exam_timing_query,
     is_table_row_rule_query,
+    is_vision_score_addition_query,
     is_vision_score_query,
     restrict_to_documents,
     select_bmi_evidence,
@@ -10,12 +12,14 @@ from app.grounding.authoritative_answer_selector import (
     select_document_identity_evidence,
     select_document_scope_evidence,
     select_legal_fact_evidence,
+    select_max_score_evidence,
     select_medical_exam_timing_evidence,
     select_named_section_topic_evidence,
     select_row_rule_evidence,
     select_score_fact,
     select_score_from_candidates,
     select_section_evidence,
+    select_vision_score_addition_evidence,
     select_vision_score_evidence,
 )
 
@@ -45,6 +49,90 @@ TT105_CHUNK = {
     "id": "thông_tư_105_table_p23",
     "document_id": "thông_tư_105",
     "page_number": 23,
+}
+
+TT105_P23_TABLE = {
+    "id": "thông_tư_105_chunk_0863_w1",
+    "document_id": "thông_tư_105",
+    "page_number": 23,
+    "is_table": True,
+    "breadcrumb": "Thông tư 105 > Chương V > Mục II > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23)",
+    "content": (
+        "| TT | Bệnh tật | Điêm |\n"
+        "| --- | --- | --- |\n"
+        "| 1 | Thi luc: .: |  |\n"
+        "| 1.1 | Thi luc (không kính): |  |\n"
+        "| 10/10 | 19/10 | 1 |\n"
+        "| 10/10 | 18/10 | 2 |\n"
+        "| 9/10 | 17/10 | 3 |\n"
+        "| 8/10 | 16/10 | 4 |\n"
+        "| 6,7/10 | 13/10- 15/10 | 5 |\n"
+        "| 1,2,3,4,5/10 | 6/10-12/10 | 6 |\n"
+        "| 1.2 | Thi luc sau chinh kính | Cho điểm theo muc 1.1 |\n"
+        "| và tǎng lên 1 điểm |  |  |"
+    ),
+}
+
+TT105_P23_MAX_5_TABLE = {
+    "id": "thông_tư_105_chunk_0863_w2",
+    "document_id": "thông_tư_105",
+    "page_number": 23,
+    "is_table": True,
+    "breadcrumb": "Thông tư 105 > Chương V > Mục II > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23)",
+    "content": (
+        "| TT | Bệnh tật | Điêm |\n"
+        "| 10/10 | 19/10 | 1 |\n"
+        "| 10/10 | 18/10 | 2 |\n"
+        "| 9/10 | 17/10 | 3 |\n"
+        "| 8/10 | 16/10 | 4 |\n"
+        "| 6,7/10 | 13/10- 15/10 | 5 |\n"
+    ),
+}
+
+TT88_P29_TABLE = {
+    "id": "thông_tư_88_chunk_1101_w2",
+    "document_id": "thông_tư_88",
+    "page_number": 29,
+    "is_table": True,
+    "breadcrumb": "Thông tư 88 > Chương V > Mục I > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 29)",
+    "content": (
+        "| 1.2 | Thi luc sau chinh kính | Cho điểm theo muc 1.1 |\n"
+        "| và tǎng lên 1 điểm |  |  |"
+    ),
+}
+
+TT88_P48_TABLE = {
+    "id": "thông_tư_88_chunk_1151_w4",
+    "document_id": "thông_tư_88",
+    "page_number": 48,
+    "is_table": True,
+    "breadcrumb": "Thông tư 88 > Chương V > Mục I > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 48)",
+    "content": (
+        "| 1 | Thi luc: .: |  |\n"
+        "| 1,2,3,4,5/10 | 6/10-12/10 | 6 |\n"
+    ),
+}
+
+NON_SCORE_TABLE = {
+    "id": "thông_tư_88_chunk_disease",
+    "document_id": "thông_tư_88",
+    "page_number": 48,
+    "is_table": True,
+    "breadcrumb": "Thông tư 88 > Chương V > Mục I > Bệnh tật",
+    "content": "| 1 | Bệnh tật | 6 |\n",
+}
+
+TT106_P8_FORM_TABLE = {
+    "id": "thông_tư_106_chunk_0247_w1",
+    "document_id": "thông_tư_106",
+    "page_number": 8,
+    "is_table": True,
+    "breadcrumb": "Thông tư 106 > Điều 1 > Điều 2 > Điều 3 > Điều 4 > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 8)",
+    "content": (
+        "| STT | NỘI DUNG | TÊN PHIẾU |\n"
+        "| 1 | Mẫu 1 | Phiếu kiểm tra sức khỏe quân nhân dự bị |\n"
+        "| 6 | Mẫu 6 | Phiếu sức khỏe tuyển sinh quân sự |\n"
+    ),
 }
 
 
@@ -611,3 +699,141 @@ def test_medical_exam_timing_evidence_rejects_ocr_damage_in_wrong_document():
         )
         is None
     )
+
+
+def test_vision_score_addition_evidence_selects_tt105_p23():
+    evidence = select_vision_score_addition_evidence(
+        "Thị lực sau chỉnh kính cộng thêm mấy điểm?",
+        [TT105_P23_TABLE, TT88_P29_TABLE],
+    )
+    assert evidence is not None
+    assert evidence["answer_value"] == 1
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 23
+
+
+def test_vision_score_addition_requires_rule_line():
+    no_rule = {
+        **TT105_P23_TABLE,
+        "content": "| và tǎng lên 1 điểm |  |  |",
+    }
+    evidence = select_vision_score_addition_evidence(
+        "Thị lực sau chỉnh kính cộng thêm mấy điểm?",
+        [no_rule],
+    )
+    assert evidence is None
+
+
+def test_vision_score_addition_ignores_tt88_only():
+    evidence = select_vision_score_addition_evidence(
+        "Thị lực sau chỉnh kính cộng thêm mấy điểm?",
+        [TT88_P29_TABLE],
+    )
+    assert evidence is None
+
+
+def test_vision_score_addition_returns_none_without_candidates():
+    assert (
+        select_vision_score_addition_evidence(
+            "Thị lực sau chỉnh kính cộng thêm mấy điểm?", []
+        )
+        is None
+    )
+
+
+def test_vision_score_addition_conflicting_values_returns_none():
+    conflict = {
+        **TT105_P23_TABLE,
+        "content": (
+            "| 1.2 | Thi luc sau chinh kính | Cho điểm theo muc 1.1 |\n"
+            "| và tǎng lên 1 điểm |  |  |\n"
+            "| và cộng thêm 2 điểm |  |  |"
+        ),
+    }
+    evidence = select_vision_score_addition_evidence(
+        "Thị lực sau chỉnh kính cộng thêm mấy điểm?",
+        [conflict],
+    )
+    assert evidence is None
+
+
+def test_max_score_evidence_chooses_earliest_score_page():
+    evidence = select_max_score_evidence(
+        "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là bao nhiêu?",
+        [TT105_P23_TABLE, TT88_P48_TABLE],
+    )
+    assert evidence is not None
+    assert evidence["answer_value"] == 6
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 23
+
+
+def test_max_score_evidence_uses_global_max():
+    evidence = select_max_score_evidence(
+        "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là bao nhiêu?",
+        [TT105_P23_MAX_5_TABLE, TT88_P48_TABLE],
+    )
+    assert evidence is not None
+    assert evidence["answer_value"] == 6
+    assert evidence["document_id"] == "thông_tư_88"
+    assert evidence["page"] == 48
+
+
+def test_max_score_evidence_rejects_non_score_table():
+    evidence = select_max_score_evidence(
+        "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là bao nhiêu?",
+        [NON_SCORE_TABLE],
+    )
+    assert evidence is None
+
+
+def test_max_score_evidence_ignores_tt106_form_list():
+    # TT106 p8 breadcrumb matches, but the table is a form list ("Mẫu 6"), not a score table.
+    evidence = select_max_score_evidence(
+        "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là bao nhiêu?",
+        [TT106_P8_FORM_TABLE],
+    )
+    assert evidence is None
+
+    evidence = select_max_score_evidence(
+        "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là bao nhiêu?",
+        [TT106_P8_FORM_TABLE, TT105_P23_TABLE],
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 23
+
+
+def test_max_score_evidence_returns_none_without_candidates():
+    assert (
+        select_max_score_evidence(
+            "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là bao nhiêu?", []
+        )
+        is None
+    )
+
+
+def test_max_score_evidence_zero_score_returns_none():
+    no_score = {
+        **TT105_P23_TABLE,
+        "content": "| 1 | Thi luc: .: |  |",
+    }
+    evidence = select_max_score_evidence(
+        "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là bao nhiêu?",
+        [no_score],
+    )
+    assert evidence is None
+
+
+def test_non_target_queries_do_not_match_new_selectors():
+    queries = [
+        "Viễn thị đã phẫu thuật tính điểm ra sao?",
+        "Bệnh cận thị nằm ở mục mấy của bảng phụ lục?",
+        "Loạn thị có được tạm hoãn nghĩa vụ quân sự không?",
+        "Mục I của phụ lục tiêu chuẩn sức khỏe quy định về gì?",
+    ]
+    for query in queries:
+        assert is_vision_score_addition_query(query) is False
+        assert is_max_score_query(query) is False
+        assert select_vision_score_addition_evidence(query, [TT105_P23_TABLE]) is None
+        assert select_max_score_evidence(query, [TT105_P23_TABLE]) is None
