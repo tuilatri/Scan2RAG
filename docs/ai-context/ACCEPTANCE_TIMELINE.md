@@ -389,6 +389,56 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 | DEF-4 | Compare graph cũng lấy table chunk khi có ý định bảng/điểm | AC-41 `verified=True`; full LangGraph 5/5 |
 | DEF-5 | Mốc 3 này + docs cập nhật | — |
 
+## P10 — Acceptance v16 + AC-18/19 deterministic (2026-12-08)
+
+- P10 fix: 2 selector doc-scoped trong `backend/app/grounding/authoritative_answer_selector.py` + nhánh `_document_rule_answer` (`qa_service.py`), giữ BM25 fallback. Không đổi prompt/threshold/dataset; AC-14/AC-35 owner-only. TT106 p8 form list bị loại bằng doc-scope `{thông_tư_105, thông_tư_88}` (KNOWN_TRAPS §34).
+- Acceptance v16, 6 run tuần tự dưới 4GB VRAM:
+  - qwen3.5-2b: run1 `53/55 · 26/27 · 49/50 · 26/27`; run2/3 `54/55 · 27/27 · 49/50 · 26/27`.
+  - qwen2.5-1.5b: cả 3 run `53/55 · 24/27 · 49/50 · 26/27`.
+- AC-18/19 pass cả 6 run: provider `deterministic_offline`, citation TT105 p23, answer `1 điểm` / `6 điểm`; answer/doc/page true. Citation deterministic ổn định `49/50` doc + `26/27` page trên cả 2 model.
+- Owner **Option A** ngày 2026-12-08: criterion rút gọn = qwen3.5 run 2/3 đạt target + citation ổn định 2 model; qwen2.5 AC-42 + semantic AC-10/11/28 ghi nhận model-capability residual; literal 6-run target 2/6, **không nới threshold/dataset**.
+- Gate: owner-authorized refresh `scripts/refresh_benchmark_truth.py` (2026-12-08) → `qwen3_vl_4b_report.json` 49 rectified / 56 number-lock breaches (con số "0" trước đó là corpus-audit rectified check, metric khác); `benchmark-truth` PASS; `verify --fast` **13/13 PASS · 108s**; pytest 421, frontend 32/32, doc-truth 3/3.
+- Artifacts: `data_experiments/qwen3.5-2b/data/exports/analysis/P10_FIX_REPORT.md`, `acceptance_variance_summary_v16.json`, 6 acceptance JSON. Chưa commit/push.
+
+## P11 — Acceptance v17 + owner P9-03/P9-04 corrections (2026-12-08)
+
+- P11 fix: corrector **v5** (owner P9-03 20 correction target + owner P9-04 phrase pairs) + rule `_TAIL_RE` cho `thi hành t`; rebuild clean corpus (6756 row, 1704 changed); tách **19** fact p59/p65 (bảng vật tư, không phải điểm sức khỏe) khỏi `medical_scores.json` sang `medical_consumables.json` (owner P11-00A). Không đổi dataset/threshold, không auto-promote fact, không có rule global `mc`/`tù`.
+- Acceptance v17, 3 run tuần tự qwen3.5-2b (LM Studio chỉ load 1 model lúc 1 lúc):
+  - run1/2/3 đều `54/55 · 27/27 · 49/50 · 26/27` → **3/3 khớp target v16** (P10 là 2/3).
+  - Failure set **không đổi**: AC-14 (`loạn thị` không có trong corpus — thiếu fact) + AC-35 (answer + page; expectation cũ — owner P11-00B).
+- Corrector v5: owner-pattern scan về 0 (`qun lý`, `Lut`, `hiu lc`, `Giây`/`Giy`, `cuôn`, `thc dùng`, `Côn 70`, `Dung dch`, `Xà phòng git`, `tr lên`, `cận thị tù`, `viễn thị tù`, `Thòigian`); `Thòigian` 1 → **0**; `tù` 204 → **144**; residual seed còn **7** (`mc 1` 6 + `thuc` 1); number-lock/NFC/doc-id/artifact = **0/0/0/0**.
+- Canonical: store thí nghiệm `medical_scores.json` **1030 → 1011**, store mới `medical_consumables.json` **19** fact (`authoritative=false`, `needs_human=false`, `metadata.reclassified_from="medical_scores"`); audit thí nghiệm PASS (1698 fact, needs_human 1014, authoritative 687); audit runtime PASS (1616 fact, needs_human 932, authoritative 687) — runtime **chưa** đồng bộ tại mốc P11 (đã đồng bộ ở mốc P9-04 bên dưới).
+- Owner CLI batch `P9_CANONICAL_REVIEW_COMMANDS.ps1` (18 approve + 2 reject, `-DryRun` đã kiểm) — **agent không ký duyệt**; CLI thêm `--reject` + `--store {scores,consumables}`. Công cụ đồng bộ runtime `scripts/sync_canonical_review_decisions.py` (chỉ copy decision đã approve + evidence_checked + reviewer người thật, chỉ khi **id + value khớp**; 18/18 khớp). Condition của store runtime **không** bị ghi đè.
+- Gate: pytest **493 passed** (421 → 493); `verify --fast` 13/13 PASS; test-truth PASS (pytest 493, backend file 55); doc-truth 3/3; `git diff --check` clean; GitNexus `detect_changes` 52 symbol / 16 file / 20 flow — đúng scope (P10 selector + P11 corrector + docs), risk CRITICAL đến từ `correct` (đã báo owner trước khi sửa).
+- Artifacts: `data_experiments/qwen3.5-2b/data/exports/analysis/P11_FIX_REPORT.md`, `acceptance_variance_summary_v17.json`, 3 acceptance JSON, `P9_CANONICAL_REVIEW.md`, `P9_CANONICAL_REVIEW_COMMANDS.ps1`. Chưa commit/push.
+- Còn mở (owner, tính tại mốc P11): P9-03 re-review sign-off · P9-04 CLI approve + runtime sync · P11-00B AC-35 · P11-00F commit.
+
+## P9-04 — Canonical review applied + runtime sync (2026-12-08)
+
+- Owner tick 18 dòng `[x] approved` trong `P9_CANONICAL_REVIEW.md` (sign-off: `Hà Minh Trí` · `2026-12-08` · `Evidence checked: yes`); agent chỉ **thực thi** quyết định đã tick → `apply_p9_canonical_review_md.py` (dry-run → `--apply`): `rows=20 approved=18 pending=0` → `applied=18`. Không có quyết định nào do agent tự ký.
+- Store **thí nghiệm** `medical_scores.json`: 1011 fact → **18 authoritative** (`authoritative_source="human_review"`, `needs_human=false`, `reviewer="Hà Minh Trí"`), 993 còn `needs_human`; audit **PASS** (1698 fact · needs_human **996** · authoritative **705**; trước: 1014 · 687).
+- Store **runtime** `data/canonical/medical_scores.json`: sync P11-00D → `approved_for_sync=18 skipped=0 not_approved=0` → `applied=18`; 929 fact → 18 authoritative, 911 `needs_human`; audit **PASS** (1616 fact · needs_human **914** · authoritative **705**).
+- Runtime `condition` **không** bị ghi đè: 12/18 giống experiment, 6/18 (p23_007–012) giữ bản owner-corrected ở runtime (`- Cận thị từ - 3D đến dưới - 4D`, `- Viễn thị từ + 1,5D đến dưới + 3D`, …) trong khi experiment còn OCR thô → chênh lệch này do plan P12 xử lý, không phải do sync.
+- 2 fact reject (`thông_tư_105_p59_score_010`, `thông_tư_88_p65_score_004`) giữ nguyên trong `medical_consumables.json` (`authoritative=false`, `needs_human=false`).
+- Gate sau thay đổi: `verify --fast` **13/13 PASS** (pytest 493), doc-truth PASS, `git diff --check` clean, `test_review_md_sandbox.py` + `test_review_cli_sandbox.py` PASS (real stores untouched), GitNexus `detect_changes` 55 symbol / 17 file / 20 flow (scope P10+P11). **Acceptance không đổi**: target vẫn `54/27/49/26`, failure set vẫn AC-14 + AC-35.
+- Mở tiếp: P12 corrector v6 (6 dòng NEEDS CORRECTION round-2) · P11-00B AC-35 · P9-03 sign-off round 3 · P11-00F commit.
+
+## P12 — Acceptance v18 + owner P9-03 round-2 corrections (2026-12-09)
+
+- Owner chốt **P12-00A..E**: (A) rule cho **cả 8 cụm**, toàn bộ node; (B) **không** sửa segmentation node; (C) **giữ số OCR** `28 tháng 11 năm 2024` (ảnh trang 1 TT106 có **cả hai** mệnh đề 2014 và 2024 → dòng 18 là lớp B, không phải lỗi số); (D) dòng 1 là metadata chữ ký → **không rule** (text layer PDF khớp timestamp); (E) **13 OK / 6 sửa / 1 check** theo nhãn từng dòng.
+- P12 fix: corrector **v6** — `correction_dictionary.json` thêm **19 cặp** phrase-level (8 cụm owner duyệt + 11 cặp cùng lớp lỗi cần cho 6 dòng mẫu); **code `correct()` không đổi**. Không đổi dataset/threshold, không sửa số, không auto-promote fact.
+- Bằng chứng nguồn: PDF nguồn là **scan ảnh** → render trang 1 TT68/TT105/TT106 (`data_experiments/qwen3.5-2b/data/exports/review/canonical/page1_tt*.png`) để đối chiếu target từng dòng owner.
+- Review round-2 của owner được **archive trước rebuild** (`P9_CLEAN_CORPUS_SAMPLES_OWNER_REVIEWED_ROUND2_20261208.md`, SHA256 `9de5548C…016D`, ghi **một lần**) + trích thành golden fixture `backend/tests/fixtures/p9_owner_corrections_round2.json` (13 case: 6 correction + 4 tail + 3 regression).
+- Rebuild clean corpus: 6756 row, **1771 changed** (v5: 1704); number-lock/NFC/doc-id/artifact = **0/0/0/0**; seed residual **7** (`mc 1` 6 + `thuc` 1); `tù` 204 → **144** (không có rule global `tù`); 9 lớp hỏng owner duyệt → **0 hit**.
+- Guard hai tầng: strict `key.lower() not in value.lower()` cho 19 cặp v6 + anti-cascade `correct(value) == value` cho **toàn** dictionary (v5 đã có `mức đ` → `mức độ` nên luật strict không áp được cho cả dictionary).
+- Acceptance v18, 3 run tuần tự qwen3.5-2b (LM Studio 1 model/lần):
+  - run1/2/3 đều `54/55 · 27/27 · 49/50 · 26/27` → **3/3 khớp target** (`acceptance_variance_summary_v18.json`).
+  - Failure set **không đổi**: AC-14 (`loạn thị` không có trong corpus — thiếu fact) + AC-35 (answer + page; expectation cũ — owner P11-00B).
+- Gate: pytest **531 passed** (493 → 531); `verify --fast` **13/13 PASS**; test-truth PASS (pytest 531, backend file 56); doc-truth 3/3; `git diff --check` clean; `verify_p12_corpus_round2.py` → 13/13 golden OK; extractor round-1 chạy lại → fixture round-1 **IDENTICAL** (SHA256 `CD743382…DAF8`).
+- **Residual 22 node** (ngoài 8 cụm owner duyệt, **không** tự thêm rule): `Sửa đổi, bổ sung mt s …` biến thể (14 node) + `nghĩa vụ quân sự` biến thể `nghīa`/`ngha` (8 node) → owner chốt **P12-00F: giữ nguyên, đưa vào round-3**.
+- Artifacts: `data_experiments/qwen3.5-2b/data/exports/analysis/P12_FIX_REPORT.md`, `acceptance_variance_summary_v18.json`, 3 acceptance JSON, `P9_HITL_OWNER_CORRECTIONS_ROUND2.json`. Chưa commit/push.
+- Còn mở (owner): P9-03 sign-off round 3 (sample mới đã sinh) · P12-00F residual · P11-00B AC-35 · P11-00F/P12-06 commit.
+
 ## Nhật ký fix (mốc 2)
 
 | ID | Phát hiện | Nhãn | Kết quả |

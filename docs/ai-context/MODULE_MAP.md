@@ -18,8 +18,8 @@
 | `backend/app/ingestion/text_normalizer.py` | 128 | Unicode NFC normalization & Vietnamese diacritics |
 | `backend/app/ingestion/vlm_rectifier.py` | 149 | Multi-modal VLM table rectification with Counter safeguard |
 | `backend/app/ingestion/table_structure.py` | 69 | Header-aware score-column parsing + standalone OCR score rows (inspired by SLANet layer) |
-| `backend/app/ingestion/vietnamese_corrector.py` | 92 | Deterministic OCR correction with phrase-level passes and curated dictionary (inspired by ProtonX, not the model) |
-| `backend/app/ingestion/correction_dictionary.json` | 139 | Tracked phrase-level domain pairs + identity locks; context-specific `mc` keys (no global `mc`), v4 |
+| `backend/app/ingestion/vietnamese_corrector.py` | 95 | Deterministic OCR correction with phrase-level passes and curated dictionary (inspired by ProtonX, not the model); v5 adds an end-of-text `_TAIL_RE` rule for truncated `thi hành t`; dictionary v6 (owner P9-03 round-2) only adds data pairs — the code is unchanged |
+| `backend/app/ingestion/correction_dictionary.json` | 217 | Tracked phrase-level domain pairs + identity locks; context-specific `mc` keys (no global `mc`), v5 (owner-reviewed P9-03/P9-04 phrases), v6 (owner round-2 citation rules: `Sửa đổi, bổ sung mt s Điều ca`, `Si/Sī quan Quân`, `Vit Nam`, `Lut v quân s`, `Nghĩa vu quân s`, `quc`, `tháng11`, …); every new v6 pair satisfies `key.lower() not in value.lower()` |
 | `backend/app/ingestion/ocr_pipeline.py` | 45 | Adapter: preprocess → OCR → correct → structure; engine swappable |
 
 ### `backend/app/agents/` — LangGraph compare workflow (additive)
@@ -51,13 +51,13 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 1452 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata; answer/stream call sites use `answer_evidence_selector` and `authoritative_answer_selector`; deterministic score, section, row-rule, legal-fact, document-scope, vision-score, bmi, medical-exam-timing, and honest undecided-rule guards before LLM; page-anchor guard before rerank |
+| `backend/app/services/qa_service.py` | 1490 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata; answer/stream call sites use `answer_evidence_selector` and `authoritative_answer_selector`; deterministic score, section, row-rule, legal-fact, document-scope, vision-score, vision-score-addition, max-score, bmi, medical-exam-timing, and honest undecided-rule guards before LLM; page-anchor guard before rerank |
 | `backend/app/grounding/claim_verifier.py` | 45 | Extract numeric/document claims from answers and compare with cited chunks |
 | `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
 | `backend/app/grounding/medical_rows.py` | 89 | Synonym-aware canonical score-row lookup (narrow fallback; mất/thiếu 1 bên tinh hoàn = 3 điểm, TT88 p50) |
 | `backend/app/grounding/row_index.py` | 136 | Generic Tier A row index: numeric signature + Vietnamese synonym folding + OCR label display; no invented scores |
 | `backend/app/grounding/answer_evidence_selector.py` | 139 | Pure cited-evidence selector + document/page guard for answer citations; never invents document/page |
-| `backend/app/grounding/authoritative_answer_selector.py` | 664 | Pure score-fact lookup + candidate score-row extraction + row-rule, section topic, legal-fact, and document-scope selection + explicit-document restriction for grounded QA; never invents document/page/topic |
+| `backend/app/grounding/authoritative_answer_selector.py` | 892 | Pure score-fact lookup + candidate score-row extraction + row-rule, section topic, legal-fact, document-scope, vision-score-addition (TT105 p23), and health score-table max (TT105/TT88 scope; TT106 form-list excluded) selection + explicit-document restriction for grounded QA; never invents document/page/topic |
 | `backend/app/grounding/text_format.py` | 36 | Hard plain-text guard: strip Markdown/ellipsis/placeholder citations, preserve numbers and real citations |
 | `scripts/acceptance_run.py` | 430 | 55-question harness with sentence-safe decimal tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
 | `backend/app/llm/prompt_templates.py` | 55 | Strict legal system + grounded prompt builder with concise answer/citation and plain-text constraints |
@@ -101,6 +101,8 @@
 | `scripts/classify_coverage_gaps.py` | 65 | Classify uncovered tables as score / form / list instead of forcing facts |
 | `scripts/audit_canonical_facts.py` | 63 | Local gate over both stores: evidence exists, authoritative needs human decision or trusted DOCX source |
 | `scripts/review_canonical_fact.py` | 79 | Human review CLI for flagged rows: agent cannot approve; writes review_decisions.json |
+| `scripts/sync_canonical_review_decisions.py` | 125 | P11-00D: copy owner-approved decisions (experiment store) into the runtime store; only when id + value match; `--dry-run` by default |
+| `scripts/repair_runtime_store_probe.py` | 58 | One-off repair (2026-12-08): restore the runtime canonical store after an unintended probe write; verifies the 929-fact shape distribution |
 | `scripts/build_docx_review.py` | 83 | DOCX-first review-by-exception: auto-accept invariant-passing rows, flag the rest |
 | `scripts/benchmark_ocr_engines.py` | 309 | Phase-0 OCR benchmark: page-scoped DOCX reference, number-signature fuzzy match, CER/WER, score-cell, number retention |
 | `scripts/derive_corrections.py` | 109 | Derive correction proposals from OCR↔DOCX fact pairs; --apply writes tracked dictionary |
