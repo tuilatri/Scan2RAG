@@ -291,3 +291,39 @@
 - **Fix**: **không** tự quyết — đây là quyết định của owner: (i) giữ runtime bake (P13 đã đóng lớp dữ liệu cho bake này: corpus ↔ BM25 ↔ Qdrant ↔ canonical đã khớp, 14 lớp hỏng = 0), hoặc (ii) thay runtime bằng bake thí nghiệm → cần re-ingest/re-embed/re-canonical + đo lại acceptance (không nằm trong P13).
 - **Enforcement**: số liệu ở `docs/ai-context/ACCEPTANCE_TIMELINE.md` (mốc P13) và `docs/ROADMAP.md` Phase I ("Còn mở"). Bằng chứng tái lập: diff `data/_backup/p13_20261209T082403Z/processed/` ↔ `data/processed/` (1175 field) và diff runtime ↔ `data_experiments/.../data/processed/`.
 
+## 53. Regex Diopter Đọc Nhầm Từ Tiếng Việt Bắt Đầu Bằng "d" (P14)
+- **Symptom**: `_DIOPTER_RE = (\d+)...\s*d` khớp cả `"88 được"` (fold → `88 duoc`) và `"4 điểm"` (fold → `4 diem`) → `_diopter_values` trả `['3','4','88']` cho câu AC-11 thay vì `['3','4']`; `select_score_fact` không match fact dù fact đã duyệt có sẵn → `fidelity_gate` trả `no_authoritative_source`.
+- **Root cause**: sau `fold_text`, chữ "đ"/"d" của `được`, `điểm`, `dưới` đều thành `d`; regex chỉ cần `số + khoảng trắng + d` là khớp, không phân biệt đơn vị diopter với từ thường.
+- **Fix**: thêm lookahead `(?![a-z])` sau `d` → `88 duoc`/`4 diem` bị loại, `-3d`/`1,5 D`/`10/10 19/10` vẫn khớp. Test: `test_diopter_values_ignore_words_starting_with_d`.
+- **Enforcement**: acceptance v20 3 run giống hệt; AC-11 từ refusal → `4 điểm`, cite TT105 p23. Không đổi threshold, không sửa câu hỏi.
+
+## 54. Fallback Document Có Tác Dụng Phụ Lên Câu Khác Cùng Bảng (P14)
+- **Symptom**: sau khi thêm fallback "không tìm thấy fact trong document được hỏi → thử mọi fact authoritative" (quyết định D-1 của owner cho AC-11), AC-12 ("Cận thị -4D đến dưới -5D **theo VBHN 88**") cũng chuyển từ câu trả lời LLM cite TT88 p29 sang deterministic cite TT105 p23 (5 điểm). Answer đúng, nguồn đúng, nhưng expectation cũ của AC-12 vẫn đòi `thông_tư_88` / `29` → doc + page miss. v20 còn đúng 1 failure set = {AC-12}.
+- **Root cause**: AC-11 và AC-12 là **cùng lớp vấn đề** (bảng TT88 p29 tier D, `vlm_rejected`) nhưng owner chỉ cho phép sửa expectation AC-11; "không sửa câu khác" và "fallback khi nguồn bị loại" xung đột ở AC-12.
+- **Fix**: **không** tự sửa khi chưa có phép; báo cáo + đề xuất owner đổi expectation AC-12 → `thông_tư_105` / `23` (cùng nhóm D-1). Owner đã chọn khuyến nghị (a) → expectation AC-12 đổi; **không** hardcode riêng AC-11, **không** thêm citation TT88 p29 (sẽ là trích nguồn đã bị loại).
+- **Enforcement**: v20 ghi `failure_set: ["AC-12"]` + delta (`acceptance_variance_summary_v20.json`); v21 sau quyết định owner = `55/55 · 27/27 · 50/50 · 28/28`, `failure_set: []` (`acceptance_variance_summary_v21.json`). Bài học: **sửa expectation chỉ khi owner chốt**, dù nguyên nhân rõ ràng.
+
+## 55. Citation Section Phụ Thuộc Ranked Candidates (P14)
+- **Symptom**: deterministic answer cho "Mục I của phụ lục tiêu chuẩn sức khỏe quy định về gì?" ban đầu lấy evidence từ top-15 retrieval → trúng window bảng TT88 p30 (tier B mặc định) → answer đúng term nhưng citation trang 30 ∉ `[23,29]` → page miss. Với `candidates=[]` thì lại trúng TT105 p23 tier A → kết quả phụ thuộc thứ tự retriever.
+- **Root cause**: top-k retrieval không đảm bảo chứa đúng chunk bảng nguồn; `select_section_evidence` còn có thể trả evidence có `topic=None` (dòng bảng không trích được nhãn) → `_section_answer` return None → rơi về LLM.
+- **Fix**: với trigger "hỏi nội dung Mục <roman> + phụ lục tiêu chuẩn sức khỏe", `select_muc_i_vision_topic_evidence` quét **toàn bộ** `bm25_searcher.corpus_chunks` (pattern đã dùng cho `select_vision_score_evidence`) và xếp hạng `tier A trước → trang nhỏ trước → document_id`; term `thị lực` được lấy nguyên từ chunk tier A `thông_tư_105_chunk_0863_w1` (trang 23) — không tự bịa dấu. Các câu hỏi section khác giữ nguyên đường cũ.
+- **Enforcement**: AC-35 citation ổn định TT105 p23 trong cả 3 run v20; test `test_muc_i_vision_topic_prefers_tier_a_table` + `test_ac35_muc_i_answer_uses_tier_a_vision_table`.
+
+## 56. Đọc Token Acceptance Qua Console cp932 Dẫn Đến Chẩn Đoán Sai (P14)
+- **Symptom**: agent đọc `AC-35` trên console (`thềElực`) và kết luận "từ khóa bị hỏng mã, cần sửa thành `thực lực`"; thực tế file chứa `thị lực` (`th\u1ecb l\u1ef1c`) — **không hỏng**, và không có chữ "thực lực" nào trong corpus/DOCX. Nếu làm theo chẩn đoán sai sẽ gõ expectation sai và sửa nhầm nguồn tier A.
+- **Root cause**: thiếu bước đọc byte-level/unicode_escape trước khi kết luận (trap §48 đã có nhưng chưa áp cho dataset).
+- **Fix**: mọi trước khi sửa expectation phải `json.dumps(..., ensure_ascii=True)` hoặc `text.encode("unicode_escape").decode("ascii")`; đo marker mojibake trong **5 file** (5 processed + canonical + BM25 + dataset) → 0. Kết luận: AC-35 giữ nguyên token `thị lực` + pages `[23,29]`; chỉ sửa sản phẩm.
+- **Enforcement**: plan `drafts/plans/120926_02_draft/implementation_plan.md` mục 2 ghi rõ hiệu chỉnh; `ACCEPTANCE_TIMELINE.md` mốc P14.
+
+## 57. So Khớp Lệnh "LOẠI" Bằng Substring Nuốt Mất Fact Y Tế (P15)
+- **Symptom**: đếm dòng loại trong phiếu owner bằng `"LOẠI" in note.upper()` → **6** dòng, trong đó có `thông_tư_88_p37_score_030` ("- Các rối loạn nhân cách hỗn hợp và các loại nhân cách khác nhau") và `thông_tư_88_p49_score_002` ("- Các loại u ác tính các vị trí") — đây là **chữ sửa điều kiện**, không phải chỉ thị loại bỏ.
+- **Root cause**: tiếng Việt dùng "loại" là từ thường ("các loại u ác tính"); so khớp substring không phân biệt chỉ thị hành động với nội dung y tế → nguy cơ xóa nhầm 2 fact y tế.
+- **Fix**: chỉ nhận lệnh khi `note.strip().upper() == "LOẠI"` (so khớp **chính xác cả ô Ghi chú**) → **4** dòng thật; 2 dòng kia vẫn là fact y tệ và được duyệt kèm chữ sửa.
+- **Enforcement**: dry-run in ra đúng 4 ID (`thông_tư_105_p52_score_001`, `thông_tư_105_p80_score_001..003`); byte-diff store vs backup xác nhận đúng 4 dòng `authoritative=false`; `acceptance_variance_summary_v22.json` ghi rõ danh sách này.
+
+## 58. Promote Fact Canonical Không Đổi Hành Vi QA; Số `needs_human` Của Audit Gồm Cả Rule (P15)
+- **Symptom**: sau khi owner duyệt 911 fact và promote, kỳ vọng acceptance đổi → **không đổi**; đồng thời `audit_canonical_facts.py` in `needs_human: 3` dù store đã **0 fact** chờ duyệt → dễ tưởng còn fact chưa duyệt.
+- **Root cause**: (1) đường deterministic `_authoritative_score_answer` đọc store DOCX (`medical_scores_docx.json`, 687 fact) chứ **không** đọc `medical_scores.json` → nâng cấp store OCR không đổi câu trả lời; (2) audit cộng `facts + rules` → **3 rule** vẫn `needs_human=true` (facts = 1616, rules = 3).
+- **Fix**: **không** rebuild corpus/BM25/Qdrant (không cần); kỳ vọng QA phải **không đổi** → đo 3 run, so **0/55 câu** đổi answer và citation so với v21; giải thích số audit bằng 3 rule, không phải fact.
+- **Enforcement**: `acceptance_variance_summary_v22.json` (`answer_diff_vs_v21.changed_count = 0`, `citation_changed_count = 0`); `audit_canonical_facts.py` → `canonical facts: 1616 (docx: 687) | rules: 3` + `needs_human: 3 | authoritative: 1612`.
+

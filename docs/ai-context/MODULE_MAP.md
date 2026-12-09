@@ -51,13 +51,14 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 1490 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata; answer/stream call sites use `answer_evidence_selector` and `authoritative_answer_selector`; deterministic score, section, row-rule, legal-fact, document-scope, vision-score, vision-score-addition, max-score, bmi, medical-exam-timing, and honest undecided-rule guards before LLM; page-anchor guard before rerank |
+| `backend/app/services/qa_service.py` | 1642 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata; answer/stream call sites use `answer_evidence_selector` and `authoritative_answer_selector`; deterministic score (with approved-fact fallback to any document when the queried document has none), section (Mục I topic from full BM25 corpus), row-rule, legal-fact, document-scope (VBHN 88 identity for "căn cứ pháp lý hiện hành"), vision-score, vision-score-addition, max-score, bmi, medical-exam-timing, and honest undecided-rule guards before LLM; page-anchor guard before rerank |
 | `backend/app/grounding/claim_verifier.py` | 45 | Extract numeric/document claims from answers and compare with cited chunks |
 | `backend/app/grounding/authority_gate.py` | 79 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
 | `backend/app/grounding/medical_rows.py` | 89 | Synonym-aware canonical score-row lookup (narrow fallback; mất/thiếu 1 bên tinh hoàn = 3 điểm, TT88 p50) |
 | `backend/app/grounding/row_index.py` | 136 | Generic Tier A row index: numeric signature + Vietnamese synonym folding + OCR label display; no invented scores |
 | `backend/app/grounding/answer_evidence_selector.py` | 139 | Pure cited-evidence selector + document/page guard for answer citations; never invents document/page |
-| `backend/app/grounding/authoritative_answer_selector.py` | 892 | Pure score-fact lookup + candidate score-row extraction + row-rule, section topic, legal-fact, document-scope, vision-score-addition (TT105 p23), and health score-table max (TT105/TT88 scope; TT106 form-list excluded) selection + explicit-document restriction for grounded QA; never invents document/page/topic |
+| `backend/app/grounding/authoritative_answer_selector.py` | 1148 | Pure score-fact lookup (diopter regex requires boundary after `d`) + candidate score-row extraction + row-rule, section topic (Mục I vision term from existing tier-A table chunk), legal-fact, document identity (consolidated replacement + current legal basis), document-scope, vision-score-addition (TT105 p23), and health score-table max (TT105/TT88 scope; TT106 form-list excluded) selection + explicit-document restriction for grounded QA; never invents document/page/topic |
+| `backend/tests/test_p14_acceptance_sources.py` | 66 | P14 regression: AC-11 approved-fact fallback, AC-28 deterministic legal-basis identity, AC-35 tier-A Mục I topic; uses real canonical store + real BM25 corpus, no model boot |
 | `backend/app/grounding/text_format.py` | 36 | Hard plain-text guard: strip Markdown/ellipsis/placeholder citations, preserve numbers and real citations |
 | `scripts/acceptance_run.py` | 430 | 55-question harness with sentence-safe decimal tokens, semantic-hit, repaired `done.answer`, claim-verification + fidelity-gate capture, re-baked point expectation |
 | `backend/app/llm/prompt_templates.py` | 55 | Strict legal system + grounded prompt builder with concise answer/citation and plain-text constraints |
@@ -106,6 +107,7 @@
 | `scripts/build_docx_review.py` | 83 | DOCX-first review-by-exception: auto-accept invariant-passing rows, flag the rest |
 | `scripts/benchmark_ocr_engines.py` | 309 | Phase-0 OCR benchmark: page-scoped DOCX reference, number-signature fuzzy match, CER/WER, score-cell, number retention |
 | `scripts/derive_corrections.py` | 109 | Derive correction proposals from OCR↔DOCX fact pairs; --apply writes tracked dictionary |
+| `data_experiments/qwen3.5-2b/scripts/apply_p14_canonical_batch.py` | 229 | P15: replay owner-signed batch sheet (911 fact / 49 ảnh) → runtime canonical store; dry-run mặc định, guard hash phiếu + sign-off + 911 ID, đóng băng 10 field, idempotent (cây thí nghiệm gitignored) |
 
 ### `scripts/` — Corpus-layer rebuild & freshness (P13)
 

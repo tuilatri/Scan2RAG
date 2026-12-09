@@ -63,6 +63,18 @@ Score examples that must remain traceable:
 
 The feature map does not hardcode the point values; the verifier checks retrieval/citation evidence. The domain unit test checks boundary helpers separately.
 
+P14 addition: when the queried document's OCR table is rejected (`vlm_rejected`,
+tier D) but an **authoritative fact** for the same condition exists in another
+document, the answer MUST come from that approved fact and cite **its** real
+document/page (AC-11 → Thông tư 105 p23). This is not a relaxation of
+fail-closed: refusing is still required when no authoritative source matches.
+A diopter value must not be read from words beginning with "d" (`được`, `điểm`,
+`dưới`) — regex requires a boundary after `d`.
+
+Mục I of the health-standard appendix is answered deterministically from the
+tier-A table term `thị lực` (Thông tư 105 p23); the topic is read from the
+chunk and never invented, and the citation must be stable across reranking.
+
 ---
 
 ## 4. Corpus/index invariants

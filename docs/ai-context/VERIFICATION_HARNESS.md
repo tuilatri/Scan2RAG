@@ -36,6 +36,7 @@ Not acceptable as sole proof:
 | hybrid retrieval / reranking | retrieval audit + acceptance local run + citation doc/page |
 | corpus text / index rebuild | corpus freshness + index consistency + vector audit + acceptance 3-run |
 | canonical facts / eligibility | domain verifier + tests + acceptance local run |
+| deterministic answer selector (new trigger/fallback) | 3-run acceptance with identical per-question metrics + citation doc/page evidence for the affected AC IDs + `detect_changes` |
 | experiment/model comparison | acceptance 3-run or explicit variance-safe statement |
 | docs/report-only | doc-truth + metric evidence checker |
 
