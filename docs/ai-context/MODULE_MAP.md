@@ -107,9 +107,21 @@
 | `scripts/benchmark_ocr_engines.py` | 309 | Phase-0 OCR benchmark: page-scoped DOCX reference, number-signature fuzzy match, CER/WER, score-cell, number retention |
 | `scripts/derive_corrections.py` | 109 | Derive correction proposals from OCR↔DOCX fact pairs; --apply writes tracked dictionary |
 
+### `scripts/` — Corpus-layer rebuild & freshness (P13)
+
+| File | Lines | Role |
+|---|---:|---|
+| `scripts/correct_processed_text.py` | 351 | Apply corrector v6 to `data/processed/*.json`; dry-run default + `--apply`, backup, NFC, atomic write, report JSON; rewrites only node `content`/`title`/`breadcrumb` (never `metadata`, never `raw_content_backup`); **two number locks** — digit-run multiset (a glued number may be separated but never rewritten) **and** ordered signed values (a sign flip or a reordering is rejected even when the digits are identical); node `title` with `metadata.rule_anchor` is never rewritten (anchor keys are machine ids); dry-run and apply write **separate** evidence files |
+| `scripts/rebuild_bm25_index.py` | 118 | Rebuild `data/bm25_index.json` from the current corpus; dry-run default + `--apply`, backup, before/after damage-marker delta report |
+| `scripts/rebuild_critical_rules.py` | 182 | Re-upsert the 3 guidance rule nodes + anchors; **idempotent** (keeps existing `order` instead of `max(order)+len(new)+1`) so re-running does not churn the corpus hash |
+| `scripts/audit_corpus_freshness.py` | 256 | Gate `corpus-freshness`: compares SHA-256 **content** + **12 behaviour fields** (`source_tier`, `verification_status`, `breadcrumb`, `page_numbers`, …) of processed ↔ BM25 ↔ Qdrant payload (3 rule anchors compared separately), plus the 14 owner-approved OCR damage markers across all three layers; reports which store was audited (`qdrant_store`) |
+| `scripts/refresh_canonical_conditions.py` | 213 | Refresh the runtime canonical store's `condition` field from the corrected corpus; dry-run default + backup, frozen-field guard, skips owner-approved facts (`authoritative` or `reviewer != agent`), idempotent |
+
 ## Data & Benchmarks State (Milestone 1)
 - `data/raw/`: 5 original legal PDFs (287 pages).
-- `data/processed/`: 5 structured JSON corpora, 6.786 nodes, 111 Markdown tables (100% rectified).
+- `data/processed/`: 5 structured JSON corpora, 6.801 nodes, 111 Markdown tables (100% rectified).
+- `data/bm25_index.json`: 7.335 chunk (rebuilt 2026-12-09 from the corrector-v6 corpus).
+- `data/qdrant_db/`: 7.338 point = 7.335 chunk + 3 guidance rule anchors (re-embedded 2026-12-09, `multilingual-e5-small` on CPU).
 - `data/benchmarks/ocr_comparison/`: Benchmark metrics (`qwen3_vl_4b_report.json`, `benchmark_summary.json`).
 
 ## Conventions

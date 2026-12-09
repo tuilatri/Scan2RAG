@@ -32,11 +32,40 @@ Not acceptable as sole proof:
 |---|---|
 | OCR / ingestion / preprocessing | OCR audit + corpus audit + affected acceptance IDs |
 | VLM / table rectification | VLM report + remediation count + affected acceptance IDs |
-| chunking / structure | index consistency + chunk audit + citation checks |
+| chunking / structure | index consistency + corpus freshness + chunk audit + citation checks |
 | hybrid retrieval / reranking | retrieval audit + acceptance local run + citation doc/page |
+| corpus text / index rebuild | corpus freshness + index consistency + vector audit + acceptance 3-run |
 | canonical facts / eligibility | domain verifier + tests + acceptance local run |
 | experiment/model comparison | acceptance 3-run or explicit variance-safe statement |
 | docs/report-only | doc-truth + metric evidence checker |
+
+### 2.1 Corpus-layer freshness gate (`corpus-freshness`)
+
+`audit_index_consistency` chỉ so **count + id + required field** nên không nhìn thấy index cũ hơn corpus. Gate `corpus-freshness` (`scripts/audit_corpus_freshness.py`) so **nội dung + 12 field quyết định hành vi** của ba lớp:
+
+1. `data/processed/*.json` (chunk hóa lại bằng `SemanticLegalChunker`)
+2. `data/bm25_index.json` (chunk của index từ động)
+3. payload Qdrant (3 rule anchor được tách riêng vì payload mang *node* text, không phải chunk copy)
+
+Field được so: `content`, `breadcrumb`, `document_id`, `document_name`, `is_table`, `page_numbers`, `is_superseded`, `is_consolidated`, `source_tier`, `verification_status`, `superseded_by`, `effective_date`.
+**Chuẩn hoá phải giống hệt ingest script**: `source_tier` mặc định `"B"`, `verification_status` mặc định `"pending_signoff"`, `is_consolidated` đọc từ `metadata` (chunk) ↔ top-level (payload) — lệch chuẩn hoá sẽ báo drift giả.
+
+Fail khi: tập `chunk_id` lệch, nội dung chunk lệch SHA-256, **bất kỳ field nào trong 12 field lệch** (`bm25_field_drift` / `qdrant_field_drift`), anchor trỏ chunk không tồn tại, hoặc còn sót lớp hỏng OCR owner đã duyệt (P11/P12).
+
+Giới hạn đã biết (ghi rõ, không giấu): gate so **payload text**, không re-embed để chứng minh vector khớp text (việc đó do gate `vector-audit` đảm nhiệm); gate audit store mà `LegalVectorStore` resolve được (remote nếu còn sống, nếu không thì local disk) và báo rõ trong summary qua `qdrant_store`.
+
+**CI**: gate cần artifact gitignore (`data/processed/`, `data/bm25_index.json`, `data/qdrant_db`) → CI skip `corpus-freshness` (tổng **9** gate bị skip, **5** gate chạy). Thêm gate mới mà quên `--skip` trong `.github/workflows/ci.yml` → CI đỏ (trap §51).
+
+Rule bất biến cho mọi lần rebuild: **thứ tự bắt buộc** là
+
+```
+ingest → fix_medical_table_columns → rebuild_critical_rules → correct_processed_text
+       → rebuild_bm25_index → ingest_chunks_to_qdrant → rebuild_critical_rules (upsert anchor)
+```
+
+Sai thứ tự (ví dụ rebuild index rồi mới chạy `rebuild_critical_rules`) sẽ tạo drift nội dung và gate sẽ đỏ.
+
+Thứ tự này chỉ đồng bộ **3 lớp trên cùng một bake OCR**. Runtime corpus (`data/processed/`, bake 12/01–12/03) và corpus thí nghiệm (`data_experiments/.../data/processed/`, bake 12/05) là **hai bake khác nhau** — 2794/6790 node chung lệch text nguồn (trap §52). Mọi tuyên bố "corpus = output owner duyệt" phải nói rõ bake nào.
 
 ---
 
