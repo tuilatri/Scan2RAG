@@ -81,7 +81,12 @@ def main() -> int:
     for rule in RULES:
         content = extract_rule(pdf[rule["page"] - 1].get_text("text"), rule)
         parent_id = by_id[rule["retire"][0]]["parent_id"]
-        order = max(int(node["order"] or 0) for node in nodes) + len(new_nodes) + 1
+        # Keep the order stable across runs: a re-run must not shift the node.
+        existing = by_id.get(rule["id"])
+        if existing is not None and existing.get("order") is not None:
+            order = int(existing["order"])
+        else:
+            order = max(int(node["order"] or 0) for node in nodes) + len(new_nodes) + 1
         node = {
             "id": rule["id"],
             "document_id": DOC_ID,
