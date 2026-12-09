@@ -127,6 +127,16 @@
       "optional": false
     },
     {
+      "id": "corpus-freshness",
+      "cmd": "backend/.venv/Scripts/python.exe",
+      "args": ["scripts/audit_corpus_freshness.py"],
+      "cwd": ".",
+      "tags": ["audit", "data", "vector"],
+      "requires": ["data/processed", "data/bm25_index.json", "data/qdrant_db"],
+      "env": { "PYTHONUTF8": "1" },
+      "optional": false
+    },
+    {
       "id": "security-audit",
       "cmd": "backend/.venv/Scripts/python.exe",
       "args": ["scripts/audit_auth_matrix.py"],
