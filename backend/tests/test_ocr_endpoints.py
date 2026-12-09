@@ -1,7 +1,11 @@
 """Unit tests for OCR HITL Endpoints in Scan2RAG (Milestone 3)."""
 
+import shutil
+
+import pytest
 from fastapi.testclient import TestClient
 
+from app.api import ocr_endpoints
 from app.main import app
 
 client = TestClient(app)
@@ -59,8 +63,23 @@ def test_rectify_ocr_table_invalid_medical_score():
     assert "between 1 and 6" in response.json()["detail"]
 
 
-def test_rectify_ocr_table_success():
-    """Test submitting rectification for a table."""
+def test_rectify_ocr_table_success(tmp_path, monkeypatch):
+    """Test submitting rectification for a table (isolated from the runtime corpus)."""
+    processed_dir = tmp_path / "processed"
+    processed_dir.mkdir()
+    source = next(
+        (
+            path
+            for path in sorted(ocr_endpoints.PROCESSED_DIR.glob("*.json"))
+            if path.stem == "thông_tư_88"
+        ),
+        None,
+    )
+    if source is None:
+        pytest.skip("runtime corpus thông_tư_88.json is not available")
+    shutil.copy2(source, processed_dir / source.name)
+    monkeypatch.setattr(ocr_endpoints, "PROCESSED_DIR", processed_dir)
+
     node_id = "thông_tư_88_table_p29"
     # First get original content
     orig_res = client.get(f"/api/v1/ocr/tables/{node_id}")
