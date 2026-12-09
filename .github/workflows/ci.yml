@@ -33,8 +33,9 @@ jobs:
 
       - name: Run verify gates (code-only)
         # These gates need gitignored artifacts (data/raw PDFs,
-        # data/processed JSON, bm25_index.json) that a fresh checkout cannot
-        # produce. All 12 still run locally via: node scripts/verify.mjs
+        # data/processed JSON, bm25_index.json, qdrant_db) that a fresh
+        # checkout cannot produce. All 14 still run locally via:
+        # node scripts/verify.mjs
         run: |
           node scripts/verify.mjs \
             --skip canonical-audit \
@@ -42,6 +43,7 @@ jobs:
             --skip score-review \
             --skip vector-audit \
             --skip index-consistency \
+            --skip corpus-freshness \
             --skip benchmark-truth \
             --skip backend-tests \
             --skip domain-behavior
