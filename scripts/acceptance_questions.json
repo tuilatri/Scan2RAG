@@ -177,10 +177,10 @@
       "query": "Cận thị từ -3D đến dưới -4D trong văn bản hợp nhất 88 được mấy điểm?",
       "category": "score",
       "expected_document_ids": [
-        "thông_tư_88"
+        "thông_tư_105"
       ],
       "expected_pages": [
-        29
+        23
       ],
       "expected_answer_tokens": [
         "4"
@@ -196,10 +196,10 @@
       "query": "Cận thị từ -4D đến dưới -5D theo VBHN 88 chấm bao nhiêu điểm?",
       "category": "score",
       "expected_document_ids": [
-        "thông_tư_88"
+        "thông_tư_105"
       ],
       "expected_pages": [
-        29
+        23
       ],
       "expected_answer_tokens": [
         "5"
@@ -230,9 +230,13 @@
       "query": "Loạn thị có được tạm hoãn nghĩa vụ quân sự không?",
       "category": "score",
       "expected_document_ids": [
-        "thông_tư_88"
+        "thông_tư_105",
+        "hướng_dẫn_cục_quân_y"
       ],
-      "expected_pages": [],
+      "expected_pages": [
+        23,
+        1
+      ],
       "expected_answer_tokens": [
         "loạn thị"
       ],

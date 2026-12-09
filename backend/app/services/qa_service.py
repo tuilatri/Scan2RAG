@@ -26,6 +26,7 @@ from app.grounding.authoritative_answer_selector import (
     is_max_score_query,
     is_medical_exam_timing_query,
     is_process_round_query,
+    is_section_topic_query,
     is_table_row_rule_query,
     is_vision_score_addition_query,
     is_vision_score_query,
@@ -36,6 +37,7 @@ from app.grounding.authoritative_answer_selector import (
     select_legal_fact_evidence,
     select_max_score_evidence,
     select_medical_exam_timing_evidence,
+    select_muc_i_vision_topic_evidence,
     select_named_section_topic_evidence,
     select_row_rule_evidence,
     select_score_fact,
@@ -338,9 +340,17 @@ class GroundedQAService:
     def _authoritative_score_answer(
         self, query: str
     ) -> tuple[str, str, str, int] | None:
-        """Answer from one DOCX-backed score fact when it is uniquely matched."""
+        """Answer from one DOCX-backed score fact when it is uniquely matched.
+
+        When the query names a document that has no matching fact, the same
+        condition is looked up in the owner-approved facts of every document so
+        an equivalent approved source is used instead of refusing.
+        """
         graph = self.eligibility_graph or EligibilityGraph.build()
-        row = select_score_fact(graph.facts, query, document_ids_from_query(query))
+        documents = document_ids_from_query(query)
+        row = select_score_fact(graph.facts, query, documents)
+        if row is None and documents:
+            row = select_score_fact(graph.facts, query, None)
         if row is None:
             return None
 
@@ -378,10 +388,20 @@ class GroundedQAService:
 
     def _section_answer(
         self, query: str, candidates: list[dict[str, Any]]
-    ) -> tuple[str, str, str, int] | None:
+    ) -> tuple[str, str, str, int, str] | None:
         """Answer table-section questions from existing breadcrumb/canonical evidence."""
         graph = self.eligibility_graph or EligibilityGraph.build()
-        evidence = select_section_evidence(query, candidates, graph.facts)
+        evidence: dict[str, Any] | None = None
+        if is_section_topic_query(query):
+            # Use the full corpus, not the ranked candidates: the Mục I table
+            # window must always resolve to the same authoritative page.
+            bm25_searcher = self.hybrid_searcher.bm25_searcher
+            if bm25_searcher.bm25 is not None or bm25_searcher.load():
+                evidence = select_muc_i_vision_topic_evidence(
+                    query, bm25_searcher.corpus_chunks
+                )
+        if evidence is None:
+            evidence = select_section_evidence(query, candidates, graph.facts)
         if evidence is None:
             return None
 
@@ -406,7 +426,13 @@ class GroundedQAService:
                 f"{section} của bảng phụ lục tiêu chuẩn sức khỏe "
                 f"quy định về {topic}."
             )
-        return to_plain_text(answer), doc_id, doc_name, page
+        return (
+            to_plain_text(answer),
+            doc_id,
+            doc_name,
+            page,
+            str(evidence.get("source_tier") or "B"),
+        )
 
     def _table_rule_answer(
         self, query: str, candidates: list[dict[str, Any]]
@@ -485,11 +511,18 @@ class GroundedQAService:
         """Answer document relationship and document-scope questions."""
         identity = select_document_identity_evidence(query)
         if identity is not None:
-            answer = (
-                "Văn bản hợp nhất số 88/VBHN-BQP không thay thế hoàn toàn Thông tư 105; "
-                "Thông tư 105 đã được Thông tư 106 sửa đổi, bổ sung, còn Văn bản hợp nhất "
-                "số 88/VBHN-BQP là văn bản hợp nhất được ưu tiên."
-            )
+            if identity.get("basis_kind") == "current_legal_basis":
+                answer = (
+                    "Căn cứ pháp lý hiện hành cho tiêu chuẩn sức khỏe là Văn bản hợp "
+                    "nhất số 88/VBHN-BQP (Thông tư 88); Thông tư 105/2023/TT-BQP đã được "
+                    "Thông tư 106/2024/TT-BQP sửa đổi, bổ sung."
+                )
+            else:
+                answer = (
+                    "Văn bản hợp nhất số 88/VBHN-BQP không thay thế hoàn toàn Thông tư 105; "
+                    "Thông tư 105 đã được Thông tư 106 sửa đổi, bổ sung, còn Văn bản hợp nhất "
+                    "số 88/VBHN-BQP là văn bản hợp nhất được ưu tiên."
+                )
             doc_id = str(identity["document_id"])
             doc_name = _document_name(doc_id)
             return to_plain_text(answer), doc_id, doc_name, int(identity["page"])
@@ -1204,7 +1237,7 @@ class GroundedQAService:
 
         section_answer = self._section_answer(query, candidates)
         if section_answer is not None:
-            answer, doc_id, doc_name, page = section_answer
+            answer, doc_id, doc_name, page, source_tier = section_answer
             return {
                 "query": query,
                 "answer": answer,
@@ -1214,7 +1247,7 @@ class GroundedQAService:
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
                     "is_table": True,
-                    "source_tier": "B",
+                    "source_tier": source_tier,
                     "rerank_score": 0.0,
                 }],
                 "provider": "deterministic_offline",
@@ -1509,14 +1542,14 @@ class GroundedQAService:
 
         section_answer = self._section_answer(query, candidates)
         if section_answer is not None:
-            answer, doc_id, doc_name, page = section_answer
+            answer, doc_id, doc_name, page, source_tier = section_answer
             citations = [{
                 "document_id": doc_id,
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
                 "is_table": True,
-                "source_tier": "B",
+                "source_tier": source_tier,
                 "rerank_score": 0.0,
             }]
             yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"

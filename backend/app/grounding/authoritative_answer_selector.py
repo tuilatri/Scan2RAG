@@ -36,7 +36,10 @@ _FOLDED_REPAIRS = (
     ("see", "so"),
 )
 
-_DIOPTER_RE = re.compile(r"([+-]?\d+(?:[.,]\d+)?)\s*d", re.IGNORECASE)
+# A diopter needs 'd' attached to the number or followed by a boundary.
+# Without the lookahead, "88 được"/"4 điểm" fold into "88 duoc"/"4 diem"
+# and are misread as diopter values.
+_DIOPTER_RE = re.compile(r"([+-]?\d+(?:[.,]\d+)?)\s*d(?![a-z])", re.IGNORECASE)
 
 
 def _repair_folded(text: str) -> str:
@@ -455,6 +458,78 @@ def select_section_evidence(
     )
 
 
+# Documents that carry the health-standard appendix (phụ lục tiêu chuẩn sức khỏe).
+_HEALTH_STANDARD_DOCUMENTS = {"thông_tư_88", "thông_tư_105"}
+
+# Mục I of that appendix is the visual-acuity (thị lực) classification table.
+# The term is read from the table itself; it is never invented.
+_VISION_TERM_RE = re.compile("th\u1ecb\\s+l\u1ef1c", re.IGNORECASE)
+
+
+def _is_section_topic_query(query: str) -> bool:
+    """True when a query asks what a named appendix section covers."""
+    folded = _repair_folded(fold_text(query))
+    requested = _requested_section(query)
+    if not requested or requested == "ASK":
+        return False
+    if "phu luc tieu chuan suc khoe" not in folded:
+        return False
+    return any(token in folded for token in ("quy dinh ve gi", "noi dung gi", "chu de gi"))
+
+
+def is_section_topic_query(query: str) -> bool:
+    """True when a query asks what a named appendix section covers."""
+    return _is_section_topic_query(query)
+
+
+def select_muc_i_vision_topic_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Answer "what does Mục I cover" from the visual-acuity table itself.
+
+    It returns only an existing authoritative table chunk; the topic is the
+    exact term found in that chunk, and no page or document is invented.
+    """
+    requested = _requested_section(query)
+    if requested != "I" or not is_section_topic_query(query):
+        return None
+
+    def _rank(item: dict[str, Any]) -> tuple[int, int, str]:
+        return (
+            0 if item["source_tier"] == "A" else 1,
+            item["page"],
+            item["document_id"],
+        )
+
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        if not _is_score_table(chunk):
+            continue
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in _HEALTH_STANDARD_DOCUMENTS:
+            continue
+        content = str(chunk.get("content", ""))
+        match = _VISION_TERM_RE.search(content)
+        if match is None:
+            continue
+        topic = re.sub(r"\s+", " ", match.group(0))
+        matches.append({
+            "document_id": doc_id,
+            "page": _candidate_page(chunk),
+            "section_label": requested,
+            "section_number": _ROMAN_NUMBERS.get(requested),
+            "topic": topic,
+            "topic_source": content,
+            "source_kind": "candidate_table",
+            "source_tier": str((chunk.get("metadata") or {}).get("source_tier") or "B"),
+        })
+
+    if not matches:
+        return None
+    return min(matches, key=_rank)
+
+
 _ROW_RULE_RE = re.compile(r"theo\s+(?:muc|mc|m)\s*\d+(?:\.\d+)?", re.IGNORECASE)
 
 
@@ -504,6 +579,12 @@ def is_consolidated_replacement_query(query: str) -> bool:
     )
 
 
+def is_current_legal_basis_query(query: str) -> bool:
+    """True when a query asks which document is the current legal basis."""
+    folded = _repair_folded(fold_text(query))
+    return "can cu phap ly hien hanh" in folded and "suc khoe" in folded
+
+
 def select_document_identity_evidence(
     query: str,
 ) -> dict[str, Any] | None:
@@ -513,7 +594,11 @@ def select_document_identity_evidence(
     VBHN 88 is the consolidated document and TT105 is superseded by TT106.
     It never invents a document relationship.
     """
-    if not is_consolidated_replacement_query(query):
+    if is_consolidated_replacement_query(query):
+        basis_kind = "consolidated_replacement"
+    elif is_current_legal_basis_query(query):
+        basis_kind = "current_legal_basis"
+    else:
         return None
     return {
         "document_id": "thông_tư_88",
@@ -521,6 +606,7 @@ def select_document_identity_evidence(
         "related_document_id": "thông_tư_105",
         "amending_document_id": "thông_tư_106",
         "source_kind": "static_consolidated_map",
+        "basis_kind": basis_kind,
     }
 
 

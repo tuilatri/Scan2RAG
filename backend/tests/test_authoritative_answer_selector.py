@@ -1,8 +1,11 @@
 from app.grounding.authoritative_answer_selector import (
+    _diopter_values,
     document_ids_from_query,
     is_bmi_query,
+    is_current_legal_basis_query,
     is_max_score_query,
     is_medical_exam_timing_query,
+    is_section_topic_query,
     is_table_row_rule_query,
     is_vision_score_addition_query,
     is_vision_score_query,
@@ -16,6 +19,7 @@ from app.grounding.authoritative_answer_selector import (
     select_medical_exam_timing_evidence,
     select_named_section_topic_evidence,
     select_row_rule_evidence,
+    select_muc_i_vision_topic_evidence,
     select_score_fact,
     select_score_from_candidates,
     select_section_evidence,
@@ -364,6 +368,75 @@ def test_selects_consolidated_document_identity_evidence():
 def test_document_identity_evidence_refuses_unrelated_query():
     assert select_document_identity_evidence(
         "Thời tiết hôm nay thế nào?"
+    ) is None
+
+
+def test_diopter_values_ignore_words_starting_with_d():
+    folded = (
+        "can thi tu -3d den duoi -4d trong van ban hop nhat 88 duoc may diem"
+    )
+    assert _diopter_values(folded) == ["3", "4"]
+
+
+def test_current_legal_basis_query_identity():
+    query = (
+        "Căn cứ pháp lý hiện hành cho tiêu chuẩn sức khỏe là văn bản nào?"
+    )
+    assert is_current_legal_basis_query(query)
+    evidence = select_document_identity_evidence(query)
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_88"
+    assert evidence["basis_kind"] == "current_legal_basis"
+
+
+def test_current_legal_basis_query_does_not_match_article_question():
+    query = "Căn cứ pháp lý hiện hành của Điều 3 là gì?"
+    assert not is_current_legal_basis_query(query)
+    assert select_document_identity_evidence(query) is None
+
+
+def test_section_topic_query_requires_appendix_and_section():
+    assert is_section_topic_query(
+        "Mục I của phụ lục tiêu chuẩn sức khỏe quy định về gì?"
+    )
+    assert not is_section_topic_query("Mục I quy định về gì?")
+    assert not is_section_topic_query("Phụ lục tiêu chuẩn sức khỏe là gì?")
+
+
+def _muc_i_table(doc_id: str, page: int, tier: str, marker: str) -> dict:
+    return {
+        "id": f"{doc_id}_chunk_table_{page}",
+        "document_id": doc_id,
+        "breadcrumb": f"Thông tư > Chương V > Bảng phụ lục tiêu chuẩn sức khỏe (Trang {page})",
+        "page_number": page,
+        "content": "| TT | Bệnh tật | Điểm |\n| 1.1 | " + marker + " (không kính): |  |",
+        "metadata": {"source_tier": tier},
+        "is_table": True,
+    }
+
+
+def test_muc_i_vision_topic_prefers_tier_a_table():
+    candidates = [
+        _muc_i_table("thông_tư_88", 29, "D", "thị lực"),
+        _muc_i_table("thông_tư_105", 23, "A", "thị lực"),
+    ]
+    evidence = select_muc_i_vision_topic_evidence(
+        "Mục I của phụ lục tiêu chuẩn sức khỏe quy định về gì?", candidates
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 23
+    assert evidence["source_tier"] == "A"
+    assert evidence["topic"] == "thị lực"
+
+
+def test_muc_i_vision_topic_ignores_tables_without_the_term():
+    candidates = [
+        _muc_i_table("thông_tư_106", 32, "A", "Năm ......."),
+        _muc_i_table("thông_tư_88", 29, "A", "Thi lc"),
+    ]
+    assert select_muc_i_vision_topic_evidence(
+        "Mục I của phụ lục tiêu chuẩn sức khỏe quy định về gì?", candidates
     ) is None
 
 
