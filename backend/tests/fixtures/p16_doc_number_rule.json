@@ -1,0 +1,695 @@
+{
+  "generated_at": "2026-12-10",
+  "source": "data/_backup/p16_20261210T134000Z/processed (pre-P16 runtime corpus)",
+  "owner_decision": "P16 D1 (owner 2026-12-10): apply the rule to the whole damage class",
+  "count": 98,
+  "node_count": 92,
+  "cases": [
+    {
+      "node_id": "thông_tư_105_text_19",
+      "file": "thông_tư_105.json",
+      "damage_form": "só",
+      "before": "Căn cứ Nghị định só 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 cúa",
+      "after": "Căn cứ Nghị định số 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 cúa"
+    },
+    {
+      "node_id": "thông_tư_105_text_45",
+      "file": "thông_tư_105.json",
+      "damage_form": "s",
+      "before": "Thông tư s 37/2021/TT-BQP ngày 15 tháng 4 năm 2021 của",
+      "after": "Thông tư số 37/2021/TT-BQP ngày 15 tháng 4 năm 2021 của"
+    },
+    {
+      "node_id": "thông_tư_105_text_114",
+      "file": "thông_tư_105.json",
+      "damage_form": "s",
+      "before": "ma túy đuc quy định ti Nghị định s 57/2022/NĐ-CP ngày 25 tháng 8 năm",
+      "after": "ma túy đuc quy định ti Nghị định số 57/2022/NĐ-CP ngày 25 tháng 8 năm"
+    },
+    {
+      "node_id": "thông_tư_105_text_792",
+      "file": "thông_tư_105.json",
+      "damage_form": "s",
+      "before": "theo quy định ti Thông tư liên tch s 16/2016/TTLT-BYT-BQP ngày 30 tháng",
+      "after": "theo quy định ti Thông tư liên tch số 16/2016/TTLT-BYT-BQP ngày 30 tháng"
+    },
+    {
+      "node_id": "thông_tư_105_clause_800",
+      "file": "thông_tư_105.json",
+      "damage_form": "s",
+      "before": "Thông tư liên tich s 16/2016/TTLT-BYT-BQP ngày 30 tháng 6 năm",
+      "after": "Thông tư liên tich số 16/2016/TTLT-BYT-BQP ngày 30 tháng 6 năm"
+    },
+    {
+      "node_id": "thông_tư_105_text_826",
+      "file": "thông_tư_105.json",
+      "damage_form": "só",
+      "before": "(Kèm theo Thông tư só 105/2023/TT-BQP ngày 06tháng 12năm 2023",
+      "after": "(Kèm theo Thông tư số 105/2023/TT-BQP ngày 06tháng 12năm 2023"
+    },
+    {
+      "node_id": "thông_tư_105_text_1412",
+      "file": "thông_tư_105.json",
+      "damage_form": "só",
+      "before": "(Kèm theo Thông tư só 105/2023/TT-BQP ngày 06 tháng12năm 2023",
+      "after": "(Kèm theo Thông tư số 105/2023/TT-BQP ngày 06 tháng12năm 2023"
+    },
+    {
+      "node_id": "thông_tư_105_text_1419",
+      "file": "thông_tư_105.json",
+      "damage_form": "s",
+      "before": "Thông tư s 37/2018/TT-BYT ngày 30/11/2018 cúa B Y t",
+      "after": "Thông tư số 37/2018/TT-BYT ngày 30/11/2018 cúa B Y t"
+    },
+    {
+      "node_id": "thông_tư_105_text_1473",
+      "file": "thông_tư_105.json",
+      "damage_form": "só",
+      "before": "(Kèm theo Thông tư só 105/2023/TT-BQP ngày Ub tháng 12năm 2023",
+      "after": "(Kèm theo Thông tư số 105/2023/TT-BQP ngày Ub tháng 12năm 2023"
+    },
+    {
+      "node_id": "thông_tư_105_text_1478",
+      "file": "thông_tư_105.json",
+      "damage_form": "sô",
+      "before": "(Kèm theo Thông tư sô 105/2023/TT-BQP ngày 06 tháng/2năm 2023",
+      "after": "(Kèm theo Thông tư số 105/2023/TT-BQP ngày 06 tháng/2năm 2023"
+    },
+    {
+      "node_id": "thông_tư_106_text_10",
+      "file": "thông_tư_106.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12"
+    },
+    {
+      "node_id": "thông_tư_106_text_24",
+      "file": "thông_tư_106.json",
+      "damage_form": "só",
+      "before": "Căn cứ Nghị định só 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca",
+      "after": "Căn cứ Nghị định số 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca"
+    },
+    {
+      "node_id": "thông_tư_106_text_26",
+      "file": "thông_tư_106.json",
+      "damage_form": "só",
+      "before": "Quốc phòng; Nghị định só 03/2025/NĐ-CP ngày 28 tháng 02 năm 2025 cua",
+      "after": "Quốc phòng; Nghị định số 03/2025/NĐ-CP ngày 28 tháng 02 năm 2025 cua"
+    },
+    {
+      "node_id": "thông_tư_106_text_27",
+      "file": "thông_tư_106.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Nghị định s 01/2022/NĐ-CP ngày 30",
+      "after": "sửa đổi, bổ sung một số điều của Nghị định số 01/2022/NĐ-CP ngày 30"
+    },
+    {
+      "node_id": "thông_tư_106_text_32",
+      "file": "thông_tư_106.json",
+      "damage_form": "s",
+      "before": "điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_106_art_35",
+      "file": "thông_tư_106.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_106_text_117",
+      "file": "thông_tư_106.json",
+      "damage_form": "s",
+      "before": "theo Thông tư s 105/2023/TT-BQP nhu sau:",
+      "after": "theo Thông tư số 105/2023/TT-BQP nhu sau:"
+    },
+    {
+      "node_id": "thông_tư_106_text_185",
+      "file": "thông_tư_106.json",
+      "damage_form": "sô",
+      "before": "sô 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_68_text_10",
+      "file": "thông_tư_68.json",
+      "damage_form": "sô",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư sô 148/2018/TT-BQP",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 148/2018/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_68_text_16",
+      "file": "thông_tư_68.json",
+      "damage_form": "s",
+      "before": "Căn cứ Nghị định s 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca",
+      "after": "Căn cứ Nghị định số 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca"
+    },
+    {
+      "node_id": "thông_tư_68_text_18",
+      "file": "thông_tư_68.json",
+      "damage_form": "só",
+      "before": "Quốc phòng; Nghị định só 03/2025/ND-CP ngày 28 tháng 02 năm 2025 ca",
+      "after": "Quốc phòng; Nghị định số 03/2025/ND-CP ngày 28 tháng 02 năm 2025 ca"
+    },
+    {
+      "node_id": "thông_tư_68_text_19",
+      "file": "thông_tư_68.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Nghị định s 01/2022/NĐ-CP ngày",
+      "after": "sửa đổi, bổ sung một số điều của Nghị định số 01/2022/NĐ-CP ngày"
+    },
+    {
+      "node_id": "thông_tư_68_text_24",
+      "file": "thông_tư_68.json",
+      "damage_form": "só",
+      "before": "điều của Thông tư só 148/2018/TT-BQP ngày 04 tháng 10 năm 2018",
+      "after": "điều của Thông tư số 148/2018/TT-BQP ngày 04 tháng 10 năm 2018"
+    },
+    {
+      "node_id": "thông_tư_68_art_26",
+      "file": "thông_tư_68.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 148/2018/TT-BQP",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 148/2018/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_68_text_32",
+      "file": "thông_tư_68.json",
+      "damage_form": "s",
+      "before": "quy định ti Điều 5, Điều 6 Thông tư s 105/2023/TT-BQP ngày 06 tháng 12",
+      "after": "quy định ti Điều 5, Điều 6 Thông tư số 105/2023/TT-BQP ngày 06 tháng 12"
+    },
+    {
+      "node_id": "thông_tư_88_text_7",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_11",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư s 106/2025/TT-BQP ngày 30 tháng 9 năm 2025",
+      "after": "Thông tư số 106/2025/TT-BQP ngày 30 tháng 9 năm 2025"
+    },
+    {
+      "node_id": "thông_tư_88_text_12",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-"
+    },
+    {
+      "node_id": "thông_tư_88_text_22",
+      "file": "thông_tư_88.json",
+      "damage_form": "só",
+      "before": "Căn cứ Nghị định só 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca",
+      "after": "Căn cứ Nghị định số 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca"
+    },
+    {
+      "node_id": "thông_tư_88_text_28",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "1 Thông tư s 106/2025/TT-BQP Sửa đổi, bổ sung mt s đièu",
+      "after": "1 Thông tư số 106/2025/TT-BQP Sửa đổi, bổ sung mt s đièu"
+    },
+    {
+      "node_id": "thông_tư_88_text_56",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư s 37/2021/TT-BQP ngày 15 tháng 4 năm 2021 của",
+      "after": "Thông tư số 37/2021/TT-BQP ngày 15 tháng 4 năm 2021 của"
+    },
+    {
+      "node_id": "thông_tư_88_text_67",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Căn cứ Nghị định s 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca",
+      "after": "Căn cứ Nghị định số 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca"
+    },
+    {
+      "node_id": "thông_tư_88_text_70",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Nghị định s 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca",
+      "after": "Nghị định số 01/2022/NĐ-CP ngày 30 tháng 11 năm 2022 ca"
+    },
+    {
+      "node_id": "thông_tư_88_text_74",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_106",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_111",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_147",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "ma túy đuc quy định ti Nghị định s 57/2022/NĐ-CP ngày 25 tháng 8 năm",
+      "after": "ma túy đuc quy định ti Nghị định số 57/2022/NĐ-CP ngày 25 tháng 8 năm"
+    },
+    {
+      "node_id": "thông_tư_88_text_153",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "tu s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "tu số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_153",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày"
+    },
+    {
+      "node_id": "thông_tư_88_text_220",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "tu s 106/2025/TT-BQP Sửa đổi, bổ sung mt s Điều",
+      "after": "tu số 106/2025/TT-BQP Sửa đổi, bổ sung mt s Điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_220",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Sửa đổi, bổ sung mt s Điều cúa Thông tư s 105/2023/TT-BQP",
+      "after": "Sửa đổi, bổ sung mt s Điều cúa Thông tư số 105/2023/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_88_text_259",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "tu s 106/2025/TT-BQP Sửa đổi, bổ sung mt s diu",
+      "after": "tu số 106/2025/TT-BQP Sửa đổi, bổ sung mt s diu"
+    },
+    {
+      "node_id": "thông_tư_88_text_259",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "106/2025/TT-BQP Sửa đổi, bổ sung mt s diu cúa Thông tư s 105/2023/TT-BQP",
+      "after": "106/2025/TT-BQP Sửa đổi, bổ sung mt s diu cúa Thông tư số 105/2023/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_88_text_287",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_292",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "tu s 106/2025/TT-BQP Sửa đổi, bổ sung mt s đièu",
+      "after": "tu số 106/2025/TT-BQP Sửa đổi, bổ sung mt s đièu"
+    },
+    {
+      "node_id": "thông_tư_88_text_292",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Sửa đổi, bổ sung mt s đièu cúa Thông tư s 105/2023/TT-BQP",
+      "after": "Sửa đổi, bổ sung mt s đièu cúa Thông tư số 105/2023/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_88_text_298",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_304",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "106/2025/TT-BQP Sửa đổi, bổ sung mt s diu ca Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "106/2025/TT-BQP Sửa đổi, bổ sung mt s diu ca Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_375",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "đi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "đi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_378",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_406",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_412",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_446",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_452",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_559",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_559",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày"
+    },
+    {
+      "node_id": "thông_tư_88_text_564",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "định ti điểm c Khoản 1 Điều 2 ca Thông t s 106/2025/TT-BQP s đi, b",
+      "after": "định ti điểm c Khoản 1 Điều 2 ca Thông t số 106/2025/TT-BQP s đi, b"
+    },
+    {
+      "node_id": "thông_tư_88_text_565",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_569",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "định ti điểm c kon 1 Điều 2 ca Thông tư s 106/2025/TT-BQP sa đi, b",
+      "after": "định ti điểm c kon 1 Điều 2 ca Thông tư số 106/2025/TT-BQP sa đi, b"
+    },
+    {
+      "node_id": "thông_tư_88_text_570",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_595",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_600",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_605",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "định ti điểm c Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP s đi, b",
+      "after": "định ti điểm c Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP s đi, b"
+    },
+    {
+      "node_id": "thông_tư_88_text_637",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "định ti điểm c Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP sa đi, b",
+      "after": "định ti điểm c Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP sa đi, b"
+    },
+    {
+      "node_id": "thông_tư_88_text_638",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_642",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_715",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "định ti điểm b Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP",
+      "after": "định ti điểm b Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_88_text_716",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_720",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "điểm h Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "điểm h Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_721",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_789",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "định ti điểm b Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP",
+      "after": "định ti điểm b Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_88_text_790",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_794",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "định ti điểm b Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP",
+      "after": "định ti điểm b Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_88_text_795",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_799",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "định ti điểm b Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP",
+      "after": "định ti điểm b Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP"
+    },
+    {
+      "node_id": "thông_tư_88_text_909",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "định ti điểm i Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP sa đi, b",
+      "after": "định ti điểm i Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP sa đi, b"
+    },
+    {
+      "node_id": "thông_tư_88_text_910",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_914",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "điểm h Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "điểm h Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_915",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_946",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Điều 2 ca Thông tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "Điều 2 ca Thông tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_951",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "điểm h Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "điểm h Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_952",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_956",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-BQP ngày 06",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-BQP ngày 06"
+    },
+    {
+      "node_id": "thông_tư_88_text_996",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "điểm h Khoản 1 Điều 2 ca Thông tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "điểm h Khoản 1 Điều 2 ca Thông tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_1018",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "theo quy định ti Thông tư liên tch s 16/2016/TTLT-BYT-BQP ngày 30 tháng",
+      "after": "theo quy định ti Thông tư liên tch số 16/2016/TTLT-BYT-BQP ngày 30 tháng"
+    },
+    {
+      "node_id": "thông_tư_88_text_1026",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "46 Điều 3, Điều 4 ca Thông tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "46 Điều 3, Điều 4 ca Thông tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_clause_1032",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư liên tch s 16/2016/TTLT-BYT-BQP ngày 30 tháng 6 năm",
+      "after": "Thông tư liên tch số 16/2016/TTLT-BYT-BQP ngày 30 tháng 6 năm"
+    },
+    {
+      "node_id": "thông_tư_88_text_1059",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "điểm h Khoản 1 Điều 2 ca Thng tu s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "điểm h Khoản 1 Điều 2 ca Thng tu số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_1060",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư s 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_1066",
+      "file": "thông_tư_88.json",
+      "damage_form": "só",
+      "before": "(Kèm theo Thông tư só 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "(Kèm theo Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_1258",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư s 106/2025/TT-BQP sửa đổi, bổ sung một số điều",
+      "after": "Thông tư số 106/2025/TT-BQP sửa đổi, bổ sung một số điều"
+    },
+    {
+      "node_id": "thông_tư_88_text_1258",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "sửa đổi, bổ sung một số điều của Thông tư s 105/2023/TT-",
+      "after": "sửa đổi, bổ sung một số điều của Thông tư số 105/2023/TT-"
+    },
+    {
+      "node_id": "thông_tư_88_text_1487",
+      "file": "thông_tư_88.json",
+      "damage_form": "só",
+      "before": "(Kèm theo Thông tư só 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "(Kèm theo Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_1515",
+      "file": "thông_tư_88.json",
+      "damage_form": "s",
+      "before": "Thông tư s 37/2018/TT-BYT ngày 30/11/2018 của Bộ Y t",
+      "after": "Thông tư số 37/2018/TT-BYT ngày 30/11/2018 của Bộ Y t"
+    },
+    {
+      "node_id": "thông_tư_88_text_1532",
+      "file": "thông_tư_88.json",
+      "damage_form": "só",
+      "before": "(Kèm theo Thông tư só 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "(Kèm theo Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_1568",
+      "file": "thông_tư_88.json",
+      "damage_form": "só",
+      "before": "(Kèm theo Thông tư só 105/2023/TT-BQP ngày 06 tháng 12 năm 2023",
+      "after": "(Kèm theo Thông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023"
+    },
+    {
+      "node_id": "thông_tư_88_text_1572",
+      "file": "thông_tư_88.json",
+      "damage_form": "só",
+      "before": "(Kèm theo Thông tư só 106/2025/TT-BQP ngày 30 tháng 9 năm 2025",
+      "after": "(Kèm theo Thông tư số 106/2025/TT-BQP ngày 30 tháng 9 năm 2025"
+    },
+    {
+      "node_id": "thông_tư_88_text_1973",
+      "file": "thông_tư_88.json",
+      "damage_form": "só",
+      "before": "(Kèm theo Thông tư só 106/2025/TT-BQP ngày 30 tháng 9 năm 2025",
+      "after": "(Kèm theo Thông tư số 106/2025/TT-BQP ngày 30 tháng 9 năm 2025"
+    }
+  ]
+}
