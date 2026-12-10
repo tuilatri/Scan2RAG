@@ -1,0 +1,18 @@
+{
+  "pairs": [
+    {
+      "id": "",
+      "question": "",
+      "answer": "",
+      "evidence_span": "",
+      "document_id": "",
+      "page": 0,
+      "fact_family": "",
+      "source_sha256": "",
+      "reviewer": "",
+      "review_date": "",
+      "evidence_checked": false,
+      "split": ""
+    }
+  ]
+}
