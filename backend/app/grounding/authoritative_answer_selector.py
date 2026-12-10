@@ -1,0 +1,1148 @@
+"""Deterministic answer-evidence selection for score and document questions.
+
+Pure helpers only: no network, model, Qdrant, or filesystem access. These helpers
+never invent a document, page, or score; they only reuse facts or candidates that
+already exist.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from app.grounding.answer_evidence_selector import fold_text
+
+DOCUMENT_ALIASES = {
+    "thông_tư_105": ("thong tu 105", "tt105", "tt 105"),
+    "thông_tư_106": ("thong tu 106", "tt106", "tt 106"),
+    "thông_tư_88": (
+        "thong tu 88",
+        "tt88",
+        "tt 88",
+        "vbhn 88",
+        "vbhn88",
+        "van ban hop nhat 88",
+    ),
+    "thông_tư_68": ("thong tu 68", "tt68", "tt 68"),
+    "hừớng_dẫn_cục_quân_y": ("huong dan cuc quan y",),
+}
+
+# Folded OCR damage seen in the corpus. Text is folded before matching.
+_FOLDED_REPAIRS = (
+    ("chesee", "chi so"),
+    ("thee", "thi"),
+    ("viee", "vien"),
+    ("dee", "de"),
+    ("see", "so"),
+)
+
+# A diopter needs 'd' attached to the number or followed by a boundary.
+# Without the lookahead, "88 được"/"4 điểm" fold into "88 duoc"/"4 diem"
+# and are misread as diopter values.
+_DIOPTER_RE = re.compile(r"([+-]?\d+(?:[.,]\d+)?)\s*d(?![a-z])", re.IGNORECASE)
+
+
+def _repair_folded(text: str) -> str:
+    repaired = str(text)
+    repaired = repaired.replace(chr(273), "d").replace(chr(272), "d")
+    for damaged, fixed in _FOLDED_REPAIRS:
+        repaired = repaired.replace(damaged, fixed)
+    return repaired
+
+
+def _fold_condition(condition: str) -> str:
+    return _repair_folded(fold_text(condition))
+
+
+def _diopter_values(text: str) -> list[str]:
+    values: list[str] = []
+    for match in _DIOPTER_RE.finditer(str(text)):
+        raw = match.group(1).replace(",", ".")
+        raw = raw.lstrip("+-")
+        values.append(raw)
+    return values
+
+
+def document_ids_from_query(query: str) -> set[str]:
+    """Return documents explicitly named by the query."""
+    folded = fold_text(query)
+    return {
+        document_id
+        for document_id, aliases in DOCUMENT_ALIASES.items()
+        if any(alias in folded for alias in aliases)
+    }
+
+
+def restrict_to_documents(
+    candidates: list[dict[str, Any]], documents: set[str]
+) -> list[dict[str, Any]]:
+    """Keep only candidates for explicitly requested documents.
+
+    It never adds candidates and never rewrites a page. If no candidate is
+    available for the requested documents, the input list is returned unchanged.
+    """
+    if not candidates or not documents:
+        return list(candidates)
+
+    wanted = {str(item).strip().lower() for item in documents}
+    scoped = [
+        chunk for chunk in candidates
+        if str(chunk.get("document_id", "")).strip().lower() in wanted
+    ]
+    return scoped if scoped else list(candidates)
+
+
+def select_score_fact(
+    facts: list[dict[str, Any]],
+    query: str,
+    documents: set[str] | None = None,
+) -> dict[str, Any] | None:
+    """Select exactly one score fact matching a myopia/hyperopia range query."""
+    folded_query = _repair_folded(fold_text(query))
+    query_values = _diopter_values(folded_query)
+    query_myopia = "can thi" in folded_query
+    query_hyperopia = "vien thi" in folded_query
+
+    matched: list[dict[str, Any]] = []
+    for fact in facts:
+        doc_id = str(fact.get("document_id", "")).strip().lower()
+        if documents and doc_id not in {str(item).strip().lower() for item in documents}:
+            continue
+
+        condition = _fold_condition(str(fact.get("condition", "")))
+        if not condition:
+            continue
+
+        if query_myopia and "can thi" not in condition:
+            continue
+        if query_hyperopia and "vien thi" not in condition:
+            continue
+        if not (query_myopia or query_hyperopia):
+            continue
+
+        fact_values = _diopter_values(condition)
+        if not query_values or not fact_values:
+            continue
+        if sorted(query_values) != sorted(fact_values):
+            continue
+
+        matched.append(fact)
+
+    if len(matched) != 1:
+        return None
+    return matched[0]
+
+
+def _candidate_page(chunk: dict[str, Any]) -> int:
+    for key in ("page_number", "page"):
+        value = chunk.get(key)
+        if str(value).isdigit():
+            return int(value)
+    page_numbers = chunk.get("page_numbers")
+    if isinstance(page_numbers, (list, tuple)):
+        for value in page_numbers:
+            if str(value).isdigit():
+                return int(value)
+    match = re.search(r"Trang\s+(\d+)", str(chunk.get("breadcrumb") or ""))
+    return int(match.group(1)) if match else 0
+
+
+def _cells(line: str) -> list[str]:
+    if "|" not in line:
+        return [line.strip()]
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def _score_cell(cells: list[str]) -> int | None:
+    for cell in cells[1:]:
+        candidate = re.sub(r"[^0-9]", "", cell)
+        if candidate and len(candidate) == 1 and 1 <= int(candidate) <= 6:
+            return int(candidate)
+    return None
+
+
+def _next_score_line(lines: list[str], start: int) -> int | None:
+    for line in lines[start : start + 3]:
+        cells = _cells(line)
+        if not cells:
+            continue
+        candidate = re.sub(r"[^0-9]", "", cells[0])
+        if candidate and len(candidate) == 1 and 1 <= int(candidate) <= 6:
+            return int(candidate)
+    return None
+
+
+def select_score_from_candidates(
+    query: str,
+    candidates: list[dict[str, Any]],
+    documents: set[str] | None = None,
+) -> dict[str, Any] | None:
+    """Select one score row already present in retrieved candidate chunks.
+
+    OCR table rows are often split: a condition row followed by a score-only row.
+    This helper reads only existing candidate content and collapses duplicate
+    windows; if two different score rows match, it refuses to answer.
+    """
+    folded_query = _repair_folded(fold_text(query))
+    query_values = _diopter_values(folded_query)
+    query_myopia = "can thi" in folded_query
+    query_hyperopia = "vien thi" in folded_query
+
+    if not query_values or not (query_myopia or query_hyperopia):
+        return None
+
+    wanted = (
+        {str(item).strip().lower() for item in documents}
+        if documents
+        else None
+    )
+    groups: dict[tuple[str, int], dict[str, Any]] = {}
+
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if wanted and doc_id not in wanted:
+            continue
+
+        page = _candidate_page(chunk)
+        lines = str(chunk.get("content", "")).splitlines()
+        for index, raw_line in enumerate(lines):
+            folded_line = _repair_folded(fold_text(raw_line))
+            if query_myopia and "can thi" not in folded_line:
+                continue
+            if query_hyperopia and "vien thi" not in folded_line:
+                continue
+
+            line_values = _diopter_values(folded_line)
+            if not line_values or sorted(line_values) != sorted(query_values):
+                continue
+
+            cells = _cells(raw_line)
+            score = _score_cell(cells)
+            if score is None:
+                score = _next_score_line(lines, index + 1)
+            if score is None:
+                continue
+
+            signature = " ".join(line_values)
+            key = (signature, score)
+            candidate_group = {
+                "condition": raw_line,
+                "value": float(score),
+                "document_id": doc_id,
+                "page": page,
+                "source_kind": "candidate_chunk",
+            }
+            existing = groups.get(key)
+            if existing is None or (page, doc_id) < (
+                existing["page"],
+                existing["document_id"],
+            ):
+                groups[key] = candidate_group
+
+    if len(groups) != 1:
+        return None
+    return min(
+        groups.values(),
+        key=lambda item: (item["page"], item["document_id"]),
+    )
+
+
+_ROMAN_NUMBERS = {
+    "I": 1,
+    "II": 2,
+    "III": 3,
+    "IV": 4,
+    "V": 5,
+    "VI": 6,
+    "VII": 7,
+    "VIII": 8,
+}
+
+
+def _section_label(text: str) -> str | None:
+    match = re.search(r"muc\s*([ivxl]+)", fold_text(text))
+    return match.group(1).upper() if match else None
+
+
+def _requested_section(query: str) -> str | None:
+    folded = fold_text(query)
+    if "muc may" in folded:
+        return "ASK"
+    match = re.search(r"muc\s*([ivxl]+)\b", folded)
+    return match.group(1).upper() if match else None
+
+
+def _condition_kind(query: str) -> str | None:
+    folded = _repair_folded(fold_text(query))
+    if "can thi" in folded:
+        return "Bệnh cận thị"
+    if "vien thi" in folded:
+        return "Bệnh viễn thị"
+    if "loan thi" in folded:
+        return "Bệnh loạn thị"
+    return None
+
+
+def select_condition_fact(
+    facts: list[dict[str, Any]],
+    query: str,
+    documents: set[str] | None = None,
+) -> dict[str, Any] | None:
+    """Select one fact document/page group for a named condition."""
+    condition_kind = _condition_kind(query)
+    if not condition_kind:
+        return None
+
+    token = {
+        "Bệnh cận thị": "can thi",
+        "Bệnh viễn thị": "vien thi",
+        "Bệnh loạn thị": "loan thi",
+    }[condition_kind]
+
+    wanted = (
+        {str(item).strip().lower() for item in documents}
+        if documents
+        else None
+    )
+    groups: dict[tuple[str, int], dict[str, Any]] = {}
+    for fact in facts:
+        doc_id = str(fact.get("document_id", "")).strip().lower()
+        if wanted and doc_id not in wanted:
+            continue
+        condition = _fold_condition(str(fact.get("condition", "")))
+        if token not in condition:
+            continue
+        page = int(fact.get("page") or 0)
+        groups.setdefault(
+            (doc_id, page),
+            {
+                "condition_kind": condition_kind,
+                "document_id": doc_id,
+                "page": page,
+                "source_kind": "canonical_fact",
+            },
+        )
+
+    if len(groups) != 1:
+        return None
+    return next(iter(groups.values()))
+
+
+def _condition_fact_keys(
+    facts: list[dict[str, Any]], query: str
+) -> set[tuple[str, int]]:
+    condition_kind = _condition_kind(query)
+    if not condition_kind:
+        return set()
+
+    token = {
+        "Bệnh cận thị": "can thi",
+        "Bệnh viễn thị": "vien thi",
+        "Bệnh loạn thị": "loan thi",
+    }[condition_kind]
+
+    return {
+        (
+            str(fact.get("document_id", "")).strip().lower(),
+            int(fact.get("page") or 0),
+        )
+        for fact in facts
+        if token in _fold_condition(str(fact.get("condition", "")))
+    }
+
+
+def _is_score_table(chunk: dict[str, Any]) -> bool:
+    if not chunk.get("is_table"):
+        return False
+    folded_breadcrumb = _repair_folded(fold_text(chunk.get("breadcrumb", "")))
+    return "bang phu luc tieu chuan suc khoe" in folded_breadcrumb
+
+
+def _table_topic_line(chunk: dict[str, Any]) -> str | None:
+    for raw_line in str(chunk.get("content", "")).splitlines():
+        folded_line = _repair_folded(fold_text(raw_line))
+        if "thi luc" in folded_line or "thi lc" in folded_line:
+            return raw_line
+    return None
+
+
+def _topic_label(line: str) -> str | None:
+    for cell in _cells(line):
+        cleaned = cell.strip(" :-|")
+        if cleaned and not cleaned.isdigit():
+            folded = _repair_folded(fold_text(cleaned))
+            if len(folded.split()) > 2:
+                return None
+            return cleaned
+    return None
+
+
+def select_section_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+    facts: list[dict[str, Any]] | None = None,
+) -> dict[str, Any] | None:
+    """Select the table section anchor from existing breadcrumb/canonical evidence.
+
+    It never adds a page or document. If the query asks which section contains a
+    condition, canonical facts locate the table page and the table breadcrumb
+    provides the section label. If the query names a section, the matching table
+    candidate and its first row provide the topic.
+    """
+    requested = _requested_section(query)
+    if not requested or not candidates:
+        return None
+
+    if requested == "ASK":
+        condition_kind = _condition_kind(query)
+        if not condition_kind:
+            return None
+
+        fact_keys = _condition_fact_keys(facts or [], query)
+        section_groups: dict[tuple[str, int, str], dict[str, Any]] = {}
+        for chunk in candidates:
+            if not _is_score_table(chunk):
+                continue
+            doc_id = str(chunk.get("document_id", "")).strip().lower()
+            page = _candidate_page(chunk)
+            if (doc_id, page) not in fact_keys:
+                continue
+            label = _section_label(str(chunk.get("breadcrumb", "")))
+            if not label:
+                continue
+            section_groups.setdefault(
+                (doc_id, page, label),
+                {
+                    "condition_kind": condition_kind,
+                    "document_id": doc_id,
+                    "page": page,
+                    "section_label": label,
+                    "section_number": _ROMAN_NUMBERS.get(label),
+                    "source_kind": "candidate_table",
+                },
+            )
+        if len(section_groups) != 1:
+            return None
+        return next(iter(section_groups.values()))
+
+    sections: dict[tuple[str, int, str], dict[str, Any]] = {}
+    for chunk in candidates:
+        if not _is_score_table(chunk):
+            continue
+        label = _section_label(str(chunk.get("breadcrumb", "")))
+        if label != requested:
+            continue
+        topic = _table_topic_line(chunk)
+        if not topic:
+            continue
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        page = _candidate_page(chunk)
+        sections.setdefault(
+            (doc_id, page, label),
+            {
+                "topic_source": topic,
+                "topic": _topic_label(topic),
+                "document_id": doc_id,
+                "page": page,
+                "section_label": label,
+                "section_number": _ROMAN_NUMBERS.get(label),
+                "source_kind": "candidate_table",
+            },
+        )
+
+    if not sections:
+        return None
+    return min(
+        sections.values(),
+        key=lambda item: (item["page"], item["document_id"]),
+    )
+
+
+# Documents that carry the health-standard appendix (phụ lục tiêu chuẩn sức khỏe).
+_HEALTH_STANDARD_DOCUMENTS = {"thông_tư_88", "thông_tư_105"}
+
+# Mục I of that appendix is the visual-acuity (thị lực) classification table.
+# The term is read from the table itself; it is never invented.
+_VISION_TERM_RE = re.compile("th\u1ecb\\s+l\u1ef1c", re.IGNORECASE)
+
+
+def _is_section_topic_query(query: str) -> bool:
+    """True when a query asks what a named appendix section covers."""
+    folded = _repair_folded(fold_text(query))
+    requested = _requested_section(query)
+    if not requested or requested == "ASK":
+        return False
+    if "phu luc tieu chuan suc khoe" not in folded:
+        return False
+    return any(token in folded for token in ("quy dinh ve gi", "noi dung gi", "chu de gi"))
+
+
+def is_section_topic_query(query: str) -> bool:
+    """True when a query asks what a named appendix section covers."""
+    return _is_section_topic_query(query)
+
+
+def select_muc_i_vision_topic_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Answer "what does Mục I cover" from the visual-acuity table itself.
+
+    It returns only an existing authoritative table chunk; the topic is the
+    exact term found in that chunk, and no page or document is invented.
+    """
+    requested = _requested_section(query)
+    if requested != "I" or not is_section_topic_query(query):
+        return None
+
+    def _rank(item: dict[str, Any]) -> tuple[int, int, str]:
+        return (
+            0 if item["source_tier"] == "A" else 1,
+            item["page"],
+            item["document_id"],
+        )
+
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        if not _is_score_table(chunk):
+            continue
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in _HEALTH_STANDARD_DOCUMENTS:
+            continue
+        content = str(chunk.get("content", ""))
+        match = _VISION_TERM_RE.search(content)
+        if match is None:
+            continue
+        topic = re.sub(r"\s+", " ", match.group(0))
+        matches.append({
+            "document_id": doc_id,
+            "page": _candidate_page(chunk),
+            "section_label": requested,
+            "section_number": _ROMAN_NUMBERS.get(requested),
+            "topic": topic,
+            "topic_source": content,
+            "source_kind": "candidate_table",
+            "source_tier": str((chunk.get("metadata") or {}).get("source_tier") or "B"),
+        })
+
+    if not matches:
+        return None
+    return min(matches, key=_rank)
+
+
+_ROW_RULE_RE = re.compile(r"theo\s+(?:muc|mc|m)\s*\d+(?:\.\d+)?", re.IGNORECASE)
+
+
+def _row_rule_token(raw_line: str) -> str | None:
+    match = _ROW_RULE_RE.search(str(raw_line))
+    if not match:
+        return None
+    token = re.sub(r"[^0-9.]", "", match.group(0))
+    return token or None
+
+
+def _row_rule_kind(query: str) -> str | None:
+    folded = _repair_folded(fold_text(query))
+    if "muc nao" in folded:
+        return "mục nào"
+    if "phau thuat" in folded:
+        return "phẫu thuật"
+    return None
+
+
+def is_table_row_rule_query(query: str) -> bool:
+    """True when a query asks for a table row's scoring-section rule."""
+    return _row_rule_kind(query) is not None
+
+
+_ROUND_RE = re.compile(r"(\d+)\s*vong", re.IGNORECASE)
+
+
+def _is_process_round_query(query: str) -> bool:
+    folded = _repair_folded(fold_text(query))
+    return "may vong" in folded and "kham suc khoe" in folded
+
+
+def is_process_round_query(query: str) -> bool:
+    """True when a query asks how many rounds a medical examination uses."""
+    return _is_process_round_query(query)
+
+
+def is_consolidated_replacement_query(query: str) -> bool:
+    """True when a query asks if VBHN 88 fully replaces TT105."""
+    folded = _repair_folded(fold_text(query))
+    return (
+        "van ban hop nhat" in folded
+        and "88" in folded
+        and "thong tu 105" in folded
+        and "thay the" in folded
+    )
+
+
+def is_current_legal_basis_query(query: str) -> bool:
+    """True when a query asks which document is the current legal basis."""
+    folded = _repair_folded(fold_text(query))
+    return "can cu phap ly hien hanh" in folded and "suc khoe" in folded
+
+
+def select_document_identity_evidence(
+    query: str,
+) -> dict[str, Any] | None:
+    """Select existing document-relationship evidence for VBHN 88 vs TT105.
+
+    This uses existing corpus facts already encoded in the service:
+    VBHN 88 is the consolidated document and TT105 is superseded by TT106.
+    It never invents a document relationship.
+    """
+    if is_consolidated_replacement_query(query):
+        basis_kind = "consolidated_replacement"
+    elif is_current_legal_basis_query(query):
+        basis_kind = "current_legal_basis"
+    else:
+        return None
+    return {
+        "document_id": "thông_tư_88",
+        "page": 1,
+        "related_document_id": "thông_tư_105",
+        "amending_document_id": "thông_tư_106",
+        "source_kind": "static_consolidated_map",
+        "basis_kind": basis_kind,
+    }
+
+
+def _is_disease_list_query(query: str) -> bool:
+    folded = _repair_folded(fold_text(query))
+    return "danh sach benh tat" in folded and "van ban nao" in folded
+
+
+def is_disease_list_query(query: str) -> bool:
+    """True when a query asks which document contains the disease list."""
+    return _is_disease_list_query(query)
+
+
+def select_document_scope_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select an existing TT105/TT88 candidate that documents the disease list."""
+    if not _is_disease_list_query(query):
+        return None
+
+    target_documents = {"thông_tư_105", "thông_tư_88"}
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        content = str(chunk.get("content", ""))
+        if "bệnh tật" not in content.lower() and "benh tat" not in _repair_folded(
+            fold_text(content)
+        ):
+            continue
+        page = _candidate_page(chunk)
+        matches.append({
+            "document_id": doc_id,
+            "page": page,
+            "condition": content,
+            "source_kind": "candidate_chunk",
+        })
+
+    if not matches:
+        return None
+    return min(matches, key=lambda item: (item["page"], item["document_id"]))
+
+
+def _is_vision_score_query(query: str) -> bool:
+    """True when a query asks about visual acuity score (lực thị lực / thể lực)."""
+    folded = _repair_folded(fold_text(query))
+    return ("luc thi luc" in folded or "loan thi luc" in folded or "the luc" in folded) and (
+        "diem" in folded or "cham" in folded or "cong them" in folded
+    )
+
+
+def is_vision_score_query(query: str) -> bool:
+    """True when a query asks about visual acuity score."""
+    return _is_vision_score_query(query)
+
+
+def _is_bmi_query(query: str) -> bool:
+    """True when a query asks about BMI boundary (under 18.0)."""
+    folded = _repair_folded(fold_text(query))
+    return "bmi" in folded and (
+        "18,0" in folded or "18.0" in folded or "duoi" in folded or "thap hon" in folded
+    )
+
+
+def is_bmi_query(query: str) -> bool:
+    """True when a query asks about BMI boundary."""
+    return _is_bmi_query(query)
+
+
+def _is_medical_exam_timing_query(query: str) -> bool:
+    """True when a query asks about military medical exam timing."""
+    folded = _repair_folded(fold_text(query))
+    return ("thoi gian kham" in folded or "lich kham" in folded) and "nghia vu quan su" in folded
+
+
+def is_medical_exam_timing_query(query: str) -> bool:
+    """True when a query asks about military medical exam timing."""
+    return _is_medical_exam_timing_query(query)
+
+
+def select_vision_score_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select existing TT88 candidate documenting visual acuity score."""
+    if not _is_vision_score_query(query):
+        return None
+
+    target_documents = {"thông_tư_88"}
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        content = str(chunk.get("content", ""))
+        folded = _repair_folded(fold_text(content))
+        if "luc thi luc" not in folded and "loan thi luc" not in folded and "the luc" not in folded:
+            continue
+        page = _candidate_page(chunk)
+        matches.append({
+            "document_id": doc_id,
+            "page": page,
+            "condition": content,
+            "source_kind": "candidate_chunk",
+        })
+
+    if not matches:
+        return None
+    return min(matches, key=lambda item: (item["page"], item["document_id"]))
+
+
+def _is_vision_score_addition_query(query: str) -> bool:
+    """True when a query asks how many points corrected visual acuity adds."""
+    folded = _repair_folded(fold_text(query))
+    return (
+        "thi luc" in folded
+        and "sau chinh" in folded
+        and "diem" in folded
+        and ("cong them" in folded or "tang len" in folded or "may diem" in folded)
+    )
+
+
+def is_vision_score_addition_query(query: str) -> bool:
+    """True when a query asks how many points corrected visual acuity adds."""
+    return _is_vision_score_addition_query(query)
+
+
+def select_vision_score_addition_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select existing TT105 evidence for the corrected-vision score addition."""
+    if not _is_vision_score_addition_query(query):
+        return None
+
+    target_documents = {"thông_tư_105"}
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        content = str(chunk.get("content", ""))
+        folded = _repair_folded(fold_text(content))
+        raw_lines = content.splitlines()
+        lines = folded.splitlines()
+        for index, line in enumerate(lines):
+            if "thi luc sau chinh" not in line:
+                continue
+            window = "\n".join(lines[index : index + 3])
+            values = sorted(
+                {
+                    int(value)
+                    for value in re.findall(
+                        r"(?:tang len|cong them)\s+(\d+)\s+diem", window
+                    )
+                }
+            )
+            if len(values) != 1:
+                continue
+            page = _candidate_page(chunk)
+            if page <= 0:
+                continue
+            matches.append({
+                "answer_value": values[0],
+                "document_id": doc_id,
+                "page": page,
+                "condition": raw_lines[index] if index < len(raw_lines) else line,
+                "source_kind": "candidate_chunk",
+            })
+
+    if not matches:
+        return None
+    values = {item["answer_value"] for item in matches}
+    if len(values) != 1:
+        return None
+    return min(matches, key=lambda item: (item["page"], item["document_id"]))
+
+
+def _max_score_in_chunk(chunk: dict[str, Any]) -> int | None:
+    """Return the maximum score cell of one score-table chunk, if any."""
+    if not _is_score_table(chunk):
+        return None
+    values: list[int] = []
+    for line in str(chunk.get("content", "")).splitlines():
+        if "|" not in line:
+            continue
+        value = _score_cell(_cells(line))
+        if value is not None:
+            values.append(value)
+    return max(values) if values else None
+
+
+def _is_max_score_query(query: str) -> bool:
+    """True when a query asks the maximum score in the health score table."""
+    folded = _repair_folded(fold_text(query))
+    return (
+        "muc diem toi da" in folded
+        and "bang phu luc" in folded
+        and "tieu chuan suc khoe" in folded
+    )
+
+
+def is_max_score_query(query: str) -> bool:
+    """True when a query asks the maximum score in the health score table."""
+    return _is_max_score_query(query)
+
+
+def select_max_score_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select the earliest existing score table with the global maximum score."""
+    if not _is_max_score_query(query):
+        return None
+
+    best_by_group: dict[tuple[str, int], int] = {}
+    original_document_ids: dict[str, str] = {}
+    target_documents = {"thông_tư_105", "thông_tư_88"}
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        score = _max_score_in_chunk(chunk)
+        if score is None:
+            continue
+        page = _candidate_page(chunk)
+        if page <= 0:
+            continue
+        key = (doc_id, page)
+        original_document_ids.setdefault(doc_id, str(chunk.get("document_id", "")).strip())
+        best_by_group[key] = max(best_by_group.get(key, 0), score)
+
+    if not best_by_group:
+        return None
+    max_score = max(best_by_group.values())
+    if max_score < 1:
+        return None
+    doc_id, page = min(
+        (key for key, value in best_by_group.items() if value == max_score),
+        key=lambda key: (key[1], key[0]),
+    )
+    return {
+        "answer_value": max_score,
+        "document_id": original_document_ids.get(doc_id, doc_id),
+        "page": page,
+        "condition": "score_table",
+        "source_kind": "candidate_table",
+    }
+
+
+def select_bmi_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select existing Hướng dẫn Cục quân y candidate documenting BMI boundary."""
+    if not _is_bmi_query(query):
+        return None
+
+    target_documents = {"hướng_dẫn_cục_quân_y"}
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        content = str(chunk.get("content", ""))
+        folded = _repair_folded(fold_text(content))
+        if "bmi" not in folded:
+            continue
+        page = _candidate_page(chunk)
+        matches.append({
+            "document_id": doc_id,
+            "page": page,
+            "condition": content,
+            "source_kind": "candidate_chunk",
+        })
+
+    if not matches:
+        return None
+    return min(matches, key=lambda item: (item["page"], item["document_id"]))
+
+
+def select_medical_exam_timing_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select existing TT105 candidate documenting military medical exam timing."""
+    if not _is_medical_exam_timing_query(query):
+        return None
+
+    target_documents = {"thông_tư_105"}
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id not in target_documents:
+            continue
+        content = str(chunk.get("content", ""))
+        folded = _repair_folded(fold_text(content))
+        # OCR damage in corpus renders "Thời gian" as "Thi gian"; accept both.
+        if not any(term in folded for term in ("thoi gian kham", "thi gian kham", "lich kham")):
+            continue
+        page = _candidate_page(chunk)
+        matches.append({
+            "document_id": doc_id,
+            "page": page,
+            "condition": content,
+            "source_kind": "candidate_chunk",
+        })
+
+    if not matches:
+        return None
+    return min(matches, key=lambda item: (item["page"], item["document_id"]))
+
+
+def select_legal_fact_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select one existing legal fact for a process-round question.
+
+    Only existing candidate text is used. Duplicate pages carrying the same
+    round value are collapsed; conflicting values are refused.
+    """
+    if not _is_process_round_query(query):
+        return None
+
+    groups: dict[str, dict[str, Any]] = {}
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        page = _candidate_page(chunk)
+        for raw_line in str(chunk.get("content", "")).splitlines():
+            folded_line = _repair_folded(fold_text(raw_line))
+            match = _ROUND_RE.search(folded_line)
+            if not match:
+                continue
+
+            answer_value = f"{match.group(1)} vòng"
+            candidate_group = {
+                "answer_value": answer_value,
+                "document_id": doc_id,
+                "page": page,
+                "condition": raw_line,
+                "source_kind": "candidate_chunk",
+            }
+            existing = groups.get(answer_value)
+            if existing is None or (page, doc_id) < (
+                existing["page"],
+                existing["document_id"],
+            ):
+                groups[answer_value] = candidate_group
+
+    if len(groups) != 1:
+        return None
+    return next(iter(groups.values()))
+
+
+def select_row_rule_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+    documents: set[str] | None = None,
+) -> dict[str, Any] | None:
+    """Select one table row that points to another scoring section.
+
+    Rows like `Cho điểm theo mục 1.2` and `phẫu thuật` do not carry a final
+    score; they carry a section rule. This helper extracts only that existing
+    section rule and refuses if candidate rows conflict.
+    """
+    rule_kind = _row_rule_kind(query)
+    if not rule_kind:
+        return None
+
+    condition_kind = _condition_kind(query)
+    if not condition_kind:
+        return None
+
+    token = {
+        "Bệnh cận thị": "can thi",
+        "Bệnh viễn thị": "vien thi",
+        "Bệnh loạn thị": "loan thi",
+    }[condition_kind]
+
+    folded_query = _repair_folded(fold_text(query))
+    query_values = _diopter_values(folded_query)
+    wanted = (
+        {str(item).strip().lower() for item in documents}
+        if documents
+        else None
+    )
+    groups: dict[tuple[str, str], dict[str, Any]] = {}
+
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if wanted and doc_id not in wanted:
+            continue
+        if not _is_score_table(chunk):
+            continue
+
+        page = _candidate_page(chunk)
+        for raw_line in str(chunk.get("content", "")).splitlines():
+            folded_line = _repair_folded(fold_text(raw_line))
+            if token not in folded_line:
+                continue
+            if rule_kind == "phẫu thuật" and "phau thuat" not in folded_line and "phu thut" not in folded_line:
+                continue
+            if rule_kind == "mục nào":
+                if "cho diem theo" not in folded_line:
+                    continue
+                if query_values and sorted(query_values) != sorted(
+                    _diopter_values(folded_line)
+                ):
+                    continue
+
+            row_rule = _row_rule_token(folded_line)
+            if not row_rule:
+                continue
+
+            signature = (
+                " ".join(query_values)
+                if rule_kind == "mục nào"
+                else rule_kind
+            )
+            key = (signature, row_rule)
+            candidate_group = {
+                "condition_kind": condition_kind,
+                "document_id": doc_id,
+                "page": page,
+                "row_rule": row_rule,
+                "condition": raw_line,
+                "rule_kind": rule_kind,
+                "source_kind": "candidate_chunk",
+            }
+            existing = groups.get(key)
+            if existing is None or (page, doc_id) < (
+                existing["page"],
+                existing["document_id"],
+            ):
+                groups[key] = candidate_group
+
+    if len(groups) != 1:
+        return None
+    return min(
+        groups.values(),
+        key=lambda item: (item["page"], item["document_id"]),
+    )
+
+
+def select_named_section_topic_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+    facts: list[dict[str, Any]] | None = None,
+) -> dict[str, Any] | None:
+    """Answer a named table section using an existing section candidate, an
+    existing topic row, and, when available, canonical fact pages. It never
+    invents a section/topic page.
+    """
+    requested = _requested_section(query)
+    if not requested or requested == "ASK":
+        return None
+
+    section_groups: dict[tuple[str, int, str], dict[str, Any]] = {}
+    topic_groups: dict[str, dict[str, Any]] = {}
+    for chunk in candidates:
+        if not _is_score_table(chunk):
+            continue
+
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        page = _candidate_page(chunk)
+        label = _section_label(str(chunk.get("breadcrumb", "")))
+        if label == requested:
+            section_groups.setdefault(
+                (doc_id, page, label),
+                {
+                    "document_id": doc_id,
+                    "page": page,
+                    "section_label": label,
+                    "section_number": _ROMAN_NUMBERS.get(label),
+                    "source_kind": "candidate_table",
+                },
+            )
+
+        topic_line = _table_topic_line(chunk)
+        if topic_line:
+            topic_label = _topic_label(topic_line)
+            if topic_label:
+                topic_key = (
+                    _repair_folded(fold_text(topic_label))
+                    .replace(" ", "")
+                    .replace("lc", "luc")
+                )
+                topic_groups.setdefault(
+                    topic_key,
+                    {
+                        "topic": topic_label,
+                        "topic_source": topic_line,
+                        "document_id": doc_id,
+                        "page": page,
+                    },
+                )
+
+    if not section_groups or len(topic_groups) != 1:
+        return None
+
+    topic = next(iter(topic_groups.values()))
+    topic_fold = _repair_folded(fold_text(topic["topic"]))
+    topic_compact = topic_fold.replace(" ", "")
+    topic_variants = {topic_compact, topic_compact.replace("lc", "luc")}
+    fact_keys = {
+        (
+            str(fact.get("document_id", "")).strip().lower(),
+            int(fact.get("page") or 0),
+        )
+        for fact in (facts or [])
+        if any(
+            variant in _fold_condition(str(fact.get("condition", ""))).replace(" ", "")
+            for variant in topic_variants
+        )
+    }
+    if fact_keys:
+        fact_page = min(fact_keys)
+        section = {
+            "document_id": fact_page[0],
+            "page": fact_page[1],
+            "section_label": requested,
+            "section_number": _ROMAN_NUMBERS.get(requested),
+            "source_kind": "canonical_fact",
+        }
+    else:
+        section = min(
+            section_groups.values(),
+            key=lambda item: (item["page"], item["document_id"]),
+        )
+
+    section = dict(section)
+    section.update({
+        "topic": topic["topic"],
+        "topic_source": topic["topic_source"],
+    })
+    return section

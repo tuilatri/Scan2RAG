@@ -17,6 +17,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# Fact ids contain Vietnamese diacritics; a cp932/legacy console must not crash
+# the CLI (the owner batch aborts on a non-zero exit code).
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "data" / "canonical" / "medical_scores.json"
 DECISIONS = ROOT / "data" / "canonical" / "review_decisions.json"

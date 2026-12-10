@@ -1,0 +1,163 @@
+{
+  "source": "data\\exports\\analysis\\P9_CLEAN_CORPUS_SAMPLES_OWNER_REVIEWED_ROUND2_20261208.md",
+  "source_sha256": "9de5548cc7d103bcddc29ea40f3a8d075048c7abd4e4595832c90a31f749016d",
+  "sample_sha256_at_archive": "62650a71762e5fb7a4db1081bfbe3ec58a403f0dd2eb745995e8e7650f058cde",
+  "count": 13,
+  "owner_result_counts": {
+    "OK": 13,
+    "NEEDS CORRECTION": 6,
+    "NEEDS CHECK": 1
+  },
+  "decisions": {
+    "P12-00A": "rule applies to the whole damage class (all matching nodes)",
+    "P12-00B": "citation tails stay in the next node; segmentation unchanged",
+    "P12-00C": "row 18 keeps the OCR number 28/11/2024 (source carries both clauses)",
+    "P12-00D": "row 1 is signature metadata; no rule"
+  },
+  "note": "Owner P9-03 round-2 golden cases. 'correction' rows are the 6 rows the owner marked NEEDS CORRECTION; 'tail' rows are the continuation nodes of those citations (P12-00B); 'regression' rows are owner rows marked OK that guard the new rules.",
+  "cases": [
+    {
+      "id": "thông_tư_105_text_14",
+      "document_id": "thông_tư_105",
+      "page": 1,
+      "source": "Căn cứ Lut Sĩ quan Quân đi nhân dân Vit Nam ngày 21 tháng 12 năm",
+      "expected_after": "Căn cứ Luật Sĩ quan Quân đội nhân dân Việt Nam ngày 21 tháng 12 năm",
+      "owner_target": "Căn cứ Luật Sĩ quan Quân đội nhân dân Việt Nam ngày 21 tháng 12 năm 1999; sửa đổi, bổ sung năm 2008 và năm 2014;",
+      "owner_note": "The previous output still contained `Vit Nam`. Also, the original Thông tư 105 uses the wording `sửa đổi, bổ sung năm 2008 và năm 2014`, not the expanded citation format used in Thông tư 106.",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "correction"
+    },
+    {
+      "id": "thông_tư_105_text_15",
+      "document_id": "thông_tư_105",
+      "page": 1,
+      "source": "1999; Sửa đổi, bổ sung nă 2008 và năm 2014;",
+      "expected_after": "1999; sửa đổi, bổ sung năm 2008 và năm 2014;",
+      "owner_target": "",
+      "owner_note": "tail node of an owner-reviewed citation (source page evidence)",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "tail"
+    },
+    {
+      "id": "thông_tư_105_text_16",
+      "document_id": "thông_tư_105",
+      "page": 1,
+      "source": "Căn cứ Lut Nghĩa vu quân s ngày 19 tháng 6 năm 2015;",
+      "expected_after": "Căn cứ Luật Nghĩa vụ quân sự ngày 19 tháng 6 năm 2015;",
+      "owner_target": "Căn cứ Luật Nghĩa vụ quân sự ngày 19 tháng 6 năm 2015;",
+      "owner_note": "The previous output still contained `vu quân s`. Correct the full legal name to `Nghĩa vụ quân sự`.",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "correction"
+    },
+    {
+      "id": "thông_tư_106_text_12",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "source": "khám sức khỏe cho các đi tung thuc phm vi qun lý của Bộ Quốc phòng",
+      "expected_after": "khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "owner_target": "khám sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng",
+      "owner_note": "Correct. Matches the official wording in the title of Thông tư 106/2025/TT-BQP.",
+      "owner_result": "OK",
+      "kind": "regression"
+    },
+    {
+      "id": "thông_tư_106_text_14",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "source": "Căn cứ Lut Si quan Quân đi nhân dân Vit Nam ngày 21 tháng 12 năm 1999;",
+      "expected_after": "Căn cứ Luật Sĩ quan Quân đội nhân dân Việt Nam ngày 21 tháng 12 năm 1999;",
+      "owner_target": "Căn cứ Luật Sĩ quan Quân đội nhân dân Việt Nam ngày 21 tháng 12 năm 1999;",
+      "owner_note": "The previous corrector output still contained `Si` and `Vit Nam`. Both must be corrected to `Sĩ` and `Việt Nam`.",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "correction"
+    },
+    {
+      "id": "thông_tư_106_text_15",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "source": "Lut Sửa đổi, bổ sung mt s Điều ca Lut Sī quan Quân đi nhân dân Vit",
+      "expected_after": "Luật sửa đổi, bổ sung một số điều của Luật Sĩ quan Quân đội nhân dân Việt",
+      "owner_target": "Luật sửa đổi, bổ sung một số điều của Luật Sĩ quan Quân đội nhân dân Việt Nam",
+      "owner_note": "The previous corrector output still contained OCR errors and incorrect capitalization. Normalize the complete legal title as shown above.",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "correction"
+    },
+    {
+      "id": "thông_tư_106_text_16",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "source": "Nam ngày 03 tháng 6 năm 2008; Lut Sửa đổi, bổ sung mt s Điều ca Lut Sī",
+      "expected_after": "Nam ngày 03 tháng 6 năm 2008; Luật sửa đổi, bổ sung một số điều của Luật Sĩ",
+      "owner_target": "Nam ngày 03 tháng 6 năm 2008; Luật sửa đổi, bổ sung một số điều của Luật Sĩ quan Quân đội nhân dân Việt Nam ngày 27 tháng 11 năm 2014;",
+      "owner_note": "The previous output still contained several OCR errors. The corrected citation is the next legal citation in the opening section of Thông tư 106/2025/TT-BQP.",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "correction"
+    },
+    {
+      "id": "thông_tư_106_text_17",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "source": "b sung mt s Điều ca Lut Sī quan Quân đi nhân dân Vit Nam ngày 28",
+      "expected_after": "bổ sung một số điều của Luật Sĩ quan Quân đội nhân dân Việt Nam ngày 28",
+      "owner_target": "",
+      "owner_note": "tail node of an owner-reviewed citation (source page evidence)",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "tail"
+    },
+    {
+      "id": "thông_tư_106_text_18",
+      "document_id": "thông_tư_106",
+      "page": 1,
+      "source": "tháng11 năm 2024;",
+      "expected_after": "tháng 11 năm 2024;",
+      "owner_target": "",
+      "owner_note": "tail node of an owner-reviewed citation (source page evidence)",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "tail"
+    },
+    {
+      "id": "thông_tư_68_text_13",
+      "document_id": "thông_tư_68",
+      "page": 1,
+      "source": "Căn cứ Lut nghĩa vụ quân sự ngày 19 tháng 6 năm 2015;",
+      "expected_after": "Căn cứ Luật Nghĩa vụ quân sự ngày 19 tháng 6 năm 2015;",
+      "owner_target": "Căn cứ Luật Nghĩa vụ quân sự ngày 19 tháng 6 năm 2015;",
+      "owner_note": "Correct. Preserve the capitalization of `Nghĩa vụ quân sự` as shown in the original document.",
+      "owner_result": "OK",
+      "kind": "regression"
+    },
+    {
+      "id": "thông_tư_68_text_14",
+      "document_id": "thông_tư_68",
+      "page": 1,
+      "source": "Căn cứ Lut Sửa đổi, bổ sung mt s Điều ca 11 Lut v quân s, quc",
+      "expected_after": "Căn cứ Luật sửa đổi, bổ sung một số điều của 11 Luật về quân sự, quốc",
+      "owner_target": "Căn cứ Luật sửa đổi, bổ sung một số điều của 11 Luật về quân sự, quốc phòng ngày 27 tháng 6 năm 2025;",
+      "owner_note": "The previous corrector output was incomplete. It still contained multiple OCR errors. The corrected text above matches the legal citation in Thông tư 68/2025/TT-BQP.",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "correction"
+    },
+    {
+      "id": "thông_tư_68_text_15",
+      "document_id": "thông_tư_68",
+      "page": 1,
+      "source": "phòng ngày 27 tháng 6 năm 2025;",
+      "expected_after": "phòng ngày 27 tháng 6 năm 2025;",
+      "owner_target": "",
+      "owner_note": "tail node of an owner-reviewed citation (source page evidence)",
+      "owner_result": "NEEDS CORRECTION",
+      "kind": "tail"
+    },
+    {
+      "id": "thông_tư_88_text_15",
+      "document_id": "thông_tư_88",
+      "page": 1,
+      "source": "Bộ Quốc phòng, có hiu lc thi hành tù ngày 30 tháng 9 năm 2025.",
+      "expected_after": "Bộ Quốc phòng, có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025.",
+      "owner_target": "Bộ Quốc phòng, có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025.",
+      "owner_note": "Correct. Matches the effective-date statement for Thông tư 106/2025/TT-BQP in the consolidated document.",
+      "owner_result": "OK",
+      "kind": "regression"
+    }
+  ]
+}

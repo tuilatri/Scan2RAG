@@ -158,12 +158,12 @@
   },
   "summary": {
     "total_tables": 111,
-    "total_rectified": 48,
+    "total_rectified": 49,
     "total_rejected": 0,
     "rectified_rate_percent": 100.0,
     "rejected_rate_percent": 0.0,
-    "safeguard_breaches_in_corpus": 57
+    "safeguard_breaches_in_corpus": 56
   },
-  "generated_at": "2026-12-01T11:28:36.623533+00:00",
+  "generated_at": "2026-12-08T12:46:41.987078+00:00",
   "refresh_note": "Mirrored from current processed corpus after table-debt resolution."
 }

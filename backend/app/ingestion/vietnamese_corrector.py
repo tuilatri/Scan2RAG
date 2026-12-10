@@ -14,8 +14,8 @@ from pathlib import Path
 TYPO_MAP = {
     "đnh": "định",
     "gii thích": "giải thích",
-    "mc 1": "mục 1",
-    "mc 2": "mục 2",
+    "mc 1.": "mục 1.",
+    "mc 2.": "mục 2.",
     "lon th": "loạn thị",
     "thềE": "thị",
     "viềE": "viễn",
@@ -59,6 +59,14 @@ _PATTERN = re.compile(
     re.IGNORECASE,
 )
 _LOOKUP = {key.lower(): value for key, value in TYPO_MAP.items()}
+# A truncated "từ" at end-of-text is only safe in this exact legal phrase.
+_TAIL_RE = re.compile(r"\bthi hành t$", re.IGNORECASE)
+
+# P16 (owner decision 2026-12-10): a document reference always reads "số" in
+# Vietnamese legal text; OCR drops the "ố" ("Thông tư s 105/2023", "Nghị định
+# sô 148/2018"). The lookahead keeps the rule on N/YYYY reference numbers only,
+# so a bare "s" elsewhere is never touched. Runs before the numbers are masked.
+_DOC_NUMBER_RE = re.compile(r"(?<![sốSố])(?<!\w)(s|sô|só)(\s+)(?=\d{1,4}/\d{4})")
 
 
 def correct(text: str) -> str:
@@ -74,6 +82,10 @@ def correct(text: str) -> str:
             if updated == text:
                 break
             text = updated
+
+    text = _DOC_NUMBER_RE.sub(lambda match: "số" + match.group(2), text)
+
+    text = _TAIL_RE.sub("thi hành từ", text)
 
     numbers = _NUMBER_RE.findall(text)
     placeholders: list[tuple[str, str]] = []
