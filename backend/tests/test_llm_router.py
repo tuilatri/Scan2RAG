@@ -56,3 +56,54 @@ def test_complex_without_prefer_local_uses_cloud(monkeypatch):
     with patch.object(router, "_call_provider", return_value="cloud answer"):
         result = router.generate("Câu hỏi kiểm tra", "System prompt", complexity="complex")
     assert result["provider"] == "groq_cloud"
+
+
+def test_call_provider_sends_reasoning_effort_when_set():
+    router = ModelRouter()
+    client = Mock()
+    response = Mock()
+    response.choices = [Mock(message=Mock(content="ok"))]
+    client.chat.completions.create = Mock(return_value=response)
+    messages = [{"role": "user", "content": "q"}]
+    assert router._call_provider(client, "m", messages, 0.0, reasoning_effort="none") == "ok"
+    assert client.chat.completions.create.call_args.kwargs["reasoning_effort"] == "none"
+    router._call_provider(client, "m", messages, 0.0)
+    assert "reasoning_effort" not in client.chat.completions.create.call_args.kwargs
+
+
+def test_generate_empty_local_falls_through_to_cloud(monkeypatch):
+    monkeypatch.setenv("PREFER_LOCAL", "true")
+    router = ModelRouter()
+    router.cloud_clients = {"groq": Mock()}
+    calls: list[str | None] = []
+
+    def fake_call(client, model, messages, temperature, reasoning_effort=None):
+        calls.append(reasoning_effort)
+        return "" if len(calls) == 1 else "cloud answer"
+
+    with patch.object(router, "is_local_available", return_value=True), patch.object(
+        router, "_call_provider", side_effect=fake_call
+    ):
+        result = router.generate("Câu hỏi kiểm tra", "System prompt", complexity="simple")
+    assert result["provider"] == "groq_cloud"
+    assert calls[0] == "none"
+
+
+def test_generate_stream_empty_local_falls_through_to_cloud(monkeypatch):
+    monkeypatch.setenv("PREFER_LOCAL", "true")
+    router = ModelRouter()
+    router.cloud_clients = {"groq": Mock()}
+
+    def fake_stream(client, model, messages, temperature, timeout=None, reasoning_effort=None):
+        if reasoning_effort == "none":
+            yield from []
+        else:
+            yield "cloud "
+            yield "answer"
+
+    with patch.object(router, "is_local_available", return_value=True), patch.object(
+        router, "_call_provider_stream", side_effect=fake_stream
+    ):
+        tokens = list(router.generate_stream("Câu hỏi kiểm tra", "System prompt", complexity="simple"))
+    assert "".join(t for t, _m in tokens) == "cloud answer"
+    assert tokens[0][1]["provider"] == "groq_cloud"

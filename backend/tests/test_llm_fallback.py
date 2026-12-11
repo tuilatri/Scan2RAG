@@ -16,7 +16,7 @@ def _router(monkeypatch, *, local_available: bool, fail_providers: set[str]):
     router.cloud_clients = cloud
     calls: list[tuple[object, float | None]] = []
 
-    def fake_stream(client, model, messages, temperature, timeout=None):
+    def fake_stream(client, model, messages, temperature, timeout=None, reasoning_effort=None):
         calls.append((client, timeout))
         provider = next(
             (name for name, value in cloud.items() if value is client),
