@@ -13,6 +13,8 @@ from sentence_transformers import CrossEncoder
 class LegalReranker:
     """Cross-encoder reranker refining top candidate passages for final LLM context."""
 
+    _shared_models: dict[tuple[str, str], CrossEncoder] = {}
+
     def __init__(
         self,
         model_name: str = "BAAI/bge-reranker-base",
@@ -23,7 +25,16 @@ class LegalReranker:
             device = os.getenv("RERANKER_DEVICE", "cpu")
         self.device = device
         self.model_name = model_name
-        self.model = CrossEncoder(model_name, device=self.device)
+
+    @property
+    def model(self) -> CrossEncoder:
+        """Lazy loader; the loaded model is shared process-wide per (name, device)."""
+        key = (self.model_name, self.device)
+        shared = LegalReranker._shared_models.get(key)
+        if shared is None:
+            shared = CrossEncoder(self.model_name, device=self.device)
+            LegalReranker._shared_models[key] = shared
+        return shared
 
     def _linearize_table_for_rerank(self, table_markdown: str, query: str) -> str:
         """Linearize markdown table into natural sentences to optimize Cross-Encoder attention."""

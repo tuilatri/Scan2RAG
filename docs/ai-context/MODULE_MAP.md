@@ -81,7 +81,7 @@
 | File | Lines | Role |
 |---|---:|---|
 | `backend/app/retrieval/hybrid_searcher.py` | 240 | Dense Qdrant + sparse BM25 via RRF; `table_chunks_for(document_id)`; carries `source_tier`/`verification_status`, `superseded_by`/`effective_date` |
-| `backend/app/retrieval/reranker.py` | 110 | Cross-encoder; boosts score tables, and first-window table on location questions |
+| `backend/app/retrieval/reranker.py` | 121 | Cross-encoder; boosts score tables, and first-window table on location questions; model loads lazily and is shared process-wide per (name, device) |
 | `backend/app/retrieval/qdrant_client.py` | 144 | Remote Qdrant client with local disk DEGRADED fallback |
 
 ### `backend/app/canonical/` — Layer-A fact store (pilot)

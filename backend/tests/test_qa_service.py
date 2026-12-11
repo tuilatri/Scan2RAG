@@ -23,7 +23,9 @@ def test_hard_constraint_model_router_offline_resilience():
     router = ModelRouter(local_base_url="http://localhost:9999/v1")
     assert not router.is_local_available(), "Nonexistent port must report unavailable"
 
-    with patch.object(router, "_call_provider", side_effect=Exception("Offline")):
+    with patch.object(router, "is_local_available", return_value=False), patch.object(
+        router, "_call_provider", side_effect=Exception("Offline")
+    ):
         res = router.generate(prompt="Test prompt", system_prompt="Test sys")
         assert "content" in res
         assert res["provider"] == "deterministic_offline"
