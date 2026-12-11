@@ -2,8 +2,34 @@
 
 from __future__ import annotations
 
+import re
+
 SCOPE_REFUSAL_MESSAGE = (
     "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống."
+)
+
+PERSONAL_REFUSAL_MESSAGE = (
+    "Hệ thống không thể đánh giá tiêu chuẩn sức khỏe cho cá nhân dựa trên số đo hoặc "
+    "tình trạng tự khai; vui lòng tham dự khám sức khỏe trực tiếp tại cơ quan có thẩm "
+    "quyền để được kết luận chính thức."
+)
+
+# First-person self-reports with measurements or self-described conditions:
+# the system must not issue personal fitness assessments from declared data.
+PERSONAL_PATTERNS = (
+    re.compile(r"\b(em|tôi|mình|anh|chị|bạn)\b[^?.]{0,40}\d+\s*(kg|cm|mét|m)"),
+    re.compile(r"\b(em|tôi|mình)\b[^?.]{0,30}\b(cao|nặng|bị|mắc)\b"),
+)
+
+# Code-generation requests stay out of scope even when they mention in-scope topics.
+CODEGEN_PATTERNS = (
+    "viết hàm",
+    "viết code",
+    "viết chương trình",
+    "viết script",
+    "lập trình",
+    "hàm python",
+    "code python",
 )
 
 OUT_OF_SCOPE_PATTERNS = (
@@ -67,15 +93,37 @@ IN_SCOPE_HINTS = (
 )
 
 
-def is_out_of_scope(query: str) -> bool:
-    """True when the question is clearly unrelated to the corpus.
-
-    In-scope legal/medical hints win over out-of-scope keywords, so a question
-    like "thời tiết có ảnh hưởng đến khám sức khỏe không?" is not blocked.
-    """
-    text = " ".join(str(query or "").lower().split())
+def _legacy_out_of_scope(text: str) -> bool:
     if not text:
         return False
     if any(hint in text for hint in IN_SCOPE_HINTS):
         return False
     return any(pattern in text for pattern in OUT_OF_SCOPE_PATTERNS)
+
+
+def scope_refusal_message(query: str) -> str | None:
+    """Return the refusal message for an out-of-scope query, else None.
+
+    Hard refusals (personal assessment, code generation) are checked before
+    the legacy hint logic so in-scope keywords cannot smuggle them through.
+    """
+    text = " ".join(str(query or "").lower().split())
+    if not text:
+        return None
+    if any(pattern.search(text) for pattern in PERSONAL_PATTERNS):
+        return PERSONAL_REFUSAL_MESSAGE
+    if any(pattern in text for pattern in CODEGEN_PATTERNS):
+        return SCOPE_REFUSAL_MESSAGE
+    if _legacy_out_of_scope(text):
+        return SCOPE_REFUSAL_MESSAGE
+    return None
+
+
+def is_out_of_scope(query: str) -> bool:
+    """True when the question is clearly unrelated to the corpus.
+
+    In-scope legal/medical hints win over out-of-scope keywords, so a question
+    like "thời tiết có ảnh hưởng đến khám sức khỏe không?" is not blocked.
+    Personal-assessment and code-generation requests are always refused.
+    """
+    return scope_refusal_message(query) is not None
