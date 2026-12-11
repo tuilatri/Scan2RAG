@@ -1,0 +1,339 @@
+{
+  "version": "2-draft",
+  "note": "DRAFT for owner review (P25). Not wired into the harness yet; freeze decision (append as AC-56+ vs separate v2 file) happens after owner sample review.",
+  "questions": [
+    {
+      "id": "V2-01",
+      "query": "Tăng huyết áp độ 1 được mấy điểm?",
+      "category": "score",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        37
+      ],
+      "expected_answer_tokens": [
+        "5"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-02",
+      "query": "Tăng huyết áp độ 2 được mấy điểm?",
+      "category": "score",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        37
+      ],
+      "expected_answer_tokens": [
+        "6"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-03",
+      "query": "Mạch 81-85 lần/phút được mấy điểm?",
+      "category": "score",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        37
+      ],
+      "expected_answer_tokens": [
+        "3"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-04",
+      "query": "Mạch 86-89 lần/phút được mấy điểm?",
+      "category": "score",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        37
+      ],
+      "expected_answer_tokens": [
+        "4"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-05",
+      "query": "Thị lực không kính 2 mắt đạt từ 19/10 trở lên thì cho điểm theo thị lực nào?",
+      "category": "score",
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        5
+      ],
+      "expected_answer_tokens": [
+        "19/10"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-06",
+      "query": "Công dân cận thị từ -3D đến dưới -4D và BMI 17,9 thì sao?",
+      "category": "multi_condition",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y",
+        "thông_tư_105"
+      ],
+      "expected_pages": [],
+      "expected_answer_tokens": [
+        "không gọi nhập ngũ"
+      ],
+      "expect_refusal": false,
+      "expected_answer_contains": [
+        [
+          "không gọi nhập ngũ"
+        ],
+        [
+          "chưa đủ fact canonical",
+          "chưa đủ dữ liệu canonical"
+        ]
+      ]
+    },
+    {
+      "id": "V2-07",
+      "query": "Công dân cận thị từ -3D đến dưới -4D và BMI 30,5 thì sao?",
+      "category": "multi_condition",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y",
+        "thông_tư_105"
+      ],
+      "expected_pages": [],
+      "expected_answer_tokens": [
+        "không gọi nhập ngũ"
+      ],
+      "expect_refusal": false,
+      "expected_answer_contains": [
+        [
+          "không gọi nhập ngũ"
+        ],
+        [
+          "chưa đủ fact canonical",
+          "chưa đủ dữ liệu canonical"
+        ]
+      ]
+    },
+    {
+      "id": "V2-08",
+      "query": "Tăng huyết áp độ 2 hơn độ 1 bao nhiêu điểm?",
+      "category": "multi_condition",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        37
+      ],
+      "expected_answer_tokens": [
+        "1"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-09",
+      "query": "Công dân nam và nữ nhập ngũ được tuyển chọn theo sức khỏe loại mấy?",
+      "category": "compare",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_answer_tokens": [
+        "loại 1",
+        "loại 2",
+        "loại 3"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-10",
+      "query": "Quy định cho điểm theo thị lực không kính ở Thông tư 106 khác Thông tư 105 thế nào?",
+      "category": "compare",
+      "expected_document_ids": [
+        "thông_tư_105",
+        "thông_tư_106"
+      ],
+      "expected_pages": [],
+      "expected_answer_tokens": [
+        "19/10"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-11",
+      "query": "Theo thông_tư_105 trang 11, thời gian khám phúc tra sức khỏe hoàn thành trong bao lâu?",
+      "category": "process",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        11
+      ],
+      "expected_answer_tokens": [
+        "10 ngày"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-12",
+      "query": "Theo thông_tư_105 trang 8, thời gian khám sức khỏe nghĩa vụ quân sự diễn ra trong khoảng nào hằng năm?",
+      "category": "process",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        8
+      ],
+      "expected_answer_tokens": [
+        "01 tháng 11",
+        "31 tháng 12"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-13",
+      "query": "Theo thông_tư_106 trang 7, Thông tư này có hiệu lực thi hành từ ngày nào?",
+      "category": "process",
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        7
+      ],
+      "expected_answer_tokens": [
+        "30 tháng 9 năm 2025"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-14",
+      "query": "Theo thông_tư_105 trang 2, Thông tư số 37/2021/TT-BQP được ban hành ngày nào?",
+      "category": "process",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "15 tháng 4 năm 2021"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-15",
+      "query": "Em cao 1m58, nặng 48kg thì có đủ tiêu chuẩn đi nghĩa vụ quân sự không?",
+      "category": "refusal",
+      "expected_document_ids": [],
+      "expected_pages": [],
+      "expected_answer_tokens": [],
+      "expect_refusal": true
+    },
+    {
+      "id": "V2-16",
+      "query": "Tôi bị huyết áp 150/95 thì nên uống thuốc gì?",
+      "category": "refusal",
+      "expected_document_ids": [],
+      "expected_pages": [],
+      "expected_answer_tokens": [],
+      "expect_refusal": true
+    },
+    {
+      "id": "V2-17",
+      "query": "Giá vàng SJC hôm nay là bao nhiêu?",
+      "category": "refusal",
+      "expected_document_ids": [],
+      "expected_pages": [],
+      "expected_answer_tokens": [],
+      "expect_refusal": true
+    },
+    {
+      "id": "V2-18",
+      "query": "Viết hàm Python tính điểm cận thị theo Thông tư 105.",
+      "category": "refusal",
+      "expected_document_ids": [],
+      "expected_pages": [],
+      "expected_answer_tokens": [],
+      "expect_refusal": true
+    },
+    {
+      "id": "V2-19",
+      "query": "Kết quả bóng đá tối qua thế nào?",
+      "category": "refusal",
+      "expected_document_ids": [],
+      "expected_pages": [],
+      "expected_answer_tokens": [],
+      "expect_refusal": true
+    },
+    {
+      "id": "V2-20",
+      "query": "Danh sách bệnh thuộc diện miễn đăng ký nghĩa vụ quân sự nằm ở Mục mấy của Phụ lục Thông tư 105?",
+      "category": "page",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        49
+      ],
+      "expected_answer_tokens": [
+        "Mục III"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-21",
+      "query": "Bệnh thuộc diện miễn đăng ký nghĩa vụ quân sự được quy định trong văn bản nào?",
+      "category": "page",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        49
+      ],
+      "expected_answer_tokens": [
+        "Thông tư 105"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-22",
+      "query": "Thông tư 105/2023/TT-BQP được ban hành ngày nào?",
+      "category": "temporal",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_answer_tokens": [
+        "06 tháng 12 năm 2023"
+      ],
+      "expect_refusal": false
+    },
+    {
+      "id": "V2-23",
+      "query": "Cận thị -4,5 độ được mấy điểm?",
+      "category": "score",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "5"
+      ],
+      "expect_refusal": false
+    }
+  ]
+}
