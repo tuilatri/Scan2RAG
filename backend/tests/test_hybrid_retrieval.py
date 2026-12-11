@@ -120,3 +120,18 @@ def test_hard_constraint_reranker_sorting():
     assert "rerank_score" in reranked[1]
     assert reranked[0]["rerank_score"] >= reranked[1]["rerank_score"], "Results must be sorted descending"
     assert reranked[0]["id"] == "relevant", f"Expected relevant chunk at Top 1, got {reranked[0]['id']}"
+
+
+def test_reranker_instances_share_the_loaded_model():
+    """Instances must reuse one process-wide loaded model (suite-speed invariant)."""
+    other = LegalReranker()
+    assert other.model is LegalReranker().model
+
+
+def test_bm25_instances_share_the_loaded_index():
+    """Instances must reuse one process-wide loaded BM25 index (suite-speed invariant)."""
+    first = LegalBM25Searcher()
+    second = LegalBM25Searcher()
+    assert first.load() is True
+    assert second.load() is True
+    assert second.bm25 is first.bm25

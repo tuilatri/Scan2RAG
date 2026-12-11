@@ -35,6 +35,8 @@ class LegalBM25Searcher:
         re.UNICODE
     )
 
+    _shared_loaded: dict[tuple[str, int, int], tuple[list[dict[str, Any]], list[list[str]], BM25Okapi]] = {}
+
     def __init__(self, index_path: str | Path = BM25_INDEX):
         self.index_path = Path(index_path)
         self.bm25: BM25Okapi | None = None
@@ -93,10 +95,15 @@ class LegalBM25Searcher:
             raise
 
     def load(self, path: str = None) -> bool:
-        """Load BM25 index from safe JSON on disk if exists."""
+        """Load BM25 index from safe JSON on disk if exists (shared process-wide per path)."""
         load_path = Path(path) if path else self.index_path
         if not load_path.exists():
             return False
+        cache_key = (str(load_path.resolve()), load_path.stat().st_mtime_ns, load_path.stat().st_size)
+        cached = LegalBM25Searcher._shared_loaded.get(cache_key)
+        if cached is not None:
+            self.corpus_chunks, self._tokenized_corpus, self.bm25 = cached
+            return True
         try:
             with open(load_path, encoding="utf-8") as f:
                 data = json.load(f)
@@ -105,6 +112,9 @@ class LegalBM25Searcher:
             if not self.corpus_chunks or not self._tokenized_corpus:
                 return False
             self.bm25 = BM25Okapi(self._tokenized_corpus)
+            LegalBM25Searcher._shared_loaded[cache_key] = (
+                self.corpus_chunks, self._tokenized_corpus, self.bm25,
+            )
             return True
         except Exception:
             self.corpus_chunks = []

@@ -12,6 +12,8 @@ from sentence_transformers import SentenceTransformer
 class LegalEmbedder:
     """Embedding generator enforcing prefix rules and L2 normalization."""
 
+    _shared_models: dict[tuple[str, str], SentenceTransformer] = {}
+
     def __init__(self, model_name: str = "intfloat/multilingual-e5-small", device: str | None = None):
         self.model_name = model_name
         # Respect EMBEDDER_DEVICE env or default to CPU to protect GPU VRAM for LM Studio (KNOWN_TRAPS #1)
@@ -20,10 +22,13 @@ class LegalEmbedder:
 
     @property
     def model(self) -> SentenceTransformer:
-        """Lazy loader for embedding model."""
-        if self._model is None:
-            self._model = SentenceTransformer(self.model_name, device=self.device)
-        return self._model
+        """Lazy loader; the loaded model is shared process-wide per (name, device)."""
+        key = (self.model_name, self.device)
+        shared = LegalEmbedder._shared_models.get(key)
+        if shared is None:
+            shared = SentenceTransformer(self.model_name, device=self.device)
+            LegalEmbedder._shared_models[key] = shared
+        return shared
 
     def embed_text(self, text: str, is_query: bool = False) -> list[float]:
         """Embed a single text string."""

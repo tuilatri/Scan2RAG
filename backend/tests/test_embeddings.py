@@ -49,3 +49,9 @@ def test_hard_constraint_prefix_discrimination(embedder):
     cos_sim = np.dot(vec_passage, vec_query)
     # The two vectors should be highly similar but NOT identical due to 'passage: ' vs 'query: ' prefix
     assert cos_sim < 0.999, "Prefix 'passage: ' and 'query: ' must produce distinct embeddings"
+
+
+def test_embedder_instances_share_the_loaded_model(embedder):
+    """Instances must reuse one process-wide loaded model (suite-speed invariant)."""
+    other = LegalEmbedder(model_name="intfloat/multilingual-e5-small")
+    assert other.model is embedder.model
