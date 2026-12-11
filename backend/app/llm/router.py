@@ -135,13 +135,23 @@ class ModelRouter:
 
         return "simple"
 
-    def _call_provider(self, client: OpenAI, model: str, messages: list[dict[str, str]], temperature: float) -> str:
-        response = client.chat.completions.create(
-            model=model,
-            messages=messages,
-            temperature=temperature,
-            max_tokens=800,
-        )
+    def _call_provider(
+        self,
+        client: OpenAI,
+        model: str,
+        messages: list[dict[str, str]],
+        temperature: float,
+        reasoning_effort: str | None = None,
+    ) -> str:
+        options: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": 800,
+        }
+        if reasoning_effort is not None:
+            options["reasoning_effort"] = reasoning_effort
+        response = client.chat.completions.create(**options)
         return response.choices[0].message.content or ""
 
     def _call_provider_stream(
@@ -151,6 +161,7 @@ class ModelRouter:
         messages: list[dict[str, str]],
         temperature: float,
         timeout: float | None = None,
+        reasoning_effort: str | None = None,
     ) -> Any:
         options: dict[str, Any] = {
             "model": model,
@@ -161,6 +172,8 @@ class ModelRouter:
         }
         if timeout is not None:
             options["timeout"] = timeout
+        if reasoning_effort is not None:
+            options["reasoning_effort"] = reasoning_effort
         response = client.chat.completions.create(**options)
         for chunk in response:
             if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
@@ -183,9 +196,18 @@ class ModelRouter:
         if (complexity == "simple" or self.prefer_local) and self.is_local_available():
             try:
                 meta = {"provider": "lm_studio_local", "model": self.local_model, "complexity": complexity}
-                for tok in self._call_provider_stream(self.local_client, self.local_model, messages, temperature):
+                produced = False
+                for tok in self._call_provider_stream(
+                    self.local_client,
+                    self.local_model,
+                    messages,
+                    temperature,
+                    reasoning_effort="none",
+                ):
+                    produced = True
                     yield tok, meta
-                return
+                if produced:
+                    return
             except Exception:
                 pass  # Fall through to cloud
 
@@ -206,11 +228,14 @@ class ModelRouter:
                         "complexity": complexity,
                         "stage": "cloud_failed" if index > 0 else None,
                     }
+                    produced = False
                     for tok in self._call_provider_stream(
                         client, cfg["model"], messages, temperature, timeout=self.cloud_timeout
                     ):
+                        produced = True
                         yield tok, meta
-                    return
+                    if produced:
+                        return
                 except Exception:
                     if index == 0 and self.is_local_available():
                         try:
@@ -220,11 +245,18 @@ class ModelRouter:
                                 "complexity": complexity,
                                 "stage": "local_fallback",
                             }
+                            produced = False
                             for tok in self._call_provider_stream(
-                                self.local_client, self.local_model, messages, temperature
+                                self.local_client,
+                                self.local_model,
+                                messages,
+                                temperature,
+                                reasoning_effort="none",
                             ):
+                                produced = True
                                 yield tok, meta
-                            return
+                            if produced:
+                                return
                         except Exception:
                             pass
                     continue  # Try next cloud provider
@@ -238,9 +270,18 @@ class ModelRouter:
                     "complexity": complexity,
                     "stage": "local_fallback",
                 }
-                for tok in self._call_provider_stream(self.local_client, self.local_model, messages, temperature):
+                produced = False
+                for tok in self._call_provider_stream(
+                    self.local_client,
+                    self.local_model,
+                    messages,
+                    temperature,
+                    reasoning_effort="none",
+                ):
+                    produced = True
                     yield tok, meta
-                return
+                if produced:
+                    return
             except Exception:
                 pass
 
@@ -279,13 +320,20 @@ class ModelRouter:
         # 1. Local attempt for simple queries
         if (complexity == "simple" or self.prefer_local) and self.is_local_available():
             try:
-                content = self._call_provider(self.local_client, self.local_model, messages, temperature)
-                return {
-                    "content": content,
-                    "provider": "lm_studio_local",
-                    "model": self.local_model,
-                    "complexity": complexity,
-                }
+                content = self._call_provider(
+                    self.local_client,
+                    self.local_model,
+                    messages,
+                    temperature,
+                    reasoning_effort="none",
+                )
+                if content:
+                    return {
+                        "content": content,
+                        "provider": "lm_studio_local",
+                        "model": self.local_model,
+                        "complexity": complexity,
+                    }
             except Exception:
                 pass  # Fall through to cloud
 
@@ -301,25 +349,33 @@ class ModelRouter:
             if client and cfg and cfg["model"]:
                 try:
                     content = self._call_provider(client, cfg["model"], messages, temperature)
-                    return {
-                        "content": content,
-                        "provider": f"{provider}_cloud",
-                        "model": cfg["model"],
-                        "complexity": complexity,
-                    }
+                    if content:
+                        return {
+                            "content": content,
+                            "provider": f"{provider}_cloud",
+                            "model": cfg["model"],
+                            "complexity": complexity,
+                        }
                 except Exception:
                     continue  # Try next cloud provider
 
         # 3. If cloud fails but local LM Studio is available, try local even for complex queries
         if self.is_local_available():
             try:
-                content = self._call_provider(self.local_client, self.local_model, messages, temperature)
-                return {
-                    "content": content,
-                    "provider": "lm_studio_local",
-                    "model": self.local_model,
-                    "complexity": complexity,
-                }
+                content = self._call_provider(
+                    self.local_client,
+                    self.local_model,
+                    messages,
+                    temperature,
+                    reasoning_effort="none",
+                )
+                if content:
+                    return {
+                        "content": content,
+                        "provider": "lm_studio_local",
+                        "model": self.local_model,
+                        "complexity": complexity,
+                    }
             except Exception:
                 pass
 
