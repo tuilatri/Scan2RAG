@@ -68,3 +68,15 @@ def test_exact_match_normalizes() -> None:
     assert evaluator.exact_match("Ngày 30 Tháng 9 Năm 2025", "ngày 30 tháng 9 năm 2025") is True
     assert evaluator.exact_match("ngày 30/9/2025", "ngày 30 tháng 9 năm 2025") is False
     assert evaluator.exact_match("3", "4") is False
+
+
+MERGE = REPO_ROOT / "scripts/finetune/merge_and_convert.py"
+
+
+def test_convert_commands_are_deterministic() -> None:
+    merger = _load(MERGE, "merge_and_convert")
+    convert_cmd = merger.build_convert_command("convert.py", "model_dir", "out.gguf", "bf16")
+    assert convert_cmd[:2] == [sys.executable, "convert.py"]
+    assert "model_dir" in convert_cmd and "--outfile" in convert_cmd and "out.gguf" in convert_cmd
+    quantize_cmd = merger.build_quantize_command("llama-quantize.exe", "in.gguf", "out-q4.gguf", "Q4_K_M")
+    assert quantize_cmd == ["llama-quantize.exe", "in.gguf", "out-q4.gguf", "Q4_K_M"]
