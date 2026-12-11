@@ -32,7 +32,7 @@ DEFAULT_APPROVED = ROOT / "drafts/p18/exports/owner_qa_pairs_approved.json"
 
 HEADER = """# P18 QA review — {family}
 
-> Agent SINH candidate từ fact authoritative + corpus thật. Owner tick `[ ]` → `[x]`, sửa text ngay trong block nếu cần, rồi điền 3 dòng bên dưới. **Chỉ dòng `[x]` được export.**
+> Agent SINH candidate từ {source_note}. Owner tick `[ ]` → `[x]`, sửa text ngay trong block nếu cần, rồi điền 3 dòng bên dưới. **Chỉ dòng `[x]` được export.**
 
 ## Owner sign-off
 - Reviewer:
@@ -157,8 +157,10 @@ def mine_candidates(records: list[dict[str, Any]], tier: int, exclude_qa: set[st
     """Mine QA candidates directly from corpus table rows (P20).
 
     A row qualifies when its last cell is the score; the row line itself is the
-    verbatim evidence span. Tier 1 is strict (2-3 cells, no zero-padded score);
-    Tier 2 also allows 4 cells and normalises zero-padded scores.
+    verbatim evidence span. Tier 1 is strict (2-3 cells); Tier 2 also allows
+    4 cells. Zero-padded scores are always excluded: in this corpus they are
+    quantity/index cells, not scores, and their normalised answer would not
+    appear in the span tokens.
     """
     max_cells = 3 if tier == 1 else 4
     mined: list[dict[str, Any]] = []
@@ -177,7 +179,7 @@ def mine_candidates(records: list[dict[str, Any]], tier: int, exclude_qa: set[st
             cells = [cell.strip() for cell in line.strip("|").split("|")]
             if not 2 <= len(cells) <= max_cells or not _SCORE_RE.fullmatch(cells[-1]):
                 continue
-            if tier == 1 and _PADDED_RE.fullmatch(cells[-1]):
+            if _PADDED_RE.fullmatch(cells[-1]):
                 continue
             score = int(cells[-1])
             if not 0 <= score <= 6:
@@ -186,6 +188,8 @@ def mine_candidates(records: list[dict[str, Any]], tier: int, exclude_qa: set[st
             if len(condition) < 8 or sum(1 for ch in condition if ch.isalpha()) < 4:
                 continue
             answer = str(score)
+            if not validator.tokens(answer) <= validator.tokens(line):
+                continue
             question = f"Theo {doc} trang {page}, {condition} được mấy điểm?"
             pair_key = f"{question}|{answer}"
             if exclude_spans and line in exclude_spans:
@@ -206,6 +210,8 @@ def mine_candidates(records: list[dict[str, Any]], tier: int, exclude_qa: set[st
 def select_held_out(candidates: list[dict[str, Any]], approved_pages: set[tuple[str, int]],
                     target: int = 100) -> set[str]:
     """Pick whole records for held_out until ~target rows, skipping approved pages."""
+    if target <= 0:
+        return set()
     counts: collections.Counter[str] = collections.Counter()
     pages_by_sha: dict[str, set[tuple[str, int]]] = {}
     for cand in candidates:
@@ -230,10 +236,11 @@ def split_for_rows(family: str, sha: str, held_out_shas: set[str]) -> str:
 
 
 def build_rows_review_md(candidates: list[dict[str, Any]], held_out_shas: set[str],
-                         limit: int, offset: int = 0) -> str:
+                         limit: int, offset: int = 0, id_prefix: str = "P20-ROWS",
+                         id_base: int = 0) -> str:
     blocks = [
         _block(
-            f"P20-ROWS-{offset + index + 1:03d}", cand["question"], cand["answer"], cand["span"],
+            f"{id_prefix}-{id_base + index + 1:03d}", cand["question"], cand["answer"], cand["span"],
             cand["doc"], cand["page"], cand["family"], cand["sha"],
             split_for_rows(cand["family"], cand["sha"], held_out_shas),
         )
@@ -256,7 +263,11 @@ def _block(pid: str, question: str, answer: str, span: str, doc: str, page: int,
 
 def build_review_md(facts: list[dict[str, Any]], corpus_texts: list[str],
                     acceptance: list[dict[str, Any]], family: str, limit: int,
-                    offset: int = 0) -> str:
+                    offset: int = 0, *, include_needs_human: bool = False,
+                    exclude_qa: set[str] | None = None, exclude_spans: set[str] | None = None,
+                    approved_split_by_sha: dict[str, str] | None = None,
+                    prefix: str = "P18", id_base: int = 0,
+                    source_note: str = "fact authoritative + corpus thật") -> str:
     validator = _validator()
     blocks: list[str] = []
     emitted = 0
@@ -264,7 +275,9 @@ def build_review_md(facts: list[dict[str, Any]], corpus_texts: list[str],
     for fact in facts:
         if len(blocks) >= limit:
             break
-        if fact.get("authoritative") is not True:
+        if fact.get("authoritative") is not True and not (
+            include_needs_human and fact.get("needs_human") is True
+        ):
             continue
         if family != "all" and fact_family(fact) != family:
             continue
@@ -272,12 +285,16 @@ def build_review_md(facts: list[dict[str, Any]], corpus_texts: list[str],
         span = evidence_line(str(fact.get("raw_row") or ""), corpus_texts, answer, validator)
         if span is None:
             continue
+        if exclude_spans and span in exclude_spans:
+            continue
         question = question_for(fact)
         doc = str(fact.get("document_id") or "")
         page = int(fact.get("page") or 0)
         if _leaks(question, answer, doc, page, acceptance, validator):
             continue
         pair_key = f"{question}|{answer}"
+        if exclude_qa and pair_key in exclude_qa:
+            continue
         if pair_key in seen:
             continue
         seen.add(pair_key)
@@ -286,13 +303,18 @@ def build_review_md(facts: list[dict[str, Any]], corpus_texts: list[str],
             emitted += 1
             continue
         actual_family = fact_family(fact)
+        split = split_for(actual_family, sha)
+        if approved_split_by_sha and sha in approved_split_by_sha:
+            split = approved_split_by_sha[sha]
         blocks.append(_block(
-            f"P18-{family.upper()}-{emitted + 1:03d}", question, answer, span,
-            doc, page, actual_family, sha, split_for(actual_family, sha),
+            f"{prefix}-{family.upper()}-{id_base + emitted + 1:03d}", question, answer, span,
+            doc, page, actual_family, sha, split,
         ))
         emitted += 1
     generated_at = datetime.now(timezone.utc).isoformat()
-    return HEADER.format(family=family, generated_at=generated_at, count=len(blocks)) + "\n".join(blocks)
+    return HEADER.format(
+        family=family, generated_at=generated_at, count=len(blocks), source_note=source_note
+    ) + "\n".join(blocks)
 
 
 def _load_acceptance(path: Path) -> list[dict[str, Any]]:
@@ -303,8 +325,8 @@ def _load_acceptance(path: Path) -> list[dict[str, Any]]:
 def _load_excluded(sheets_dir: Path, approved_path: Path) -> tuple[set[str], set[tuple[str, int]], set[str]]:
     excluded: set[str] = set()
     excluded_spans: set[str] = set()
-    for sheet in sorted(sheets_dir.glob("P18_QA_PAIR_REVIEW*.md")):
-        blocks = re.split(r"^## P18-", sheet.read_text(encoding="utf-8"), flags=re.MULTILINE)
+    for sheet in sorted(sheets_dir.glob("*QA_PAIR_REVIEW*.md")):
+        blocks = re.split(r"^## P\d+-", sheet.read_text(encoding="utf-8"), flags=re.MULTILINE)
         for block in blocks[1:]:
             question = re.search(r"^- Câu hỏi: (.*)$", block, re.MULTILINE)
             answer = re.search(r"^- Đáp án: (.*)$", block, re.MULTILINE)
@@ -320,6 +342,15 @@ def _load_excluded(sheets_dir: Path, approved_path: Path) -> tuple[set[str], set
             excluded_spans.add(str(pair["evidence_span"]).strip())
             approved_pages.add((str(pair["document_id"]), int(pair["page"])))
     return excluded, approved_pages, excluded_spans
+
+
+def _approved_split_map(approved_path: Path) -> dict[str, str]:
+    if not approved_path.exists():
+        return {}
+    votes: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    for pair in json.loads(approved_path.read_text(encoding="utf-8")).get("pairs", []):
+        votes[str(pair["source_sha256"])][str(pair["split"])] += 1
+    return {sha: counter.most_common(1)[0][0] for sha, counter in votes.items()}
 
 
 def write_atomic(path: Path, text: str) -> None:
@@ -352,6 +383,16 @@ def main() -> int:
     parser.add_argument("--records", default=str(DEFAULT_CORPUS))
     parser.add_argument("--sheets-dir", default=str(DEFAULT_SHEETS_DIR))
     parser.add_argument("--approved", default=str(DEFAULT_APPROVED))
+    parser.add_argument("--include-needs-human", action="store_true",
+                        help="facts mode: also accept needs_human facts (P21)")
+    parser.add_argument("--exclude-approved", action="store_true",
+                        help="facts mode: exclude pairs/spans already delivered or approved")
+    parser.add_argument("--prefix", default="P18", help="block ID prefix for facts mode (e.g. P21)")
+    parser.add_argument("--id-prefix", default="P20-ROWS", help="block ID prefix for rows mode")
+    parser.add_argument("--id-base", type=int, default=0,
+                        help="ID numbering base when exclusion paginates sequential waves")
+    parser.add_argument("--held-out-target", type=int, default=100,
+                        help="rows mode: held_out rows to reserve (0 disables pre-assignment)")
     args = parser.parse_args()
 
     if args.source == "rows":
@@ -363,8 +404,8 @@ def main() -> int:
                     records.append(json.loads(line))
         excluded_qa, approved_pages, excluded_spans = _load_excluded(Path(args.sheets_dir), Path(args.approved))
         candidates = mine_candidates(records, args.tier, excluded_qa, acceptance, _validator(), excluded_spans)
-        held_out = select_held_out(candidates, approved_pages)
-        text = build_rows_review_md(candidates, held_out, args.limit, args.offset)
+        held_out = select_held_out(candidates, approved_pages, args.held_out_target)
+        text = build_rows_review_md(candidates, held_out, args.limit, args.offset, args.id_prefix, args.id_base)
         print(f"rows pool: {len(candidates)} | held_out records: {len(held_out)}")
     else:
         facts_payload = json.loads(Path(args.facts).read_text(encoding="utf-8"))
@@ -375,7 +416,21 @@ def main() -> int:
                 if line.strip():
                     corpus_texts.append(str(json.loads(line).get("content") or ""))
         acceptance = _load_acceptance(Path(args.acceptance))
-        text = build_review_md(facts, corpus_texts, acceptance, args.family, args.limit, args.offset)
+        excluded_qa = excluded_spans = None
+        split_map = None
+        if args.exclude_approved:
+            excluded_qa, _, excluded_spans = _load_excluded(Path(args.sheets_dir), Path(args.approved))
+            split_map = _approved_split_map(Path(args.approved))
+        source_note = (
+            "fact needs_human (canonical thí nghiệm) — CHƯA duyệt, đối chiếu đáp án với trích dẫn"
+            if args.include_needs_human else "fact authoritative + corpus thật"
+        )
+        text = build_review_md(
+            facts, corpus_texts, acceptance, args.family, args.limit, args.offset,
+            include_needs_human=args.include_needs_human, exclude_qa=excluded_qa,
+            exclude_spans=excluded_spans, approved_split_by_sha=split_map,
+            prefix=args.prefix, id_base=args.id_base, source_note=source_note,
+        )
     out = Path(args.out)
     if out.exists() and "[x] approve" in out.read_text(encoding="utf-8") and not args.force:
         print(f"REFUSED: {out} already has owner ticks; use --force with a backup")

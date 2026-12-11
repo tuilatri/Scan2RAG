@@ -544,6 +544,27 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - Trạng thái gate: chờ owner duyệt vòng 2 (437 dòng). Kỳ vọng tại 69%: +~302 duyệt (train/val +218, held_out +84) → tổng train/val ~565 ≥ 500. Thiếu thì kích **Tier 2** (hàng 4 ô + đệm-0 chuẩn hoá; pool 529) theo plan.
 - Không train, không tải model, không upload HF, không đụng corpus/index/canonical/acceptance.
 
+## P21 — Fact needs_human làm nguồn vòng 3 (owner duyệt 2026-12-11, plan `121126_02_draft`)
+
+- **Lý do**: sau P20 tổng duyệt là **449** (train/val **411** + held_out 38) — thiếu **89 train/val** cho gate 500. Spike ban đầu báo pool needs_human 404/255 nhưng **chưa trừ trùng với sheet P20 đã giao**.
+- Sản phẩm: `build_qa_review_md.py` (**452 dòng**; facts mode thêm `--include-needs-human`, exclusion câu+span, kế thừa split theo sha, `--id-base`) + **5 test** (`test_finetune_md_flow.py` 17 → **22 test**, pytest **588 → 593**, backend files **61** (không đổi — không thêm file test mới) + `README.md` (**72 dòng**).
+- **Pool thật (sau khi sửa loader)**: needs_human **61** ứng viên · Tier 2 hàng 4 ô không đệm **24** · lô 11 runtime **0 tươi** (đã phủ hết) → tổng **85 ứng viên tươi** (`P21_QA_PAIR_REVIEW_NEEDS01..02.md` + `TROWS01.md`), ID `P21-ALL-001..061` + `P21-TROWS-001..024`.
+- **3 sai lệch đo được trong lúc implement**: (1) **loader `_load_excluded` tách block bằng regex cứng `^## P18-`** nên sheet P20 vô hình khi exclusion — verify độc lập bắt **385 trùng** ở bản sinh đầu; sửa regex `^## P\d+-` + test regression, pool spike 255 → thật **61**; (2) ô điểm đệm-0 (`01`, `03`) là **số lượng thiết bị** (bảng TT88), không phải điểm → Tier 2 loại mọi ô đệm-0 (pool 67 → 24) và chốt kiểm `answer⊆span` trong miner; (3) held_out của đợt bổ sung **không gán trước** (carve sau duyệt theo plan §4.3) — nếu không cả 65 hàng Tier 2 đầu bị nuốt vào held_out.
+- **Bằng chứng**: 85 ứng viên · **0 trùng** câu/span với 937 sheet đã giao + 449 đã duyệt · **0 rò rỉ** · **85/85 verbatim + answer⊆span** · split **71 train / 14 val** (22 ứng viên kế thừa split theo sha) · validator tái dựng `ok=True` · exporter smoke `P20-ROWS`/`P21` đều chạy.
+- **Gate vẫn thiếu**: kỳ vọng duyệt ~30–40% của 85 → train/val toàn cục ~440–455 < 500. Đóng gate cần hoặc **khai thác prose (P22)** hoặc owner hạ gate — việc quyết nằm ở owner, không tự hạ.
+- **Vòng duyệt P21 (owner, 2026-12-11)**: tick **1/85 (1%)** — 84 dòng bị loại gần như toàn bộ vì OCR nát/trích xuất sai (`-60-80`, `Block nhī tht…`, `Giang mai giai đon…`); cặp duy nhất đạt là `P21-ALL-059` (Sùi mào gà, sạch). Nguồn needs_human + Tier 2 **đóng lại** — không duyệt thêm. Tổng toàn cục: **450 cặp = 412 train/val (334 train + 78 val) + 38 held_out**, validator `ok=True`; gate 500 vẫn thiếu **88 train/val**. Lever còn lại duy nhất: khai thác prose (P22) hoặc owner hạ gate.
+- **Spike P22 (owner chấm 2026-12-11)**: **4/20 (20%) — RỚT cổng ≥14/20**. Chỉ 4 câu sạch hoàn chỉnh được duyệt (ngày hiệu lực ×2, khung khám phúc tra 10 ngày, TT37 ngày ban hành); 16 câu còn lại bị loại vì OCR vỡ/mảnh cụt. **Dừng mở rộng prose** theo plan. Tổng toàn cục sau spike: **454 cặp = 416 train/val (337 train + 79 val) + 38 held_out**, validator `ok=True` (`drafts/p22/exports/`). Mọi nguồn ứng viên có thể kiểm chứng bằng mắt người trong corpus này đã cạn ở mức ~450 cặp.
+
+## P23 — Pilot QLoRA fine-tune trên 416 train/val (owner duyệt 2026-12-11, plan `121126_04_draft`)
+
+- **Gate pilot (ngoại lệ có ghi hồ sơ)**: gate production ≥500 **không** đạt bằng dữ liệu hiện có (416 train/val + 38 held_out sau P22) → pilot đo bằng thực nghiệm xem 416 có đủ không, thay vì đầu tư data mù.
+- Môi trường (đo thật): RTX 3050 Ti **4GB** · cài torch **2.6.0+cu124** + `peft 0.22`/`accelerate 1.16`/`bitsandbytes 0.50` (round 1 pip giữ bản CPU vì đã thỏa mãn version — round 2 `--force-reinstall` lên cu124) · tải weights `Qwen/Qwen3.5-2B` (safetensors) về cache local. **Không upload gì.**
+- Sản phẩm: `scripts/finetune/prepare_sft.py` (**68 dòng**, seal 337 train) + `train_lora_pilot.py` (**183 dòng**, vòng train tay, prompt-masked, chốt NaN) + `eval_pilot.py` (**131 dòng**, lazy import) + `backend/tests/test_finetune_pilot.py` (**4 test**, pytest **593 → 597**, files **61 → 62**) + `README.md` (**73 dòng**).
+- Train: QLoRA NF4 r16/α32, lr 5e-5 cosine (warmup 10%), 3 epochs, eff. batch 16 — **loss NaN ở lần chạy đầu** (lr 1e-4 trên base NF4) → hạ lr + skip-guard (13 lần skip trong lần đạt) → loss hữu hạn (đa số 0,34–1,08; đỉnh spike 12,42 ở step 33, đều hữu hạn), bộ nhớ đỉnh ghi nhận 5,40 GB (kể cả chia sẻ WDDM trên GPU 4GB), adapter ở `data_experiments/qwen3.5-2b/data/finetune/pilot_v1/adapter`.
+- **Kết quả eval closed-book (exact-match)**: held_out **0/38 → 14/38 (+36,8đpt)** · val **0/79 → 24/79** · acceptance-55 **0 → 7/55**. Bar đã chốt đạt (held_out ≥ +20đpt; acceptance exact không tụt). **Caveat ghi rõ**: acceptance *contains* giảm 31→12 do model trả lời cụt đúng format; lỗi còn lại chủ yếu lệch ±1 điểm.
+- **Verdict: PILOT PASS** — 416 cặp sạch đã đủ dạy kỹ năng measurable; gate production vẫn cần quyết riêng của owner (mở rộng data vs chấp nhận quy mô pilot cho tích hợp RAG).
+- (P21) Không train, không tải model, không upload HF, không đụng corpus/index/canonical/acceptance.
+
 ## Nhật ký fix (mốc 2)
 
 | ID | Phát hiện | Nhãn | Kết quả |

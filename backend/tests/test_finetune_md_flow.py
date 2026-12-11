@@ -199,6 +199,8 @@ def test_mine_rows_filters_padded_short_and_wide_rows() -> None:
     ])
     candidates = gen.mine_candidates([_record(content=content)], 1, set(), ACCEPTANCE, _validator_mod())
     assert len(candidates) == 1 and candidates[0]["answer"] == "3"
+    tier2 = gen.mine_candidates([_record(content=content)], 2, set(), ACCEPTANCE, _validator_mod())
+    assert {cand["answer"] for cand in tier2} == {"3", "5"}
 
 
 def test_mine_rows_excludes_already_delivered_pairs() -> None:
@@ -230,3 +232,55 @@ def test_rows_split_keeps_records_together_and_held_out_avoids_approved_pages() 
     for cand, split in zip(candidates, splits):
         by_sha.setdefault(cand["sha"], set()).add(split)
     assert all(len(values) == 1 for values in by_sha.values())
+
+
+NEEDS_FACT = dict(FACT, id="thông_tư_105_p23_score_555", authoritative=False, needs_human=True)
+
+
+def test_generator_excludes_needs_human_by_default() -> None:
+    text = _generator().build_review_md([NEEDS_FACT], CORPUS, ACCEPTANCE, "vision", 10)
+    assert "approve" not in text
+
+
+def test_generator_includes_needs_human_when_requested() -> None:
+    text = _generator().build_review_md(
+        [NEEDS_FACT], CORPUS, ACCEPTANCE, "vision", 10, include_needs_human=True
+    )
+    assert "## P18-VISION-001 — [ ] approve" in text
+
+
+def test_generator_excludes_taken_pair_and_span() -> None:
+    gen = _generator()
+    question = "Theo thông_tư_105 trang 23, 10/10, 19/10 được mấy điểm?"
+    by_qa = gen.build_review_md([FACT], CORPUS, ACCEPTANCE, "vision", 10, exclude_qa={question + "|1"})
+    by_span = gen.build_review_md([FACT], CORPUS, ACCEPTANCE, "vision", 10, exclude_spans={"| 10/10 | 19/10 | 1 |"})
+    assert "approve" not in by_qa and "approve" not in by_span
+
+
+def test_generator_inherits_approved_split_and_uses_prefix() -> None:
+    gen = _generator()
+    sha = gen.source_sha(FACT)
+    text = gen.build_review_md(
+        [FACT], CORPUS, ACCEPTANCE, "vision", 10,
+        approved_split_by_sha={sha: "val"}, prefix="P21",
+    )
+    assert "## P21-VISION-001 — [ ] approve" in text
+    assert "Split: val" in text
+
+
+def test_load_excluded_parses_p20_style_sheets(tmp_path) -> None:
+    gen = _generator()
+    sheet = tmp_path / "P20_QA_PAIR_REVIEW_ROWS01.md"
+    sheet.write_text(
+        "## P20-ROWS-001 — [ ] approve\n"
+        "- Câu hỏi: Câu hỏi mẫu trang 1 được mấy điểm?\n"
+        "- Đáp án: 3\n"
+        "- Trích dẫn: | mẫu trích dẫn | 3 |\n"
+        "- Doc: thông_tư_88 | Trang: 1 | Họ: table_rows | SHA: abc | Split: train\n",
+        encoding="utf-8",
+    )
+    approved = tmp_path / "approved.json"
+    approved.write_text('{"pairs": []}', encoding="utf-8")
+    excluded_qa, _, excluded_spans = gen._load_excluded(tmp_path, approved)
+    assert "Câu hỏi mẫu trang 1 được mấy điểm?|3" in excluded_qa
+    assert "| mẫu trích dẫn | 3 |" in excluded_spans
