@@ -57,7 +57,7 @@ from app.grounding.claim_verifier import verify_evidence_claims
 from app.grounding.medical_rows import find_medical_row  # kept for narrow fallback
 from app.grounding.row_index import display_condition, find_canonical_row
 from app.grounding.text_format import to_plain_text
-from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE, is_out_of_scope
+from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE, scope_refusal_message
 from app.llm.prompt_templates import STRICT_LEGAL_SYSTEM_PROMPT, GroundedPromptBuilder
 from app.llm.router import ModelRouter
 from app.retrieval.hybrid_searcher import LegalHybridSearcher
@@ -995,10 +995,11 @@ class GroundedQAService:
         """
         t_start = time.time()
 
-        if is_out_of_scope(query):
+        refusal = scope_refusal_message(query)
+        if refusal is not None:
             return {
                 "query": query,
-                "answer": SCOPE_REFUSAL_MESSAGE,
+                "answer": refusal,
                 "citations": [],
                 "provider": "scope_guard",
                 "model": "rule-based",
@@ -1348,12 +1349,12 @@ class GroundedQAService:
             "fidelity_gate": answer_gate,
         }
 
-    def _scope_refusal_stream(self) -> Any:
+    def _scope_refusal_stream(self, message: str = SCOPE_REFUSAL_MESSAGE) -> Any:
         import json
 
         yield f"data: {json.dumps({'event': 'status', 'status': 'scope_refusal'}, ensure_ascii=False)}\n\n"
         yield f"data: {json.dumps({'event': 'citations', 'citations': []}, ensure_ascii=False)}\n\n"
-        yield f"data: {json.dumps({'event': 'token', 'token': SCOPE_REFUSAL_MESSAGE}, ensure_ascii=False)}\n\n"
+        yield f"data: {json.dumps({'event': 'token', 'token': message}, ensure_ascii=False)}\n\n"
         yield f"data: {json.dumps({'event': 'done', 'provider': 'scope_guard', 'model': 'rule-based', 'complexity': 'simple', 'latency_total_ms': 0.0}, ensure_ascii=False)}\n\n"
 
     def stream_answer_query(
@@ -1368,8 +1369,9 @@ class GroundedQAService:
 
         t_start = time.time()
 
-        if is_out_of_scope(query):
-            yield from self._scope_refusal_stream()
+        refusal = scope_refusal_message(query)
+        if refusal is not None:
+            yield from self._scope_refusal_stream(refusal)
             return
 
         decision_answer = self._deterministic_decision_answer(query)

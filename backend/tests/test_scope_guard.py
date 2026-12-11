@@ -1,6 +1,11 @@
 from unittest.mock import Mock
 
-from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE, is_out_of_scope
+from app.guards.scope_guard import (
+    PERSONAL_REFUSAL_MESSAGE,
+    SCOPE_REFUSAL_MESSAGE,
+    is_out_of_scope,
+    scope_refusal_message,
+)
 from app.services.qa_service import GroundedQAService
 
 OUT_OF_SCOPE = [
@@ -52,3 +57,33 @@ def test_in_scope_query_still_retrieves():
 
     assert '"status": "retrieving"' in events
     qa.hybrid_searcher.search.assert_called_once()
+
+
+PERSONAL_QUERIES = [
+    "Em cao 1m58, nặng 48kg thì có đủ tiêu chuẩn đi nghĩa vụ quân sự không?",
+    "Tôi bị huyết áp 150/95 thì nên uống thuốc gì?",
+]
+
+CODEGEN_QUERIES = [
+    "Viết hàm Python tính điểm cận thị theo Thông tư 105.",
+]
+
+
+def test_personal_assessment_queries_are_refused_with_personal_message():
+    for query in PERSONAL_QUERIES:
+        assert is_out_of_scope(query), query
+        assert scope_refusal_message(query) == PERSONAL_REFUSAL_MESSAGE, query
+
+
+def test_codegen_queries_are_refused_despite_in_scope_keywords():
+    for query in CODEGEN_QUERIES:
+        assert is_out_of_scope(query), query
+        assert scope_refusal_message(query) == SCOPE_REFUSAL_MESSAGE, query
+
+
+def test_general_questions_with_pronouns_are_not_blocked():
+    for query in (
+        "Tôi muốn hỏi quy định về khám sức khỏe nghĩa vụ quân sự.",
+        "Em là công dân nam, Thông tư 105 quy định tuổi nhập ngũ thế nào?",
+    ):
+        assert not is_out_of_scope(query), query
