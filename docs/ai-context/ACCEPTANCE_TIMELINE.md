@@ -571,6 +571,12 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - **Verdict: FAIL — giữ nguyên model gốc.** Tuned GGUF trên acceptance harness: **47/55 · 23/27 · 49/50 · 28/28** vs base model cùng đường serving (llama-server local-only, cloud tắt, `secondary_cloud_count=0` cả hai lần): **55/55 · 27/27 · 50/50 · 28/28**. Bar đã chốt (answer/semantic không tụt) rớt rõ ràng; 8/9 câu phức tạp mà cloud từng gánh bị tuned trả lời cụt/sai (`6`, `không`, `2024-12-24`) — overfit định dạng closed-book, mất khả năng tổng hợp từ bằng chứng. **Không thay model production bằng bản tuned.** (Hai lần đo đầu vô hiệu — 46/55 với 9 câu provider `unknown` do harness ghi đè env từ `.env`, backend gọi nhầm tên model trên llama-server — đã chẩn đoán bằng log và đo lại sạch.)
 - **Chốt hướng fine-tune (owner, 2026-12-11): giữ model gốc làm production; hướng fine-tune đóng ở pilot.** Adapter lưu local làm bằng chứng học tập (`pilot_v1/adapter`, không deploy). Mở lại chỉ khi bộ acceptance được mở rộng khó hơn mà base hụt; điểm khởi đầu lúc đó là dữ liệu RAG-format từ 450 cặp kèm trích dẫn đã có.
 
+## P34 — Hardening LangGraph spine vòng 1: stream/edge parity (2026-12-12, plan `121126_16_draft`)
+
+- **Đã sửa:** (1) lazy-build graph trong `qa_service._run_chat_graph` nay có lock (double-checked) — request đồng thời đầu tiên không build trùng graph; (2) event citations của đường stream qua graph bổ sung `latency_retrieval_ms`/`latency_rerank_ms` cho khớp shape của cascade generative. Mặc định cờ vẫn tắt, production không đổi hành vi.
+- **Đã kiểm chứng:** thêm 4 test (stream scope/deterministic/generative qua graph + build-once dưới concurrent) — suite **611 → 615**; domain verifier PASS; acceptance 78 qua graph **72/78 giống hệt nền P26 từng câu** (artifact `p34_graph_acceptance_base_local.json`).
+- **Chưa kiểm chứng được trong vòng này:** stream thật qua LM Studio trên web (cả hai server đều tắt lúc test; đã kiểm chứng param `reasoning_effort` bằng probe trực tiếp ở P30 + acceptance qua llama-server).
+
 ## P33 (chặng 1) — LangGraph spine parity: đạt cổng, chờ phán quyết merge (2026-12-11, plan `121126_14_draft`)
 
 - **Đã dựng** `backend/app/agents/chat_graph.py` (410 dòng): StateGraph gồm scope → deterministic sớm → retrieve → deterministic muộn → rerank/context-gate → generate (+grounded retry) → verify, gọi thẳng các helpers hiện có và lắp result dict y hệt cascade. `qa_service` gắn cờ `CHAT_GRAPH` (mặc định tắt): bật thì đi graph, lỗi/rỗng thì fallback cascade nguyên vẹn; stream cũng qua graph khi bật.

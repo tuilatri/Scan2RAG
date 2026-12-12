@@ -8,6 +8,7 @@ Ensures:
 
 import os
 import re
+import threading
 import time
 import unicodedata
 from typing import Any
@@ -156,6 +157,7 @@ class GroundedQAService:
             "on",
         }
         self._chat_graph: Any = None
+        self._chat_graph_lock = threading.Lock()
 
     def _with_chain_summary(self, prompt: str, query: str) -> str:
         if not self._has_eligibility_intent(query):
@@ -990,9 +992,11 @@ class GroundedQAService:
         """Run the LangGraph spine; None means caller falls back to cascade."""
         try:
             if self._chat_graph is None:
-                from app.agents.chat_graph import build_chat_graph
+                with self._chat_graph_lock:
+                    if self._chat_graph is None:
+                        from app.agents.chat_graph import build_chat_graph
 
-                self._chat_graph = build_chat_graph(self)
+                        self._chat_graph = build_chat_graph(self)
             out = self._chat_graph.invoke({
                 "query": query,
                 "top_k_retrieval": top_k_retrieval,
@@ -1418,7 +1422,7 @@ class GroundedQAService:
                 query, top_k_retrieval, top_k_rerank, filter_superseded, t_start
             )
             if graph_result is not None:
-                yield f"data: {json.dumps({'event': 'citations', 'citations': graph_result.get('citations') or []}, ensure_ascii=False)}\n\n"
+                yield f"data: {json.dumps({'event': 'citations', 'citations': graph_result.get('citations') or [], 'latency_retrieval_ms': graph_result.get('latency_retrieval_ms', 0.0), 'latency_rerank_ms': graph_result.get('latency_rerank_ms', 0.0)}, ensure_ascii=False)}\n\n"
                 yield f"data: {json.dumps({'event': 'token', 'token': graph_result['answer']}, ensure_ascii=False)}\n\n"
                 yield f"data: {json.dumps({'event': 'done', 'answer': graph_result['answer'], 'provider': graph_result.get('provider', 'unknown'), 'model': graph_result.get('model', 'unknown'), 'complexity': graph_result.get('complexity', 'simple'), 'latency_total_ms': graph_result.get('latency_total_ms', round((time.time() - t_start) * 1000, 1)), 'claim_verification': graph_result.get('claim_verification', {'passed': True, 'checked': 0, 'missing': []}), 'fidelity_gate': graph_result.get('fidelity_gate', {'passed': True, 'reason': '', 'usable': 1, 'total': 1})}, ensure_ascii=False)}\n\n"
                 return
