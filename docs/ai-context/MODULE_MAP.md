@@ -31,6 +31,7 @@
 | `backend/app/agents/planner.py` | 110 | Opt-in LLM planner (whitelist + JSON parse + deterministic fallback) |
 | `backend/app/agents/verification.py` | 19 | Numeric grounding: reject numbers in answer absent from cited evidence |
 | `backend/app/agents/compare_graph.py` | 239 | Graph: plan → retrieve → evidence_check → retry → resolve_versions → synthesize → verify_answer (opt-in checkpointer) |
+| `backend/app/agents/chat_graph.py` | 410 | Default-chat LangGraph spine (parity port of cascade gates; gated by `CHAT_GRAPH`, cascade fallback) |
 
 ### `backend/app/graph/` — Corpus rule graphs (not LangGraph control flow)
 
@@ -51,7 +52,7 @@
 
 | File | Lines | Role |
 |---|---:|---|
-| `backend/app/services/qa_service.py` | 1644 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata; answer/stream call sites use `answer_evidence_selector` and `authoritative_answer_selector`; deterministic score (with approved-fact fallback to any document when the queried document has none), section (Mục I topic from full BM25 corpus), row-rule, legal-fact, document-scope (VBHN 88 identity for "căn cứ pháp lý hiện hành"), vision-score, vision-score-addition, max-score, bmi, medical-exam-timing, and honest undecided-rule guards before LLM; page-anchor guard before rerank |
+| `backend/app/services/qa_service.py` | 1698 | Retrieval → rerank → OCR repair → fidelity gate → signature/synonym row answers → plain-text citations → SSE; eligibility graph default; claim-verification + `fidelity_gate` metadata; answer/stream call sites use `answer_evidence_selector` and `authoritative_answer_selector`; deterministic score (with approved-fact fallback to any document when the queried document has none), section (Mục I topic from full BM25 corpus), row-rule, legal-fact, document-scope (VBHN 88 identity for "căn cứ pháp lý hiện hành"), vision-score, vision-score-addition, max-score, bmi, medical-exam-timing, and honest undecided-rule guards before LLM; page-anchor guard before rerank |
 | `backend/app/grounding/claim_verifier.py` | 56 | Extract numeric/document claims from answers and compare with cited chunks |
 | `backend/app/grounding/authority_gate.py` | 98 | Tier A/B/C/D gate — refuse without authoritative source, block unsupported score/doc claims |
 | `backend/app/grounding/medical_rows.py` | 100 | Synonym-aware canonical score-row lookup (narrow fallback; mất/thiếu 1 bên tinh hoàn = 3 điểm, TT88 p50) |

@@ -6,6 +6,7 @@ Ensures:
 3. Fallback when LLM is unavailable or context is insufficient.
 """
 
+import os
 import re
 import time
 import unicodedata
@@ -148,6 +149,13 @@ class GroundedQAService:
         self.model_router = model_router or ModelRouter()
         self.corpus_graph = corpus_graph or CorpusGraph.build()
         self.eligibility_graph = eligibility_graph or EligibilityGraph.build()
+        self.use_graph = os.getenv("CHAT_GRAPH", "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }
+        self._chat_graph: Any = None
 
     def _with_chain_summary(self, prompt: str, query: str) -> str:
         if not self._has_eligibility_intent(query):
@@ -971,6 +979,34 @@ class GroundedQAService:
             ]
         return merged[:top_k_rerank]
 
+    def _run_chat_graph(
+        self,
+        query: str,
+        top_k_retrieval: int,
+        top_k_rerank: int,
+        filter_superseded: bool,
+        t_start: float,
+    ) -> dict[str, Any] | None:
+        """Run the LangGraph spine; None means caller falls back to cascade."""
+        try:
+            if self._chat_graph is None:
+                from app.agents.chat_graph import build_chat_graph
+
+                self._chat_graph = build_chat_graph(self)
+            out = self._chat_graph.invoke({
+                "query": query,
+                "top_k_retrieval": top_k_retrieval,
+                "top_k_rerank": top_k_rerank,
+                "filter_superseded": filter_superseded,
+                "t_start": t_start,
+            })
+        except Exception:
+            return None
+        result = out.get("result") if isinstance(out, dict) else None
+        if isinstance(result, dict) and str(result.get("answer") or "").strip():
+            return result
+        return None
+
     def answer_query(
         self,
         query: str,
@@ -994,6 +1030,13 @@ class GroundedQAService:
             }
         """
         t_start = time.time()
+
+        if self.use_graph:
+            graph_result = self._run_chat_graph(
+                query, top_k_retrieval, top_k_rerank, filter_superseded, t_start
+            )
+            if graph_result is not None:
+                return graph_result
 
         refusal = scope_refusal_message(query)
         if refusal is not None:
@@ -1368,6 +1411,17 @@ class GroundedQAService:
         import json
 
         t_start = time.time()
+
+        if self.use_graph:
+            yield f"data: {json.dumps({'event': 'status', 'status': 'graph'}, ensure_ascii=False)}\n\n"
+            graph_result = self._run_chat_graph(
+                query, top_k_retrieval, top_k_rerank, filter_superseded, t_start
+            )
+            if graph_result is not None:
+                yield f"data: {json.dumps({'event': 'citations', 'citations': graph_result.get('citations') or []}, ensure_ascii=False)}\n\n"
+                yield f"data: {json.dumps({'event': 'token', 'token': graph_result['answer']}, ensure_ascii=False)}\n\n"
+                yield f"data: {json.dumps({'event': 'done', 'answer': graph_result['answer'], 'provider': graph_result.get('provider', 'unknown'), 'model': graph_result.get('model', 'unknown'), 'complexity': graph_result.get('complexity', 'simple'), 'latency_total_ms': graph_result.get('latency_total_ms', round((time.time() - t_start) * 1000, 1)), 'claim_verification': graph_result.get('claim_verification', {'passed': True, 'checked': 0, 'missing': []}), 'fidelity_gate': graph_result.get('fidelity_gate', {'passed': True, 'reason': '', 'usable': 1, 'total': 1})}, ensure_ascii=False)}\n\n"
+                return
 
         refusal = scope_refusal_message(query)
         if refusal is not None:
