@@ -220,3 +220,51 @@ def test_document_rule_answer_does_not_reload_loaded_bm25():
         "Thị lực sau chỉnh kính cộng thêm mấy điểm?", []
     )
     assert result is not None
+
+
+def _composition_service(fake_medical):
+    service = GroundedQAService(
+        hybrid_searcher=MagicMock(),
+        reranker=MagicMock(),
+        model_router=MagicMock(),
+    )
+    service._medical_row_answer = fake_medical
+    service._authoritative_score_answer = lambda q: None
+    return service
+
+
+def test_multi_condition_score_answer_composes_both_parts():
+    def fake_medical(query):
+        low = query.lower()
+        if "viễn" in low:
+            return ("viễn thị được 5 điểm.", "thông_tư_105", "Thông tư 105", 23)
+        if "cận" in low:
+            return ("cận thị được 4 điểm.", "thông_tư_105", "Thông tư 105", 23)
+        return None
+
+    service = _composition_service(fake_medical)
+    out = service._multi_condition_score_answer(
+        "Cận thị từ -3D đến dưới -4D được mấy điểm và viễn thị từ +3D đến dưới +4D được mấy điểm?"
+    )
+    assert out is not None
+    answer, citations = out
+    assert "cận thị được 4 điểm" in answer
+    assert "viễn thị được 5 điểm" in answer
+    assert len(citations) == 2
+
+
+def test_multi_condition_score_answer_none_when_single_condition():
+    service = _composition_service(lambda q: ("x được 4 điểm.", "thông_tư_105", "Thông tư 105", 23))
+    assert service._multi_condition_score_answer("Cận thị từ -3D đến dưới -4D mấy điểm?") is None
+
+
+def test_multi_condition_score_answer_none_when_part_missing():
+    def fake_medical(query):
+        if "cận" in query.lower():
+            return ("cận thị được 4 điểm.", "thông_tư_105", "Thông tư 105", 23)
+        return None
+
+    service = _composition_service(fake_medical)
+    assert service._multi_condition_score_answer(
+        "Cận thị từ -3D đến dưới -4D được mấy điểm và viễn thị từ +3D đến dưới +4D được mấy điểm?"
+    ) is None

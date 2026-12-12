@@ -48,6 +48,7 @@ def test_in_scope_query_still_retrieves():
     qa = GroundedQAService(
         hybrid_searcher=Mock(), reranker=Mock(), model_router=Mock()
     )
+    qa.use_graph = False
     qa.hybrid_searcher.search.return_value = []
     qa.reranker.rerank.return_value = []
     qa.model_router.classify_complexity.return_value = "simple"
@@ -87,3 +88,24 @@ def test_general_questions_with_pronouns_are_not_blocked():
         "Em là công dân nam, Thông tư 105 quy định tuổi nhập ngũ thế nào?",
     ):
         assert not is_out_of_scope(query), query
+
+
+def test_general_eligibility_rule_phrased_personally_is_allowed():
+    query = "Tôi bị cận thị -6D có thuộc diện không gọi nhập ngũ không?"
+    assert scope_refusal_message(query) is None
+    assert not is_out_of_scope(query)
+
+
+def test_pronounless_height_weight_self_report_is_refused():
+    query = "cao 1m58, nặng 48kg thì có đủ tiêu chuẩn đi nghĩa vụ quân sự không?"
+    assert scope_refusal_message(query) == PERSONAL_REFUSAL_MESSAGE
+    assert is_out_of_scope(query)
+
+
+def test_general_height_threshold_question_is_allowed():
+    assert not is_out_of_scope("Nam cao từ 1m58 trở lên có đủ tiêu chuẩn không?")
+
+
+def test_medical_advice_self_report_still_refused():
+    query = "Tôi bị cận thị -6D thì nên uống thuốc gì?"
+    assert scope_refusal_message(query) == PERSONAL_REFUSAL_MESSAGE

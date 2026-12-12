@@ -571,6 +571,18 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - **Verdict: FAIL — giữ nguyên model gốc.** Tuned GGUF trên acceptance harness: **47/55 · 23/27 · 49/50 · 28/28** vs base model cùng đường serving (llama-server local-only, cloud tắt, `secondary_cloud_count=0` cả hai lần): **55/55 · 27/27 · 50/50 · 28/28**. Bar đã chốt (answer/semantic không tụt) rớt rõ ràng; 8/9 câu phức tạp mà cloud từng gánh bị tuned trả lời cụt/sai (`6`, `không`, `2024-12-24`) — overfit định dạng closed-book, mất khả năng tổng hợp từ bằng chứng. **Không thay model production bằng bản tuned.** (Hai lần đo đầu vô hiệu — 46/55 với 9 câu provider `unknown` do harness ghi đè env từ `.env`, backend gọi nhầm tên model trên llama-server — đã chẩn đoán bằng log và đo lại sạch.)
 - **Chốt hướng fine-tune (owner, 2026-12-11): giữ model gốc làm production; hướng fine-tune đóng ở pilot.** Adapter lưu local làm bằng chứng học tập (`pilot_v1/adapter`, không deploy). Mở lại chỉ khi bộ acceptance được mở rộng khó hơn mà base hụt; điểm khởi đầu lúc đó là dữ liệu RAG-format từ 450 cặp kèm trích dẫn đã có.
 
+## P36 — Nối per-condition composition vào LangGraph spine (2026-12-12, plan `121126_18_draft`)
+
+- Node `deterministic_early` của graph giờ gọi `_multi_condition_score_answer` ngay sau khối medical/authoritative (đúng vị trí tương đương trong cascade), nên câu ghép điểm được hưởng composition ở cả hai đường chạy. Thêm 2 test graph (compose đúng hai vế; composition None thì rơi xuống visual như cũ).
+- Nghiệm thu: pytest **624 passed** (622 + 2), domain verifier PASS, acceptance 78 qua graph **72/78 giống hệt nền P26 từng câu** (artifact `p36_graph_acceptance_base_local.json`). Cờ `CHAT_GRAPH` trong code vẫn mặc định tắt; máy local đang bật qua `.env`.
+
+## P35 — Scope-guard precision + hiển thị điểm liên quan + per-condition composition (2026-12-12, plan `121126_17_draft`)
+
+- **Scope-guard:** câu hỏi luật tổng quát dạng "Tôi bị cận thị -6D có thuộc diện không gọi nhập ngũ không?" không còn bị từ chối oan (ngoại lệ khi có cụm đủ-điều-kiện + điều kiện có giá trị); tự khai cả chiều cao + cân nặng kèm cụm đủ-điều-kiện thì vẫn bị từ chối kể cả khi bỏ đại từ; tư vấn điều trị ("nên uống thuốc gì") vẫn bị chặn. Thêm 4 test biên (`test_scope_guard.py`).
+- **Hiển thị:** citation card bỏ "%" bịa từ logit rerank (`Độ tin cậy: 255%`) thành điểm liên quan thô 2 chữ số (`Điểm liên quan: 2.55`).
+- **Composition:** `_multi_condition_score_answer` trong `qa_service.py` — câu ≥2 điều kiện điểm không thuộc diện loại trừ được tra dòng canonical theo từng vế (tách theo vị trí nhãn điều kiện trong câu gốc) rồi lắp ráp; thiếu một vế thì trả None, cascade giữ nguyên. Gắn ở cả `answer_query` và `stream_answer_query` ngay sau khối medical/authoritative.
+- **Nghiệm thu:** pytest **622 passed** (615 + 7 test mới), domain verifier PASS, acceptance 78 local-only **72/78 giống hệt nền P26 từng câu** (artifact `p35_acceptance_base_local.json`). Lưu ý: composition hiện nằm trên đường cascade; khi `CHAT_GRAPH=true` đường graph chưa gọi nó (graph đi deterministic_early như cũ) — muốn graph hưởng lợi thế này cần nối thêm ở chặng sau.
+
 ## P34 — Hardening LangGraph spine vòng 1: stream/edge parity (2026-12-12, plan `121126_16_draft`)
 
 - **Đã sửa:** (1) lazy-build graph trong `qa_service._run_chat_graph` nay có lock (double-checked) — request đồng thời đầu tiên không build trùng graph; (2) event citations của đường stream qua graph bổ sung `latency_retrieval_ms`/`latency_rerank_ms` cho khớp shape của cascade generative. Mặc định cờ vẫn tắt, production không đổi hành vi.

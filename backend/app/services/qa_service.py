@@ -637,6 +637,73 @@ class GroundedQAService:
 
         return None
 
+    def _multi_condition_score_answer(
+        self, query: str
+    ) -> tuple[str, list[dict[str, Any]]] | None:
+        """Compose canonical score answers for >=2 valued conditions.
+
+        Only fires for non-disqualifying multi-condition questions (the
+        deterministic decision path handles disqualifying ones first).
+        All-or-nothing: if any condition has no canonical row, return
+        None so the cascade proceeds untouched.
+        """
+        graph = self.eligibility_graph or EligibilityGraph.build()
+        decision = graph.decide_multi(query)
+        kinds = {
+            str(d.get("condition"))
+            for d in decision.get("decisions", [])
+            if d.get("value") is not None
+        }
+        if len(kinds) < 2:
+            return None
+        labels = (
+            ("cận thị", "myopia"),
+            ("viễn thị", "hyperopia"),
+            ("loạn thị", "astigmatism"),
+            ("bmi", "bmi"),
+        )
+        lowered = query.lower()
+        positions: list[tuple[int, str]] = []
+        for label, kind in labels:
+            start = 0
+            while True:
+                idx = lowered.find(label, start)
+                if idx < 0:
+                    break
+                positions.append((idx, kind))
+                start = idx + len(label)
+        positions.sort()
+        answers: list[str] = []
+        citations: list[dict[str, Any]] = []
+        used: set[str] = set()
+        for index, (pos, kind) in enumerate(positions):
+            if kind in used:
+                continue
+            end = positions[index + 1][0] if index + 1 < len(positions) else len(query)
+            segment = query[pos:end].strip()
+            segment = re.sub(r"(bên cạnh đó|đồng thời|ngoài ra)\s*$", "", segment).strip()
+            segment = re.sub(r"\bvà\s*$", "", segment).strip().rstrip(",;: ")
+            if not re.search(r"\d", segment):
+                continue
+            hit = self._medical_row_answer(segment) or self._authoritative_score_answer(segment)
+            if hit is None:
+                return None
+            answer, doc_id, doc_name, page = hit
+            used.add(kind)
+            answers.append(answer)
+            citations.append({
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "page_number": page,
+                "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                "is_table": True,
+                "source_tier": "A",
+                "rerank_score": 0.0,
+            })
+        if len(used) < 2:
+            return None
+        return "\n".join(answers), citations
+
     def _medical_row_answer(
         self, query: str
     ) -> tuple[str, str, str, int] | None:
@@ -1104,6 +1171,23 @@ class GroundedQAService:
                 "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
             }
 
+        multi_score = self._multi_condition_score_answer(query)
+        if multi_score is not None:
+            answer, citations = multi_score
+            return {
+                "query": query,
+                "answer": answer,
+                "citations": citations,
+                "provider": "deterministic_offline",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": 0.0,
+                "latency_rerank_ms": 0.0,
+                "latency_total_ms": round((time.time() - t_start) * 1000, 1),
+                "claim_verification": {"passed": True, "checked": 0, "missing": []},
+                "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            }
+
         visual = self._visual_acuity_answer(query)
         if visual is not None:
             answer, fact = visual
@@ -1460,6 +1544,15 @@ class GroundedQAService:
                 "source_tier": "A",
                 "rerank_score": 0.0,
             }]
+            yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'token', 'token': answer}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'event': 'done', 'answer': answer, 'provider': 'deterministic_offline', 'model': 'rule-based', 'complexity': 'simple', 'latency_total_ms': round((time.time() - t_start) * 1000, 1), 'claim_verification': {'passed': True, 'checked': 0, 'missing': []}, 'fidelity_gate': {'passed': True, 'reason': '', 'usable': 1, 'total': 1}}, ensure_ascii=False)}\n\n"
+            return
+
+        multi_score = self._multi_condition_score_answer(query)
+        if multi_score is not None:
+            answer, citations = multi_score
             yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
             yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
             yield f"data: {json.dumps({'event': 'token', 'token': answer}, ensure_ascii=False)}\n\n"

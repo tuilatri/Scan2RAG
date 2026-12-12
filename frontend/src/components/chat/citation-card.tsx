@@ -85,7 +85,7 @@ export const CitationCard: React.FC<CitationCardProps> = ({
       <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground border-t pt-1.5">
         <span className="font-mono">
           {citation.rerank_score !== undefined
-            ? `Độ tin cậy: ${(citation.rerank_score * 100).toFixed(0)}%`
+            ? `Điểm liên quan: ${citation.rerank_score.toFixed(2)}`
             : 'Căn cứ trích xuất'}
         </span>
         <span className="flex items-center text-primary group-hover:translate-x-0.5 transition-transform">

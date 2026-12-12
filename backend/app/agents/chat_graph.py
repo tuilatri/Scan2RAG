@@ -121,6 +121,22 @@ def build_chat_graph(service: Any):
                 "claim_verification": {"passed": True, "checked": 0, "missing": []},
                 "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
             }}
+        multi_score = service._multi_condition_score_answer(query)
+        if multi_score is not None:
+            answer, citations = multi_score
+            return {"result": {
+                "query": query,
+                "answer": answer,
+                "citations": citations,
+                "provider": "deterministic_offline",
+                "model": "rule-based",
+                "complexity": "simple",
+                "latency_retrieval_ms": 0.0,
+                "latency_rerank_ms": 0.0,
+                "latency_total_ms": _total_ms(state),
+                "claim_verification": {"passed": True, "checked": 0, "missing": []},
+                "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            }}
         visual = service._visual_acuity_answer(query)
         if visual is not None:
             answer, fact = visual
