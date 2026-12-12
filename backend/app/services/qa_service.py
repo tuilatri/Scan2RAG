@@ -36,6 +36,7 @@ from app.grounding.authoritative_answer_selector import (
     select_bmi_evidence,
     select_document_identity_evidence,
     select_document_scope_evidence,
+    select_exempt_registration_evidence,
     select_legal_fact_evidence,
     select_max_score_evidence,
     select_medical_exam_timing_evidence,
@@ -413,6 +414,8 @@ class GroundedQAService:
         if evidence is None:
             evidence = select_section_evidence(query, candidates, graph.facts)
         if evidence is None:
+            evidence = select_exempt_registration_evidence(query, candidates)
+        if evidence is None:
             return None
 
         doc_id = str(evidence["document_id"])
@@ -422,8 +425,18 @@ class GroundedQAService:
         number = evidence.get("section_number")
         section = f"Mục {label} (mục {number})" if number else f"Mục {label}"
 
-        kind = evidence.get("condition_kind")
-        if kind:
+        if evidence.get("exempt_registration"):
+            number_match = re.search(r"(\d+)$", doc_id)
+            circular = (
+                f"Thông tư số {number_match.group(1)}" if number_match else doc_name
+            )
+            answer = (
+                "Các bệnh thuộc diện miễn đăng ký nghĩa vụ quân sự được "
+                f"quy định tại {section} Phụ lục I ban hành kèm theo "
+                f"{circular}."
+            )
+        elif evidence.get("condition_kind"):
+            kind = evidence.get("condition_kind")
             answer = (
                 f"{kind} nằm ở {section} của bảng phụ lục "
                 "tiêu chuẩn sức khỏe."

@@ -486,6 +486,62 @@ def select_section_evidence(
     )
 
 
+_EXEMPT_REGISTRATION_RE = re.compile(r"(?:mien|min)\s+[đd]ang\s+ky")
+_EXEMPT_SECTION_RE = re.compile(r"muc\s*(iii|iv|ii|i)\b")
+
+
+def select_exempt_registration_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select prose stating exempt-from-registration diseases sit in a section.
+
+    Reads only existing candidate chunks (e.g. Dieu 7 Khoan 2: "...thuoc dien
+    mien dang ky ... quy dinh tai muc III Phu luc I..."). Conflicting section
+    labels fail closed; one label across documents resolves to the earliest
+    page, mirroring select_document_scope_evidence.
+    """
+    folded_query = _repair_folded(fold_text(query))
+    if not _EXEMPT_REGISTRATION_RE.search(folded_query):
+        return None
+    if "muc may" not in folded_query and "van ban nao" not in folded_query:
+        return None
+
+    groups: dict[str, dict[str, Any]] = {}
+    for chunk in candidates:
+        folded = _repair_folded(fold_text(str(chunk.get("content", ""))))
+        match = _EXEMPT_REGISTRATION_RE.search(folded)
+        if not match:
+            continue
+        section = _EXEMPT_SECTION_RE.search(folded, match.end(), match.end() + 160)
+        if not section:
+            continue
+        label = section.group(1).upper()
+        if label not in _ROMAN_NUMBERS:
+            continue
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if not doc_id:
+            continue
+        evidence = {
+            "document_id": doc_id,
+            "page": _candidate_page(chunk),
+            "section_label": label,
+            "section_number": _ROMAN_NUMBERS[label],
+            "source_kind": "candidate_prose",
+            "exempt_registration": True,
+        }
+        existing = groups.get(label)
+        if existing is None or (evidence["page"], doc_id) < (
+            existing["page"],
+            existing["document_id"],
+        ):
+            groups[label] = evidence
+
+    if len(groups) != 1:
+        return None
+    return next(iter(groups.values()))
+
+
 # Documents that carry the health-standard appendix (phụ lục tiêu chuẩn sức khỏe).
 _HEALTH_STANDARD_DOCUMENTS = {"thông_tư_88", "thông_tư_105"}
 

@@ -14,6 +14,7 @@ from app.grounding.authoritative_answer_selector import (
     select_condition_fact,
     select_document_identity_evidence,
     select_document_scope_evidence,
+    select_exempt_registration_evidence,
     select_legal_fact_evidence,
     select_max_score_evidence,
     select_medical_exam_timing_evidence,
@@ -695,6 +696,71 @@ def test_candidate_score_bare_grade_without_hypertension_returns_none():
         "Độ 1 được mấy điểm?", _bp_candidate(), {"thông_tư_105"}
     )
     assert row is None
+
+
+_EXEMPT_PROSE_TT105 = {
+    "id": "thông_tư_105_chunk_0173",
+    "document_id": "thông_tư_105",
+    "page_number": 5,
+    "content": (
+        "**Văn bản:** Thông tư 105 > Chương I > Điều 7 > Khoản 2\n\n"
+        "những bệnh thuộc diện min đăng ký nghĩa vụ quân sự "
+        "quy định ti mục III Phụ lục I ban hành kèm theo Thông tư này,"
+    ),
+}
+
+_EXEMPT_PROSE_TT88 = {
+    "id": "thông_tư_88_chunk_0214",
+    "document_id": "thông_tư_88",
+    "page_number": 6,
+    "content": _EXEMPT_PROSE_TT105["content"],
+}
+
+
+def test_exempt_registration_selects_garbled_prose():
+    for query in (
+        "Danh sách bệnh thuộc diện miễn đăng ký NVQS nằm ở Mục mấy "
+        "của Phụ lục Thông tư 105?",
+        "Bệnh thuộc diện miễn đăng ký NVQS được quy định trong văn bản nào?",
+    ):
+        evidence = select_exempt_registration_evidence(query, [_EXEMPT_PROSE_TT105])
+        assert evidence is not None, query
+        assert evidence["document_id"] == "thông_tư_105"
+        assert evidence["page"] == 5
+        assert evidence["section_label"] == "III"
+        assert evidence["section_number"] == 3
+        assert evidence["exempt_registration"] is True
+
+
+def test_exempt_registration_none_on_conflicting_labels():
+    conflicting = dict(_EXEMPT_PROSE_TT105)
+    conflicting["content"] = _EXEMPT_PROSE_TT105["content"].replace("mục III", "mục II")
+    evidence = select_exempt_registration_evidence(
+        "Danh sách bệnh thuộc diện miễn đăng ký NVQS nằm ở Mục mấy?",
+        [_EXEMPT_PROSE_TT105, conflicting],
+    )
+    assert evidence is None
+
+
+def test_exempt_registration_same_label_picks_earliest_page():
+    evidence = select_exempt_registration_evidence(
+        "Bệnh thuộc diện miễn đăng ký NVQS được quy định trong văn bản nào?",
+        [_EXEMPT_PROSE_TT88, _EXEMPT_PROSE_TT105],
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 5
+
+
+def test_exempt_registration_none_for_other_queries():
+    assert select_exempt_registration_evidence(
+        "Bệnh thuộc diện miễn đăng ký NVQS được mấy điểm?",
+        [_EXEMPT_PROSE_TT105],
+    ) is None
+    assert select_exempt_registration_evidence(
+        "Cận thị từ -4D đến dưới -5D chấm mấy điểm?",
+        [_EXEMPT_PROSE_TT105],
+    ) is None
 
 
 def test_is_vision_score_query_detects_vision_questions():
