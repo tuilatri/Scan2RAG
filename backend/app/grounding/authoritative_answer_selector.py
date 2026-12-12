@@ -40,6 +40,7 @@ _FOLDED_REPAIRS = (
 # Without the lookahead, "88 được"/"4 điểm" fold into "88 duoc"/"4 diem"
 # and are misread as diopter values.
 _DIOPTER_RE = re.compile(r"([+-]?\d+(?:[.,]\d+)?)\s*d(?![a-z])", re.IGNORECASE)
+_GRADE_RE = re.compile(r"\bdo\s*(\d+)\b")
 
 
 def _repair_folded(text: str) -> str:
@@ -187,8 +188,14 @@ def select_score_from_candidates(
     query_values = _diopter_values(folded_query)
     query_myopia = "can thi" in folded_query
     query_hyperopia = "vien thi" in folded_query
+    grade_match = (
+        _GRADE_RE.search(folded_query) if "tang huyet" in folded_query else None
+    )
+    query_grade = int(grade_match.group(1)) if grade_match else None
 
-    if not query_values or not (query_myopia or query_hyperopia):
+    if not (query_myopia or query_hyperopia) and query_grade is None:
+        return None
+    if (query_myopia or query_hyperopia) and not query_values:
         return None
 
     wanted = (
@@ -207,23 +214,44 @@ def select_score_from_candidates(
         lines = str(chunk.get("content", "")).splitlines()
         for index, raw_line in enumerate(lines):
             folded_line = _repair_folded(fold_text(raw_line))
-            if query_myopia and "can thi" not in folded_line:
-                continue
-            if query_hyperopia and "vien thi" not in folded_line:
-                continue
+            score: int | None = None
+            if query_grade is not None and not (query_myopia or query_hyperopia):
+                if "tang huyet" not in folded_line:
+                    continue
+                line_grade = _GRADE_RE.search(folded_line)
+                if not line_grade or int(line_grade.group(1)) != query_grade:
+                    continue
+                signature = f"do{query_grade}"
+                cells = _cells(raw_line)
+                cond_idx = next(
+                    (
+                        i
+                        for i, cell in enumerate(cells)
+                        if "tang huyet" in _repair_folded(fold_text(cell))
+                    ),
+                    len(cells) - 1,
+                )
+                for cell in cells[cond_idx + 1 :]:
+                    candidate = re.sub(r"[^0-9]", "", cell)
+                    if candidate and len(candidate) == 1 and 1 <= int(candidate) <= 6:
+                        score = int(candidate)
+                        break
+            else:
+                if query_myopia and "can thi" not in folded_line:
+                    continue
+                if query_hyperopia and "vien thi" not in folded_line:
+                    continue
 
-            line_values = _diopter_values(folded_line)
-            if not line_values or sorted(line_values) != sorted(query_values):
-                continue
+                line_values = _diopter_values(folded_line)
+                if not line_values or sorted(line_values) != sorted(query_values):
+                    continue
+                signature = " ".join(line_values)
+                score = _score_cell(_cells(raw_line))
 
-            cells = _cells(raw_line)
-            score = _score_cell(cells)
             if score is None:
                 score = _next_score_line(lines, index + 1)
             if score is None:
                 continue
-
-            signature = " ".join(line_values)
             key = (signature, score)
             candidate_group = {
                 "condition": raw_line,

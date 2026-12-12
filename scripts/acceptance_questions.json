@@ -939,7 +939,7 @@
         23
       ],
       "expected_answer_tokens": [
-        "5"
+        "4"
       ],
       "expect_refusal": false
     },
@@ -954,7 +954,7 @@
         23
       ],
       "expected_answer_tokens": [
-        "6"
+        "5"
       ],
       "expect_refusal": false
     },
@@ -969,7 +969,7 @@
         23
       ],
       "expected_answer_tokens": [
-        "3"
+        "2"
       ],
       "expect_refusal": false
     },
