@@ -188,3 +188,50 @@ def test_run_chat_graph_builds_once_under_concurrency(monkeypatch):
         results = list(pool.map(lambda _i: call(), range(8)))
     assert builds == [1]
     assert all(r is canned for r in results)
+
+
+def test_graph_multi_condition_composition_hit(monkeypatch):
+    service = _service()
+    monkeypatch.setattr(service, "_deterministic_decision_answer", lambda q: None)
+
+    def fake_medical(q):
+        low = q.lower()
+        if "viễn" in low and "cận" in low:
+            return None
+        if "viễn" in low:
+            return ("viễn thị được 5 điểm.", "thông_tư_105", "Thông tư 105", 23)
+        if "cận" in low:
+            return ("cận thị được 4 điểm.", "thông_tư_105", "Thông tư 105", 23)
+        return None
+
+    monkeypatch.setattr(service, "_medical_row_answer", fake_medical)
+    monkeypatch.setattr(service, "_authoritative_score_answer", lambda q: None)
+    out = build_chat_graph(service).invoke(
+        _state("Cận thị từ -3D đến dưới -4D được mấy điểm và viễn thị từ +3D đến dưới +4D được mấy điểm?")
+    )
+    result = out["result"]
+    assert result["provider"] == "deterministic_offline"
+    assert "cận thị được 4 điểm" in result["answer"]
+    assert "viễn thị được 5 điểm" in result["answer"]
+    assert len(result["citations"]) == 2
+
+
+def test_graph_composition_none_falls_through_to_visual(monkeypatch):
+    service = _service()
+    monkeypatch.setattr(service, "_deterministic_decision_answer", lambda q: None)
+    monkeypatch.setattr(service, "_medical_row_answer", lambda q: None)
+    monkeypatch.setattr(service, "_authoritative_score_answer", lambda q: None)
+    monkeypatch.setattr(service, "_multi_condition_score_answer", lambda q: None)
+    monkeypatch.setattr(
+        service,
+        "_visual_acuity_answer",
+        lambda q: (
+            "thị lực được 4 điểm.",
+            {"id": "f1", "document_id": "thông_tư_105", "page": 23},
+        ),
+    )
+    out = build_chat_graph(service).invoke(
+        _state("Cận thị từ -3D đến dưới -4D được mấy điểm và viễn thị từ +3D đến dưới +4D được mấy điểm?")
+    )
+    assert out["result"]["provider"] == "deterministic_offline"
+    assert "thị lực được 4 điểm" in out["result"]["answer"]

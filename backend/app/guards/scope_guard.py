@@ -21,6 +21,13 @@ PERSONAL_PATTERNS = (
     re.compile(r"\b(em|tôi|mình)\b[^?.]{0,30}\b(cao|nặng|bị|mắc)\b"),
 )
 
+_ELIGIBILITY_PHRASE_RE = re.compile(
+    r"(đủ tiêu chuẩn|không đủ tiêu chuẩn|không gọi nhập ngũ|thuộc diện)"
+)
+_CONDITION_VALUE_RE = re.compile(r"(cận thị|viễn thị|loạn thị|bmi)[^?.]{0,40}\d")
+_HEIGHT_RE = re.compile(r"cao\s*(?:\d+[.,]\d+|\d+m\d+|\d+\s*(?:m|cm)\b)")
+_WEIGHT_RE = re.compile(r"nặng\s*\d+[.,]?\d*\s*kg\b")
+
 # Code-generation requests stay out of scope even when they mention in-scope topics.
 CODEGEN_PATTERNS = (
     "viết hàm",
@@ -110,7 +117,21 @@ def scope_refusal_message(query: str) -> str | None:
     text = " ".join(str(query or "").lower().split())
     if not text:
         return None
-    if any(pattern.search(text) for pattern in PERSONAL_PATTERNS):
+    has_both_measurements = bool(
+        _HEIGHT_RE.search(text) and _WEIGHT_RE.search(text)
+    )
+    has_eligibility_phrase = bool(_ELIGIBILITY_PHRASE_RE.search(text))
+    if has_both_measurements and has_eligibility_phrase:
+        return PERSONAL_REFUSAL_MESSAGE
+    # General rule questions phrased personally ("tôi bị cận thị -6D có thuộc
+    # diện không gọi nhập ngũ không?") are answered by the deterministic
+    # eligibility layer, not refused as personal assessments.
+    is_general_rule = has_eligibility_phrase and bool(
+        _CONDITION_VALUE_RE.search(text)
+    )
+    if not is_general_rule and any(
+        pattern.search(text) for pattern in PERSONAL_PATTERNS
+    ):
         return PERSONAL_REFUSAL_MESSAGE
     if any(pattern in text for pattern in CODEGEN_PATTERNS):
         return SCOPE_REFUSAL_MESSAGE
