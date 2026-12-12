@@ -22,6 +22,11 @@ QUERY_AC28 = (
 QUERY_AC35 = (
     "Mục I của phụ lục tiêu chuẩn sức khỏe quy định về gì?"
 )
+QUERY_AC75 = (
+    "Danh sách bệnh thuộc diện miễn đăng ký NVQS nằm ở Mục mấy "
+    "của Phụ lục Thông tư 105?"
+)
+QUERY_AC76 = "Bệnh thuộc diện miễn đăng ký NVQS được quy định trong văn bản nào?"
 
 
 def _service_with_runtime_corpus() -> GroundedQAService:
@@ -64,3 +69,21 @@ def test_ac35_muc_i_answer_uses_tier_a_vision_table():
     assert doc_id == "thông_tư_105"
     assert page == 23
     assert tier == "A"
+
+
+def test_ac75_exempt_list_section_answer_names_muc_iii():
+    service = _service_with_runtime_corpus()
+    chunks = service.hybrid_searcher.bm25_searcher.corpus_chunks
+    answer, doc_id, doc_name, page, tier = service._section_answer(QUERY_AC75, chunks)
+    assert answer is not None
+    assert "Mục III" in answer
+    assert doc_id == "thông_tư_105"
+
+
+def test_ac76_exempt_list_document_answer_names_thong_tu_105():
+    service = _service_with_runtime_corpus()
+    chunks = service.hybrid_searcher.bm25_searcher.corpus_chunks
+    answer, doc_id, doc_name, page, tier = service._section_answer(QUERY_AC76, chunks)
+    assert answer is not None
+    assert "Thông tư số 105" in answer
+    assert doc_id == "thông_tư_105"
