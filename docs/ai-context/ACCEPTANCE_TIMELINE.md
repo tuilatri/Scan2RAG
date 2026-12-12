@@ -571,6 +571,24 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - **Verdict: FAIL — giữ nguyên model gốc.** Tuned GGUF trên acceptance harness: **47/55 · 23/27 · 49/50 · 28/28** vs base model cùng đường serving (llama-server local-only, cloud tắt, `secondary_cloud_count=0` cả hai lần): **55/55 · 27/27 · 50/50 · 28/28**. Bar đã chốt (answer/semantic không tụt) rớt rõ ràng; 8/9 câu phức tạp mà cloud từng gánh bị tuned trả lời cụt/sai (`6`, `không`, `2024-12-24`) — overfit định dạng closed-book, mất khả năng tổng hợp từ bằng chứng. **Không thay model production bằng bản tuned.** (Hai lần đo đầu vô hiệu — 46/55 với 9 câu provider `unknown` do harness ghi đè env từ `.env`, backend gọi nhầm tên model trên llama-server — đã chẩn đoán bằng log và đo lại sạch.)
 - **Chốt hướng fine-tune (owner, 2026-12-11): giữ model gốc làm production; hướng fine-tune đóng ở pilot.** Adapter lưu local làm bằng chứng học tập (`pilot_v1/adapter`, không deploy). Mở lại chỉ khi bộ acceptance được mở rộng khó hơn mà base hụt; điểm khởi đầu lúc đó là dữ liệu RAG-format từ 450 cặp kèm trích dẫn đã có.
 
+## P33 (chặng 1) — LangGraph spine parity: đạt cổng, chờ phán quyết merge (2026-12-11, plan `121126_14_draft`)
+
+- **Đã dựng** `backend/app/agents/chat_graph.py` (410 dòng): StateGraph gồm scope → deterministic sớm → retrieve → deterministic muộn → rerank/context-gate → generate (+grounded retry) → verify, gọi thẳng các helpers hiện có và lắp result dict y hệt cascade. `qa_service` gắn cờ `CHAT_GRAPH` (mặc định tắt): bật thì đi graph, lỗi/rỗng thì fallback cascade nguyên vẹn; stream cũng qua graph khi bật.
+- **Đo parity:** acceptance 78 qua graph (local-only) **72/78 · 27/29 · 61/68 · 38/43 — lệch 0 câu so với nền P26**, phân bổ provider giống hệt (deterministic 45 · local 22 · scope-guard 10 · fidelity 1). pytest **611** (thêm 4 test parity/routing), `verify --fast` **14/14**.
+- **Backup:** tag `pre-langgraph-spine-20261212` (= main `45e58e8` trước khi làm) đã đẩy lên origin. Chặng 2 (multi-part trong graph) để quyết định riêng sau khi merge chặng 1 hay không.
+
+## P32 — Cải thiện LangGraph per-part (vòng 2): vẫn không thắng tổng thể dưới local-first, đã thu hồi (2026-12-11, plan `121126_13_draft`)
+
+- **Đã thử:** planner LLM tách vế (trần 3 → 5 sub-queries) → mỗi vế thử deterministic của cascade trước → vế sót mới generative → lắp ráp theo vế. Đo 6 câu mẫu local-first: thắng rõ câu điểm ghép (đúng cả hai điểm nhờ deterministic theo vế), đủ vế hơn ở câu BMI ghép; nhưng câu 4 vế vẫn thiếu vế cận/viễn (planner 2B làm rơi + generative bị gate loại), câu trùng lặp đáp án, câu THA ghép vẫn đọc sai dòng. Latency routed 5–52s so với cascade 0–26s.
+- **Thu hồi toàn bộ code route** như P31. Acceptance sau thu hồi: 71/78 ở lượt đo đầu (AC-65 — câu generative biên — lật), **72/78 giống hệt nền P26 ở lượt đo lại** — dao động ±1 của đường generative, không phải hồi quy.
+- **Kết luận sau 2 vòng lặp:** LangGraph + planner cloud thắng ở P30, nhưng ghép với local-first (synthesis/planner bằng 2B) thì không thắng cascade đã tinh chỉnh nhiều vòng. Muốn đi tiếp phải chấp nhận cloud cho nhóm câu nhiều vế — phán quyết riêng của owner, không tự nối.
+
+## P31 — Test nối LangGraph cho câu nhiều vế: FAIL với local-first, đã thu hồi (2026-12-11, plan `121126_12_draft`)
+
+- **Đã thử:** route câu nhiều vế (phát hiện bằng ≥2 dấu `?`, marker "bên cạnh đó/đồng thời/ngoài ra", hoặc "cách tính" kèm điều kiện có giá trị) sang LangGraph + planner LLM ngay sau scope-guard, ở cả đường thường và stream; rỗng/lỗi thì rơi về cascade cũ.
+- **Đo 5 câu mẫu (local qua llama-server):** thắng 1/5 (câu THA ghép đúng 4+5 điểm), thua câu transcript 4 vế (tổng hợp bằng model 2B mâu thuẫn nội bộ, trích sai trang, 62s so với 0s của deterministic), hòa ở câu BMI ghép (đều thiếu công thức BMI do retrieval), không đổi ở câu đơn/câu thuần điều kiện. Khác với P30 (cloud synthesis thắng ở câu 4 vế) — điểm nghẽn là sức tổng hợp của model 2B trong graph dưới local-first.
+- **Thu hồi toàn bộ code route** (kể cả test đi kèm), xoá branch thí nghiệm. Acceptance sau thu hồi **giống hệt nền P26 từng câu (72/78)**. Hướng graph + planner cloud giữ nguyên như phương án mở — muốn đi tiếp cần phán quyết riêng của owner về việc dùng cloud cho nhóm câu nhiều vế.
+
 ## P30 — Sửa local thinking qua LM Studio + test LangGraph tách vế (2026-12-11, plan `121126_11_draft`)
 
 - **Root cause web rỗng:** LM Studio phục vụ qwen3.5-2b với thinking BẬT; model cháy hết ngân sách 800 token trong `reasoning_content` (đo trực tiếp: content = 0 ký tự), router chỉ đọc `delta.content` nên trả rỗng mà không fallback. Các phép đo acceptance trước đây không dính vì qua llama-server `--reasoning off`.
