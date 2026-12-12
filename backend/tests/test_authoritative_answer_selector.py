@@ -639,6 +639,64 @@ def test_candidate_score_respects_requested_document():
     assert row is None
 
 
+_VL_BP_CONTENT = (
+    "| 100 | Bệnh tăng huyết áp: |  |\n"
+    "|  | - Tăng huyết áp độ 1 | 4 |\n"
+    "|  | - Tăng huyết áp độ 2 | 5 |\n"
+    "|  | - Tăng huyết độ 3 | 6 |\n"
+)
+
+
+def _bp_candidate(content=_VL_BP_CONTENT):
+    return [
+        {
+            "id": "thông_tư_105_table_p37",
+            "document_id": "thông_tư_105",
+            "page_number": 37,
+            "content": content,
+        }
+    ]
+
+
+def test_candidate_score_selects_hypertension_grade_rows():
+    for query, expected in (
+        ("Tăng huyết áp độ 1 được mấy điểm?", 4.0),
+        ("Tăng huyết áp độ 2 được mấy điểm?", 5.0),
+        ("Tăng huyết áp độ 3 được mấy điểm?", 6.0),
+    ):
+        row = select_score_from_candidates(query, _bp_candidate(), {"thông_tư_105"})
+        assert row is not None, query
+        assert row["value"] == expected
+        assert row["document_id"] == "thông_tư_105"
+        assert row["page"] == 37
+
+
+def test_candidate_score_hypertension_none_on_conflict():
+    candidates = _bp_candidate(
+        "| - Tăng huyết áp độ 1 | 4 |\n| - Tăng huyết áp độ 1 | 5 |\n"
+    )
+    row = select_score_from_candidates(
+        "Tăng huyết áp độ 1 được mấy điểm?", candidates, {"thông_tư_105"}
+    )
+    assert row is None
+
+
+def test_candidate_score_hypertension_respects_document_scope():
+    row = select_score_from_candidates(
+        "Tăng huyết áp độ 1 theo VBHN 88 được mấy điểm?",
+        _bp_candidate(),
+        {"thông_tư_88"},
+    )
+    assert row is None
+
+
+def test_candidate_score_bare_grade_without_hypertension_returns_none():
+    row = select_score_from_candidates(
+        "Độ 1 được mấy điểm?", _bp_candidate(), {"thông_tư_105"}
+    )
+    assert row is None
+
+
 def test_is_vision_score_query_detects_vision_questions():
     assert is_vision_score_query("Loạn thị lực sau chỉnh kính cộng thêm 1 điểm?")
     assert is_vision_score_query("Thể lực từ -4D đến dưới -5D chấm mấy điểm?")
