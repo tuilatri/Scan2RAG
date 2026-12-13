@@ -19,6 +19,7 @@ from app.graph.eligibility_graph import EligibilityGraph
 from app.grounding.answer_evidence_selector import (
     apply_document_page_guard,
     apply_page_anchor_guard,
+    fold_text,
     select_cited_evidence,
 )
 from app.grounding.authoritative_answer_selector import (
@@ -133,6 +134,19 @@ def normalize_medical_query(query: str) -> str:
     return DIOPTER_RANGE_PATTERN.sub(
         lambda match: f"-{match.group(1)}D đến dưới -{match.group(2)}D", query
     )
+
+
+_GRADE_DIFFERENCE_RE = re.compile(
+    r"tang huyet ap (?:do|đo)\s*(\d+)\s+(hon|kem)\s+(?:do|đo)\s*(\d+)"
+)
+
+
+def _hypertension_grade_difference(query: str) -> tuple[int, int] | None:
+    """Parse 'tăng huyết áp độ A hơn/kém độ B bao nhiêu điểm?' into (A, B)."""
+    match = _GRADE_DIFFERENCE_RE.search(fold_text(query))
+    if not match:
+        return None
+    return int(match.group(1)), int(match.group(3))
 
 
 class GroundedQAService:
@@ -339,13 +353,6 @@ class GroundedQAService:
             f"{notes} [Hướng dẫn Cục quân y, Trang 2]"
         )
 
-        only_myopia = (
-            len(disqualified) == 1
-            and str(disqualified[0].get("condition")) == "myopia"
-            and not undecided
-        )
-        if only_myopia:
-            return answer, "thông_tư_68", "Thông tư 68", 2
         return answer, "hướng_dẫn_cục_quân_y", "Hướng dẫn Cục quân y", 2
 
     def _authoritative_score_answer(
@@ -380,6 +387,31 @@ class GroundedQAService:
         self, query: str, candidates: list[dict[str, Any]]
     ) -> tuple[str, str, str, int] | None:
         """Answer from a unique score row already present in retrieved candidates."""
+        difference = _hypertension_grade_difference(query)
+        if difference is not None:
+            grade_a, grade_b = difference
+            documents = document_ids_from_query(query)
+            row_a = select_score_from_candidates(
+                f"Tăng huyết áp độ {grade_a} được mấy điểm?", candidates, documents
+            )
+            row_b = select_score_from_candidates(
+                f"Tăng huyết áp độ {grade_b} được mấy điểm?", candidates, documents
+            )
+            if row_a is None or row_b is None:
+                return None
+            if str(row_a["document_id"]) != str(row_b["document_id"]):
+                return None
+            delta = int(float(row_a["value"])) - int(float(row_b["value"]))
+            word = "hơn" if delta >= 0 else "kém"
+            doc_id = str(row_a["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(row_a["page"])
+            answer = (
+                "Theo bảng điểm tiêu chuẩn sức khỏe, "
+                f"tăng huyết áp độ {grade_a} {word} độ {grade_b} "
+                f"{abs(delta)} điểm. [{doc_name}, Trang {page}]"
+            )
+            return to_plain_text(answer), doc_id, doc_name, page
         row = select_score_from_candidates(
             query, candidates, document_ids_from_query(query)
         )
@@ -728,6 +760,11 @@ class GroundedQAService:
         self, query: str
     ) -> tuple[str, str, str, int] | None:
         """Answer from a canonical score row when the corpus contains it."""
+        if _hypertension_grade_difference(query) is not None:
+            # A single row cannot answer a grade difference; the numeric
+            # row match would otherwise return an unrelated row whose
+            # number set merely equals the query's.
+            return None
         row = find_canonical_row(query)
         if row is not None:
             score = int(float(row["value"]))

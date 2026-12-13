@@ -387,11 +387,11 @@
       "query": "Cận thị lớn hơn 1.5 diopter có được tuyển chọn không?",
       "category": "score",
       "expected_document_ids": [
-        "thông_tư_68"
+        "hướng_dẫn_cục_quân_y"
       ],
       "expected_pages": [],
       "expected_answer_tokens": [
-        "1.5"
+        "1,5"
       ],
       "expect_refusal": false,
       "weak": true,
