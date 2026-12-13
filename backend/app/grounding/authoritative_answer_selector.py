@@ -67,7 +67,7 @@ def _diopter_values(text: str) -> list[str]:
 
 def document_ids_from_query(query: str) -> set[str]:
     """Return documents explicitly named by the query."""
-    folded = fold_text(query)
+    folded = fold_text(query).replace("_", " ")
     return {
         document_id
         for document_id, aliases in DOCUMENT_ALIASES.items()

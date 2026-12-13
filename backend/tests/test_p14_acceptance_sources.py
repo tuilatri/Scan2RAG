@@ -32,6 +32,8 @@ QUERY_AC67 = (
     "diễn ra trong khoảng nào hằng năm?"
 )
 QUERY_AC59 = "Mạch 86-89 lần/phút được mấy điểm?"
+QUERY_AC61 = "Công dân cận thị từ -3D đến dưới -4D và BMI 17,9 thì sao?"
+QUERY_AC63 = "Tăng huyết áp độ 2 hơn độ 1 bao nhiêu điểm?"
 
 
 def _service_with_runtime_corpus() -> GroundedQAService:
@@ -113,3 +115,26 @@ def test_ac59_pulse_range_answer_uses_tt105_mach_row():
     assert "3 điểm" in answer
     assert doc_id == "thông_tư_105"
     assert page == 38
+
+
+def test_ac61_decision_answer_citation_matches_answer_text():
+    service = _service_with_runtime_corpus()
+    answer, doc_id, doc_name, page = service._deterministic_decision_answer(QUERY_AC61)
+    assert answer is not None
+    assert "không gọi nhập ngũ" in answer
+    assert "[Hướng dẫn Cục quân y, Trang 2]" in answer
+    assert doc_id == "hướng_dẫn_cục_quân_y"
+    assert doc_name == "Hướng dẫn Cục quân y"
+    assert page == 2
+
+
+def test_ac63_comparative_query_skips_single_row_and_differences_grades():
+    service = _service_with_runtime_corpus()
+    assert service._medical_row_answer(QUERY_AC63) is None
+    chunks = service.hybrid_searcher.bm25_searcher.corpus_chunks
+    answer, doc_id, doc_name, page = service._candidate_score_answer(QUERY_AC63, chunks)
+    assert answer is not None
+    assert "hơn độ 1" in answer
+    assert "1 điểm" in answer
+    assert doc_id == "thông_tư_105"
+    assert page == 37

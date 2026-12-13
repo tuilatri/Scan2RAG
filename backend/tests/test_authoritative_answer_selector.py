@@ -295,6 +295,9 @@ def test_section_evidence_joins_earliest_page_when_repeated():
 def test_document_token_detection():
     assert document_ids_from_query("theo VBHN 88") == {"thông_tư_88"}
     assert document_ids_from_query("theo Thông từ 105") == {"thông_tư_105"}
+    # Dataset queries may name the document by its underscored id.
+    assert document_ids_from_query("theo thông_tư_105 trang 2") == {"thông_tư_105"}
+    assert document_ids_from_query("theo thông_tư_88 trang 2") == {"thông_tư_88"}
 
 
 def test_is_table_row_rule_query_detects_pointer_questions():
