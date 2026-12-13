@@ -34,6 +34,10 @@ QUERY_AC67 = (
 QUERY_AC59 = "Mạch 86-89 lần/phút được mấy điểm?"
 QUERY_AC61 = "Công dân cận thị từ -3D đến dưới -4D và BMI 17,9 thì sao?"
 QUERY_AC63 = "Tăng huyết áp độ 2 hơn độ 1 bao nhiêu điểm?"
+QUERY_AC64 = (
+    "Công dân nam và nữ nhập ngũ được tuyển chọn theo sức khỏe loại mấy?"
+)
+QUERY_AC77 = "Thông tư 105/2023/TT-BQP được ban hành ngày nào?"
 
 
 def _service_with_runtime_corpus() -> GroundedQAService:
@@ -138,3 +142,22 @@ def test_ac63_comparative_query_skips_single_row_and_differences_grades():
     assert "1 điểm" in answer
     assert doc_id == "thông_tư_105"
     assert page == 37
+
+
+def test_ac64_enlistment_answer_uses_current_circular_chunk():
+    service = _service_with_runtime_corpus()
+    chunks = service.hybrid_searcher.bm25_searcher.corpus_chunks
+    answer, doc_id, doc_name, page = service._document_rule_answer(QUERY_AC64, chunks)
+    assert answer is not None
+    assert "loại 1" in answer and "loại 2" in answer and "loại 3" in answer
+    assert doc_id == "hướng_dẫn_cục_quân_y"
+    assert page == 1
+
+
+def test_ac77_issuance_answer_uses_page1_place_date_via_corpus_fallback():
+    service = _service_with_runtime_corpus()
+    answer, doc_id, doc_name, page = service._document_rule_answer(QUERY_AC77, [])
+    assert answer is not None
+    assert "06 tháng 12 năm 2023" in answer
+    assert doc_id == "thông_tư_105"
+    assert page == 1

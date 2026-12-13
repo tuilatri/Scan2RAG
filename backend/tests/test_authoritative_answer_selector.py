@@ -14,7 +14,9 @@ from app.grounding.authoritative_answer_selector import (
     select_condition_fact,
     select_document_identity_evidence,
     select_document_scope_evidence,
+    select_enlistment_class_evidence,
     select_exempt_registration_evidence,
+    select_issuance_date_evidence,
     select_legal_fact_evidence,
     select_max_score_evidence,
     select_medical_exam_timing_evidence,
@@ -1096,6 +1098,125 @@ def test_timing_evidence_omits_answer_value_without_dates():
     )
     assert evidence is not None
     assert "answer_value" not in evidence
+
+
+_CUC_ENLIST_CHUNK = {
+    "id": "hướng_dẫn_cục_quân_y_chunk_0222",
+    "document_id": "hướng_dẫn_cục_quân_y",
+    "page_number": 1,
+    "content": (
+        "- Đối với công dân nam nhập ngũ: Tuyển chọn công dân có sức khỏe "
+        "loại 1, loại 2, loại 3 theo quy định tại Thông tư số "
+        "105/2023/TT-BQP; đã được sửa đổi, bổ sung bởi Thông tư số "
+        "106/2025/TT-BQP."
+    ),
+}
+
+_TT68_ENLIST_CHUNK = {
+    "id": "thông_tư_68_chunk_0031",
+    "document_id": "thông_tư_68",
+    "page_number": 1,
+    "content": (
+        "**Văn bản:** Thông tư 68 > Điều 1 > Khoản 1\n\n"
+        '"a) Tuyển chọn những công dân đạt sức khỏe loại 1, loại 2 và loại 3 theo'
+    ),
+}
+
+_ENLIST_QUERY = (
+    "Công dân nam và nữ nhập ngũ được tuyển chọn theo sức khỏe loại mấy?"
+)
+
+
+def test_enlistment_evidence_prefers_chunk_citing_circular_105_2023():
+    evidence = select_enlistment_class_evidence(
+        _ENLIST_QUERY, [_TT68_ENLIST_CHUNK, _CUC_ENLIST_CHUNK]
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "hướng_dẫn_cục_quân_y"
+    assert evidence["page"] == 1
+    assert evidence["answer_value"] == "loại 1, loại 2, loại 3"
+
+
+def test_enlistment_evidence_none_without_current_circular_citation():
+    assert (
+        select_enlistment_class_evidence(_ENLIST_QUERY, [_TT68_ENLIST_CHUNK])
+        is None
+    )
+
+
+def test_enlistment_evidence_none_on_conflicting_class_sets():
+    conflicting = dict(_CUC_ENLIST_CHUNK)
+    conflicting["id"] = "hướng_dẫn_cục_quân_y_chunk_other"
+    conflicting["content"] = _CUC_ENLIST_CHUNK["content"].replace(
+        "loại 3 theo", "loại 3, loại 4 theo"
+    )
+    evidence = select_enlistment_class_evidence(
+        _ENLIST_QUERY, [_CUC_ENLIST_CHUNK, conflicting]
+    )
+    assert evidence is None
+
+
+def test_enlistment_evidence_none_for_other_queries():
+    assert (
+        select_enlistment_class_evidence(
+            "Sức khỏe loại mấy thì được đi nghĩa vụ?", [_CUC_ENLIST_CHUNK]
+        )
+        is None
+    )
+
+
+_ISSUANCE_QUERY = "Thông tư 105/2023/TT-BQP được ban hành ngày nào?"
+
+
+def _tt105_page1_chunk(content):
+    return {
+        "id": "thông_tư_105_chunk_x",
+        "document_id": "thông_tư_105",
+        "page_number": 1,
+        "content": content,
+    }
+
+
+def test_issuance_evidence_selects_place_anchored_date():
+    evidence = select_issuance_date_evidence(
+        _ISSUANCE_QUERY,
+        [_tt105_page1_chunk("**Văn bản:** Thông tư 105 > Trang 1\n\nHà Nội, ngày 06 tháng12năm 2023")],
+    )
+    assert evidence is not None
+    assert evidence["document_id"] == "thông_tư_105"
+    assert evidence["page"] == 1
+    assert evidence["answer_value"] == "06 tháng 12 năm 2023"
+    assert evidence["circular_number"] == "105"
+    assert evidence["circular_year"] == "2023"
+
+
+def test_issuance_evidence_rejects_reference_and_signature_dates():
+    for content in (
+        "Căn cứ Luật Khám bệnh, chữa bệnh ngày 09 tháng 01 năm 2023;",
+        "CHINHPHU.VN Thời gian ký: 12.12.2023 15:02:49 +07:00",
+    ):
+        assert (
+            select_issuance_date_evidence(_ISSUANCE_QUERY, [_tt105_page1_chunk(content)])
+            is None
+        )
+
+
+def test_issuance_evidence_none_on_conflicting_dates():
+    chunks = [
+        _tt105_page1_chunk("Hà Nội, ngày 06 tháng12năm 2023"),
+        _tt105_page1_chunk("Hà Nội, ngày 07 tháng12năm 2023"),
+    ]
+    assert select_issuance_date_evidence(_ISSUANCE_QUERY, chunks) is None
+
+
+def test_issuance_evidence_none_for_other_circular():
+    chunks = [_tt105_page1_chunk("Hà Nội, ngày 06 tháng12năm 2023")]
+    assert (
+        select_issuance_date_evidence(
+            "Thông tư 106/2025/TT-BQP được ban hành ngày nào?", chunks
+        )
+        is None
+    )
 
 
 def test_medical_exam_timing_evidence_rejects_ocr_damage_in_wrong_document():

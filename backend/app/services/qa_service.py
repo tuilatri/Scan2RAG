@@ -26,6 +26,8 @@ from app.grounding.authoritative_answer_selector import (
     document_ids_from_query,
     is_bmi_query,
     is_disease_list_query,
+    is_enlistment_class_query,
+    is_issuance_date_query,
     is_max_score_query,
     is_medical_exam_timing_query,
     is_process_round_query,
@@ -37,7 +39,9 @@ from app.grounding.authoritative_answer_selector import (
     select_bmi_evidence,
     select_document_identity_evidence,
     select_document_scope_evidence,
+    select_enlistment_class_evidence,
     select_exempt_registration_evidence,
+    select_issuance_date_evidence,
     select_legal_fact_evidence,
     select_max_score_evidence,
     select_medical_exam_timing_evidence,
@@ -685,6 +689,39 @@ class GroundedQAService:
                 answer = (
                     f"Thời gian khám sức khỏe nghĩa vụ quân sự quy định tại {doc_name}, trang {page}."
                 )
+            return to_plain_text(answer), doc_id, doc_name, page
+
+        scope = select_enlistment_class_evidence(query, candidates)
+        if scope is None and is_enlistment_class_query(query):
+            bm25_searcher = self.hybrid_searcher.bm25_searcher
+            if bm25_searcher.bm25 is None and not bm25_searcher.load():
+                return None
+            scope = select_enlistment_class_evidence(query, bm25_searcher.corpus_chunks)
+        if scope is not None:
+            doc_id = str(scope["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(scope["page"])
+            answer = (
+                "Công dân nam và nữ nhập ngũ được tuyển chọn theo sức khỏe "
+                f"{scope['answer_value']} theo {doc_name}, trang {page}."
+            )
+            return to_plain_text(answer), doc_id, doc_name, page
+
+        scope = select_issuance_date_evidence(query, candidates)
+        if scope is None and is_issuance_date_query(query):
+            bm25_searcher = self.hybrid_searcher.bm25_searcher
+            if bm25_searcher.bm25 is None and not bm25_searcher.load():
+                return None
+            scope = select_issuance_date_evidence(query, bm25_searcher.corpus_chunks)
+        if scope is not None:
+            doc_id = str(scope["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(scope["page"])
+            answer = (
+                f"Thông tư {scope['circular_number']}/{scope['circular_year']}/TT-BQP "
+                f"được ban hành ngày {scope['answer_value']} theo {doc_name}, "
+                f"trang {page}."
+            )
             return to_plain_text(answer), doc_id, doc_name, page
 
         return None

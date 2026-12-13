@@ -1094,6 +1094,129 @@ def select_medical_exam_timing_evidence(
     return min(matches, key=lambda item: (item["page"], item["document_id"]))
 
 
+_ENLISTMENT_CLASS_RE = re.compile(r"loai\s*(\d+)")
+_ISSUANCE_QUERY_RE = re.compile(r"thong tu\s*(\d+)/(\d{4})/tt-bqp")
+# Place-anchored issuance line ("Ha Noi, ngay 06 thang 12 nam 2023"); the
+# anchor excludes "Can cu ..." reference dates and dotted signature stamps
+# that share page 1.
+_ISSUANCE_DATE_RE = re.compile(
+    r"(?:ha noi|thanh pho|da nang|hue|can tho|hai phong)\s*,?\s*"
+    r"ngay\s*(\d{1,2})\s*thang\s*(\d{1,2})\s*nam\s*(\d{4})"
+)
+
+
+def _is_enlistment_class_query(query: str) -> bool:
+    folded = _repair_folded(fold_text(query))
+    return "tuyen chon" in folded and "loai may" in folded
+
+
+def is_enlistment_class_query(query: str) -> bool:
+    """True when a query asks which health classes are enlisted."""
+    return _is_enlistment_class_query(query)
+
+
+def select_enlistment_class_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select the enlistment health-class statement from existing chunks.
+
+    Only chunks whose body (not breadcrumb) cites circular 105/2023 are
+    preferred, because that is the currently governing health standard;
+    older duplicate statements fail closed to the generative path.
+    """
+    if not _is_enlistment_class_query(query):
+        return None
+
+    matches: list[dict[str, Any]] = []
+    for chunk in candidates:
+        folded = _repair_folded(fold_text(str(chunk.get("content", ""))))
+        if "tuyen chon" not in folded:
+            continue
+        classes = tuple(
+            sorted({int(value) for value in _ENLISTMENT_CLASS_RE.findall(folded)})
+        )
+        if not {1, 2, 3}.issubset(set(classes)):
+            continue
+        body = folded.split("\n\n", 1)[-1] if folded.startswith("**") else folded
+        if "105/2023" not in body:
+            continue
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if not doc_id:
+            continue
+        matches.append(
+            {
+                "document_id": doc_id,
+                "page": _candidate_page(chunk),
+                "classes": classes,
+                "source_kind": "candidate_chunk",
+            }
+        )
+
+    if not matches:
+        return None
+    if len({match["classes"] for match in matches}) != 1:
+        return None
+    best = min(matches, key=lambda item: (item["page"], item["document_id"]))
+    return {
+        **best,
+        "answer_value": ", ".join(f"loại {n}" for n in best["classes"]),
+    }
+
+
+def _is_issuance_date_query(query: str) -> bool:
+    folded = _repair_folded(fold_text(query))
+    return bool(_ISSUANCE_QUERY_RE.search(folded)) and "ban hanh ngay nao" in folded
+
+
+def is_issuance_date_query(query: str) -> bool:
+    """True when a query asks a circular's issuance date."""
+    return _is_issuance_date_query(query)
+
+
+def select_issuance_date_evidence(
+    query: str,
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Select a circular's issuance date from its own page-1 chunks."""
+    folded_query = _repair_folded(fold_text(query))
+    query_match = _ISSUANCE_QUERY_RE.search(folded_query)
+    if not query_match or "ban hanh ngay nao" not in folded_query:
+        return None
+
+    number, year = query_match.group(1), query_match.group(2)
+    target = f"thông_tư_{number}"
+    found: dict[str, dict[str, Any]] = {}
+    for chunk in candidates:
+        doc_id = str(chunk.get("document_id", "")).strip().lower()
+        if doc_id != target:
+            continue
+        page = _candidate_page(chunk)
+        if page != 1:
+            continue
+        folded = _repair_folded(fold_text(str(chunk.get("content", ""))))
+        for date_match in _ISSUANCE_DATE_RE.finditer(folded):
+            value = (
+                f"{date_match.group(1)} tháng {date_match.group(2)} "
+                f"năm {date_match.group(3)}"
+            )
+            found.setdefault(
+                value,
+                {
+                    "document_id": doc_id,
+                    "page": page,
+                    "answer_value": value,
+                    "circular_number": number,
+                    "circular_year": year,
+                    "source_kind": "candidate_chunk",
+                },
+            )
+
+    if len(found) != 1:
+        return None
+    return next(iter(found.values()))
+
+
 def select_legal_fact_evidence(
     query: str,
     candidates: list[dict[str, Any]],
