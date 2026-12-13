@@ -936,7 +936,7 @@
         "thông_tư_105"
       ],
       "expected_pages": [
-        23
+        37
       ],
       "expected_answer_tokens": [
         "4"
@@ -951,7 +951,7 @@
         "thông_tư_105"
       ],
       "expected_pages": [
-        23
+        37
       ],
       "expected_answer_tokens": [
         "5"
@@ -966,7 +966,7 @@
         "thông_tư_105"
       ],
       "expected_pages": [
-        23
+        38
       ],
       "expected_answer_tokens": [
         "2"
@@ -981,7 +981,7 @@
         "thông_tư_105"
       ],
       "expected_pages": [
-        23
+        38
       ],
       "expected_answer_tokens": [
         "3"
@@ -1055,7 +1055,7 @@
         "thông_tư_105"
       ],
       "expected_pages": [
-        23
+        37
       ],
       "expected_answer_tokens": [
         "1"
@@ -1207,7 +1207,7 @@
         "thông_tư_105"
       ],
       "expected_pages": [
-        49
+        5
       ],
       "expected_answer_tokens": [
         "Mục III"
@@ -1222,7 +1222,7 @@
         "thông_tư_105"
       ],
       "expected_pages": [
-        49
+        5
       ],
       "expected_answer_tokens": [
         "Thông tư số 105"
