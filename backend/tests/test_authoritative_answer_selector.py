@@ -698,6 +698,142 @@ def test_candidate_score_bare_grade_without_hypertension_returns_none():
     assert row is None
 
 
+_TT105_MACH_CHUNK = {
+    "id": "thông_tư_105_chunk_0985_w1",
+    "document_id": "thông_tư_105",
+    "page_number": 38,
+    "content": (
+        "| TT | Bệnh tật | Điểm |\n"
+        "| --- | --- | --- |\n"
+        "|  | - 60 - 80 | 1 |\n"
+        "|  | - 81 - 85 hoặc 57 - 59 | 2 |\n"
+        "|  | - 86 - 90 hoặc 55 - 56 | 3 |\n"
+        "|  | - 91 - 99 | 4 |\n"
+        "| 102 | Rối loạn dẫn truyền và nhịp tim: |  |\n"
+    ),
+}
+
+_TT88_MACH_CHUNK = {
+    "id": "thông_tư_88_chunk_1146_w5",
+    "document_id": "thông_tư_88",
+    "page_number": 43,
+    "content": (
+        "| TT | điểm |  |\n"
+        "| --- | --- | --- |\n"
+        "| 101 | mụch (tình trng mụch khi nghi, thuòng xuyên đu, tinh bǎng |  |\n"
+        "| ln/phút): |  |  |\n"
+        "| -60-80 |  |  |\n"
+        "| 1 |  |  |\n"
+        "| - 81 - 85 hoǎc 57 - 59 |  |  |\n"
+        "| 2 |  |  |\n"
+        "| - 86 - 90 hoǎc 55 - 56 |  |  |\n"
+        "| 3 |  |  |\n"
+    ),
+}
+
+_TT105_HA_CHUNK = {
+    "id": "thông_tư_105_chunk_0984_w6",
+    "document_id": "thông_tư_105",
+    "page_number": 37,
+    "content": (
+        "| TT | Bệnh tật | Điểm |\n"
+        "| --- | --- | --- |\n"
+        "|  | - HA tôi thiếu: |  |\n"
+        "|  | + ≤ 80 | 1 |\n"
+        "|  | + 81 - 85 | 2 |\n"
+        "|  | + 86 - 89 | 3 |\n"
+        "|  | + 90 - 99 | 4 |\n"
+    ),
+}
+
+
+def test_candidate_score_pulse_contained_range_selects_row():
+    row = select_score_from_candidates(
+        "Mạch 86-89 lần/phút được mấy điểm?",
+        [_TT105_MACH_CHUNK],
+        {"thông_tư_105"},
+    )
+    assert row is not None
+    assert row["value"] == 3.0
+    assert row["document_id"] == "thông_tư_105"
+    assert row["page"] == 38
+
+
+def test_candidate_score_pulse_same_score_across_documents_collapses():
+    row = select_score_from_candidates(
+        "Mạch 86-89 lần/phút được mấy điểm?",
+        [_TT88_MACH_CHUNK, _TT105_MACH_CHUNK],
+        None,
+    )
+    assert row is not None
+    assert row["value"] == 3.0
+    assert row["document_id"] == "thông_tư_105"
+    assert row["page"] == 38
+
+
+def test_candidate_score_pulse_81_85_both_documents_agree():
+    row = select_score_from_candidates(
+        "Mạch 81-85 lần/phút được mấy điểm?",
+        [_TT88_MACH_CHUNK, _TT105_MACH_CHUNK],
+        None,
+    )
+    assert row is not None
+    assert row["value"] == 2.0
+    assert row["document_id"] == "thông_tư_105"
+
+
+def test_candidate_score_pulse_none_on_partial_overlap():
+    row = select_score_from_candidates(
+        "Mạch 84-88 lần/phút được mấy điểm?",
+        [_TT105_MACH_CHUNK],
+        {"thông_tư_105"},
+    )
+    assert row is None
+
+
+def test_candidate_score_pulse_none_on_conflicting_scores():
+    conflicting = dict(_TT88_MACH_CHUNK)
+    conflicting["content"] = _TT88_MACH_CHUNK["content"].replace("| 3 |", "| 4 |")
+    row = select_score_from_candidates(
+        "Mạch 86-89 lần/phút được mấy điểm?",
+        [_TT105_MACH_CHUNK, conflicting],
+        None,
+    )
+    assert row is None
+
+
+def test_candidate_score_pulse_skips_blood_pressure_rows():
+    row = select_score_from_candidates(
+        "Mạch 86-89 lần/phút được mấy điểm?",
+        [_TT105_HA_CHUNK],
+        {"thông_tư_105"},
+    )
+    assert row is None
+
+
+def test_candidate_score_pulse_bare_range_without_mach_returns_none():
+    row = select_score_from_candidates(
+        "86-89 được mấy điểm?", [_TT105_MACH_CHUNK], {"thông_tư_105"}
+    )
+    assert row is None
+
+
+def test_candidate_score_pulse_skips_disease_area_rows():
+    chunk = {
+        "id": "thông_tư_105_chunk_skin",
+        "document_id": "thông_tư_105",
+        "page_number": 46,
+        "content": (
+            "|  | - Nám da diện tích từ 50 - 100 cm² chưa có biến chứng, "
+            "hoặc nám da lan tỏa | 3 |\n"
+        ),
+    }
+    row = select_score_from_candidates(
+        "Mạch 86-89 lần/phút được mấy điểm?", [chunk], {"thông_tư_105"}
+    )
+    assert row is None
+
+
 _EXEMPT_PROSE_TT105 = {
     "id": "thông_tư_105_chunk_0173",
     "document_id": "thông_tư_105",

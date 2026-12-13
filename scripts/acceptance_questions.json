@@ -984,7 +984,7 @@
         23
       ],
       "expected_answer_tokens": [
-        "4"
+        "3"
       ],
       "expect_refusal": false
     },
