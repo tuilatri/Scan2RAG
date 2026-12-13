@@ -41,6 +41,7 @@ _FOLDED_REPAIRS = (
 # and are misread as diopter values.
 _DIOPTER_RE = re.compile(r"([+-]?\d+(?:[.,]\d+)?)\s*d(?![a-z])", re.IGNORECASE)
 _GRADE_RE = re.compile(r"\bdo\s*(\d+)\b")
+_PULSE_RANGE_RE = re.compile(r"(\d+)\s*-\s*(\d+)")
 
 
 def _repair_folded(text: str) -> str:
@@ -192,11 +193,23 @@ def select_score_from_candidates(
         _GRADE_RE.search(folded_query) if "tang huyet" in folded_query else None
     )
     query_grade = int(grade_match.group(1)) if grade_match else None
+    pulse_match = (
+        _PULSE_RANGE_RE.search(folded_query) if "mach" in folded_query else None
+    )
+    pulse_mode = (
+        pulse_match is not None
+        and query_grade is None
+        and not (query_myopia or query_hyperopia)
+        and "tang huyet" not in folded_query
+    )
+    pulse_lo = int(pulse_match.group(1)) if pulse_match else 0
+    pulse_hi = int(pulse_match.group(2)) if pulse_match else 0
 
-    if not (query_myopia or query_hyperopia) and query_grade is None:
-        return None
-    if (query_myopia or query_hyperopia) and not query_values:
-        return None
+    if not pulse_mode:
+        if not (query_myopia or query_hyperopia) and query_grade is None:
+            return None
+        if (query_myopia or query_hyperopia) and not query_values:
+            return None
 
     wanted = (
         {str(item).strip().lower() for item in documents}
@@ -212,10 +225,59 @@ def select_score_from_candidates(
 
         page = _candidate_page(chunk)
         lines = str(chunk.get("content", "")).splitlines()
+        pulse_section: str | None = None
         for index, raw_line in enumerate(lines):
             folded_line = _repair_folded(fold_text(raw_line))
             score: int | None = None
-            if query_grade is not None and not (query_myopia or query_hyperopia):
+            if pulse_mode:
+                if "ha toi" in folded_line:
+                    pulse_section = "ha"
+                    continue
+                if ("mach" in folded_line or "much" in folded_line) and (
+                    "lan/phut" in folded_line
+                    or "ln/phut" in folded_line
+                    or "tinh trang" in folded_line
+                    or "(" in raw_line
+                ):
+                    pulse_section = "mach"
+                    continue
+                if re.match(r"^\|\s*\d{3}\s*\|", raw_line.strip()):
+                    pulse_section = None
+                    continue
+                if pulse_section == "ha":
+                    continue
+                contained: tuple[int, int] | None = None
+                for range_match in _PULSE_RANGE_RE.finditer(folded_line):
+                    clo, chi = int(range_match.group(1)), int(range_match.group(2))
+                    if clo <= pulse_lo and pulse_hi <= chi:
+                        contained = (clo, chi)
+                        break
+                if contained is None:
+                    continue
+                cells = _cells(raw_line)
+                cond_idx = next(
+                    (
+                        i
+                        for i, cell in enumerate(cells)
+                        if _PULSE_RANGE_RE.search(_repair_folded(fold_text(cell)))
+                    ),
+                    len(cells) - 1,
+                )
+                # Pulse rows are purely numeric ranges (optionally joined by
+                # "hoac"); a disease-name condition cell containing the query
+                # range (e.g. a skin-area range) is not a pulse row.
+                folded_cond = _repair_folded(fold_text(cells[cond_idx]))
+                residual = _PULSE_RANGE_RE.sub(" ", folded_cond)
+                tokens = [t for t in re.findall(r"[a-z]+", residual) if t != "hoac"]
+                if tokens:
+                    continue
+                signature = f"mach{contained[0]}-{contained[1]}"
+                for cell in cells[cond_idx + 1 :]:
+                    candidate = re.sub(r"[^0-9]", "", cell)
+                    if candidate and len(candidate) == 1 and 1 <= int(candidate) <= 6:
+                        score = int(candidate)
+                        break
+            elif query_grade is not None and not (query_myopia or query_hyperopia):
                 if "tang huyet" not in folded_line:
                     continue
                 line_grade = _GRADE_RE.search(folded_line)
