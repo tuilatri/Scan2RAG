@@ -974,6 +974,14 @@ def select_bmi_evidence(
     return min(matches, key=lambda item: (item["page"], item["document_id"]))
 
 
+# Folded "ngay 01 thang 11 den|đn (het|ht)? ngay 31 thang 12"; OCR damage
+# renders "den het" as "đn ht" in some corpus chunks.
+_DATE_RANGE_RE = re.compile(
+    r"ngay\s*(\d{1,2})\s*thang\s*(\d{1,2})\s+(?:den|dn|đn)\s+(?:het\s+|ht\s+)?"
+    r"ngay\s*(\d{1,2})\s*thang\s*(\d{1,2})"
+)
+
+
 def select_medical_exam_timing_evidence(
     query: str,
     candidates: list[dict[str, Any]],
@@ -1003,6 +1011,24 @@ def select_medical_exam_timing_evidence(
 
     if not matches:
         return None
+
+    dated: list[tuple[str, dict[str, Any]]] = []
+    for match in matches:
+        folded = _repair_folded(fold_text(str(match.get("condition") or "")))
+        range_match = _DATE_RANGE_RE.search(folded)
+        if range_match:
+            value = (
+                f"{range_match.group(1)} tháng {range_match.group(2)} đến "
+                f"{range_match.group(3)} tháng {range_match.group(4)}"
+            )
+            dated.append((value, match))
+    values = {value for value, _match in dated}
+    if len(values) == 1:
+        best = min(
+            (match for _value, match in dated),
+            key=lambda item: (item["page"], item["document_id"]),
+        )
+        return {**best, "answer_value": next(iter(values))}
     return min(matches, key=lambda item: (item["page"], item["document_id"]))
 
 

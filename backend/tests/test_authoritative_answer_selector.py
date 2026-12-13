@@ -880,6 +880,85 @@ def test_select_medical_exam_timing_evidence_accepts_ocr_damaged_thoigian():
     assert evidence["page"] == 8
 
 
+def test_timing_evidence_extracts_unique_date_range():
+    candidates = [
+        {
+            "id": "thông_tư_105_chunk_0274",
+            "document_id": "thông_tư_105",
+            "page_number": 8,
+            "content": (
+                "**Văn bản:** Thông tư 105 > Chương I > Điều 7 > Khoản 7\n\n"
+                "Thời gian khám sức khỏe: Từ ngày 01 tháng 11 đến hết ngày 31 tháng 12"
+            ),
+        }
+    ]
+    evidence = select_medical_exam_timing_evidence(
+        "Theo thông_tư_105 trang 8, thời gian khám sức khỏe nghĩa vụ quân sự "
+        "diễn ra trong khoảng nào hằng năm?",
+        candidates,
+    )
+    assert evidence is not None
+    assert evidence["answer_value"] == "01 tháng 11 đến 31 tháng 12"
+    assert evidence["page"] == 8
+
+
+def test_timing_evidence_extracts_date_range_from_ocr_damaged_chunk():
+    candidates = [
+        {
+            "id": "thong_tu_105_chunk_0274",
+            "document_id": "thông_tư_105",
+            "page_number": 8,
+            "content": "Thi gian khám sức khỏe: Tù ngày 01 tháng 11 đn ht ngày 31 tháng 12",
+        }
+    ]
+    evidence = select_medical_exam_timing_evidence(
+        "Quy định về thời gian khám sức khỏe nghĩa vụ quân sự ở đâu?",
+        candidates,
+    )
+    assert evidence is not None
+    assert evidence["answer_value"] == "01 tháng 11 đến 31 tháng 12"
+
+
+def test_timing_evidence_omits_answer_value_on_conflicting_ranges():
+    candidates = [
+        {
+            "id": "thông_tư_105_chunk_a",
+            "document_id": "thông_tư_105",
+            "page_number": 8,
+            "content": "Thời gian khám sức khỏe: Từ ngày 01 tháng 11 đến hết ngày 31 tháng 12",
+        },
+        {
+            "id": "thông_tư_105_chunk_b",
+            "document_id": "thông_tư_105",
+            "page_number": 9,
+            "content": "Thời gian khám sức khỏe: Từ ngày 02 tháng 11 đến hết ngày 30 tháng 12",
+        },
+    ]
+    evidence = select_medical_exam_timing_evidence(
+        "Thời gian khám sức khỏe nghĩa vụ quân sự diễn ra trong khoảng nào hằng năm?",
+        candidates,
+    )
+    assert evidence is not None
+    assert "answer_value" not in evidence
+    assert evidence["page"] == 8
+
+
+def test_timing_evidence_omits_answer_value_without_dates():
+    candidates = [
+        {
+            "id": "thông_tư_105_p3",
+            "document_id": "thông_tư_105",
+            "page_number": 3,
+            "content": "Thời gian khám sức khỏe nghĩa vụ quân sự quy định tại Điều 3 Khoản 2.",
+        }
+    ]
+    evidence = select_medical_exam_timing_evidence(
+        "Thời gian khám sức khỏe nghĩa vụ quân sự quy định tại đâu?", candidates
+    )
+    assert evidence is not None
+    assert "answer_value" not in evidence
+
+
 def test_medical_exam_timing_evidence_rejects_ocr_damage_in_wrong_document():
     candidates = [
         {

@@ -643,9 +643,16 @@ class GroundedQAService:
             doc_id = str(scope["document_id"])
             doc_name = _document_name(doc_id)
             page = int(scope["page"])
-            answer = (
-                f"Thời gian khám sức khỏe nghĩa vụ quân sự quy định tại {doc_name}, trang {page}."
-            )
+            if scope.get("answer_value"):
+                answer = (
+                    "Thời gian khám sức khỏe nghĩa vụ quân sự diễn ra "
+                    f"từ ngày {scope['answer_value']} hằng năm theo {doc_name}, "
+                    f"trang {page}."
+                )
+            else:
+                answer = (
+                    f"Thời gian khám sức khỏe nghĩa vụ quân sự quy định tại {doc_name}, trang {page}."
+                )
             return to_plain_text(answer), doc_id, doc_name, page
 
         return None

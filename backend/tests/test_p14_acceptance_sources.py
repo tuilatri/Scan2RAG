@@ -27,6 +27,10 @@ QUERY_AC75 = (
     "của Phụ lục Thông tư 105?"
 )
 QUERY_AC76 = "Bệnh thuộc diện miễn đăng ký NVQS được quy định trong văn bản nào?"
+QUERY_AC67 = (
+    "Theo thông_tư_105 trang 8, thời gian khám sức khỏe nghĩa vụ quân sự "
+    "diễn ra trong khoảng nào hằng năm?"
+)
 
 
 def _service_with_runtime_corpus() -> GroundedQAService:
@@ -87,3 +91,14 @@ def test_ac76_exempt_list_document_answer_names_thong_tu_105():
     assert answer is not None
     assert "Thông tư số 105" in answer
     assert doc_id == "thông_tư_105"
+
+
+def test_ac67_timing_answer_includes_date_range_from_chunk():
+    service = _service_with_runtime_corpus()
+    chunks = service.hybrid_searcher.bm25_searcher.corpus_chunks
+    answer, doc_id, doc_name, page = service._document_rule_answer(QUERY_AC67, chunks)
+    assert answer is not None
+    assert "01 tháng 11" in answer
+    assert "31 tháng 12" in answer
+    assert doc_id == "thông_tư_105"
+    assert page == 8
