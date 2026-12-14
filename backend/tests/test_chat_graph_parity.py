@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 from app.agents.chat_graph import build_chat_graph
 from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE
-from app.services.qa_service import GroundedQAService
+from app.services.qa_service import GroundedQAService, _chat_graph_enabled
 
 
 def _service() -> GroundedQAService:
@@ -24,6 +24,20 @@ def _state(query: str) -> dict:
         "filter_superseded": True,
         "t_start": time.time(),
     }
+
+
+def test_chat_graph_enabled_by_default_when_env_unset(monkeypatch):
+    monkeypatch.delenv("CHAT_GRAPH", raising=False)
+    assert _chat_graph_enabled() is True
+
+
+def test_chat_graph_enabled_respects_explicit_values(monkeypatch):
+    monkeypatch.setenv("CHAT_GRAPH", "true")
+    assert _chat_graph_enabled() is True
+    monkeypatch.setenv("CHAT_GRAPH", "false")
+    assert _chat_graph_enabled() is False
+    monkeypatch.setenv("CHAT_GRAPH", "")
+    assert _chat_graph_enabled() is False
 
 
 def test_graph_scope_refusal():

@@ -571,6 +571,13 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - **Verdict: FAIL — giữ nguyên model gốc.** Tuned GGUF trên acceptance harness: **47/55 · 23/27 · 49/50 · 28/28** vs base model cùng đường serving (llama-server local-only, cloud tắt, `secondary_cloud_count=0` cả hai lần): **55/55 · 27/27 · 50/50 · 28/28**. Bar đã chốt (answer/semantic không tụt) rớt rõ ràng; 8/9 câu phức tạp mà cloud từng gánh bị tuned trả lời cụt/sai (`6`, `không`, `2024-12-24`) — overfit định dạng closed-book, mất khả năng tổng hợp từ bằng chứng. **Không thay model production bằng bản tuned.** (Hai lần đo đầu vô hiệu — 46/55 với 9 câu provider `unknown` do harness ghi đè env từ `.env`, backend gọi nhầm tên model trên llama-server — đã chẩn đoán bằng log và đo lại sạch.)
 - **Chốt hướng fine-tune (owner, 2026-12-11): giữ model gốc làm production; hướng fine-tune đóng ở pilot.** Adapter lưu local làm bằng chứng học tập (`pilot_v1/adapter`, không deploy). Mở lại chỉ khi bộ acceptance được mở rộng khó hơn mà base hụt; điểm khởi đầu lúc đó là dữ liệu RAG-format từ 450 cặp kèm trích dẫn đã có.
 
+## P47 — Đối chứng parity cascade↔graph (diff 0/78) và bật LangGraph mặc định (2026-12-14, plan `121126_28_done`)
+
+- **Parity đo thật:** chạy lại graph đủ bốn trục (ổn định như P46); chạy cascade với `CHAT_GRAPH=false` đủ bốn trục; diff từng câu graph↔cascade = **0** metric/provider/answer-text (artifact `p47_graph_acceptance_base_local.json`, `p47_cascade_acceptance_base_local.json`). LangGraph từ một spine opt-in parity ở P33 nay đã chứng minh tương đương trên toàn bộ 78 câu sau các đợt P35–P46 (hai đường dùng chung helpers).
+- **Đổi mặc định:** `_chat_graph_enabled()` trong qa_service — vắng mặt env → bật; `CHAT_GRAPH=false` (hoặc rỗng) → cascade nguyên vẹn để opt-out. `.env.example` ghi thêm dòng `CHAT_GRAPH=true` kèm chú thích. Impact class LOW đã báo.
+- **Đo lại đường mặc định** (env không có `CHAT_GRAPH`): đủ bốn trục, diff so với graph P47 = 0 (artifact `p47_default_acceptance_base_local.json`).
+- **Housekeeping:** hằng số Qdrant kỳ vọng stale sau đợt VL trang 37–38 được sửa 7.338→7.337 tổng (7.334 chunk + 3 anchor) và 7.335→7.334 chunk ở harness; mode qdrant vẫn fail môi trường vì không có Qdrant HTTP server (healthz unreachable) — không che giấu, ghi nhận tại đây. pytest **669 passed**, `verify --fast` 14/14.
+
 ## P46 — Parse BMI trần + bỏ spec semantic cũ: semantic 29/29, đủ cả bốn trục (2026-12-13, plan `121126_27_done`)
 
 - **Gốc rễ:** hai regex BMI (condition_parser và `decide()`) đều đòi từ so sánh nên "BMI 17,9" dạng trần thành `undecided_missing_value`, đáp án thiếu cụm "chưa đủ fact canonical" mà spec semantic cũ đòi. Ngưỡng trong chunk Cục quân y là chặt: BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9 thì không gọi nhập ngũ.

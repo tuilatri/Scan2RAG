@@ -357,7 +357,7 @@ def run_qdrant() -> dict[str, Any]:
         "exit_code": process.returncode,
         "pass": process.returncode == 0 and "RESULT: PASS" in output,
         "points": int(match.group(1)) if match else None,
-        "expected_points": 7335,  # 7338 total minus 3 critical-rule anchors
+        "expected_points": 7334,  # 7337 total minus 3 critical-rule anchors
         "output_tail": output[-1200:],
     }
 
