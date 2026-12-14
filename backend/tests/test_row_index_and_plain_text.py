@@ -38,6 +38,19 @@ def test_condition_parser_detects_myopia_above():
     assert myopia.direction == "trên"
 
 
+def test_condition_parser_bare_bmi_value():
+    conditions = parse_conditions("Công dân cận thị 3 độ và BMI 17,9 thì sao?")
+    bmi = next(c for c in conditions if c.kind == "bmi")
+    assert bmi.value == 17.9
+    assert bmi.direction is None
+
+
+def test_condition_parser_bmi_out_of_plausible_range_is_valueless():
+    conditions = parse_conditions("BMI theo Thông tư 105 quy định thế nào?")
+    bmi = next(c for c in conditions if c.kind == "bmi")
+    assert bmi.value is None
+
+
 def test_plain_text_replaces_citation_placeholder():
     result = to_plain_text("Căn cứ trực tiếp: [Tên văn bản, Trang X]")
     assert "Tên văn bản" not in result

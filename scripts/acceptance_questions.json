@@ -1018,10 +1018,6 @@
       "expected_answer_contains": [
         [
           "không gọi nhập ngũ"
-        ],
-        [
-          "chưa đủ fact canonical",
-          "chưa đủ dữ liệu canonical"
         ]
       ]
     },
@@ -1040,10 +1036,6 @@
       "expected_answer_contains": [
         [
           "không gọi nhập ngũ"
-        ],
-        [
-          "chưa đủ fact canonical",
-          "chưa đủ dữ liệu canonical"
         ]
       ]
     },

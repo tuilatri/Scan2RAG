@@ -126,6 +126,7 @@ def test_ac61_decision_answer_citation_matches_answer_text():
     answer, doc_id, doc_name, page = service._deterministic_decision_answer(QUERY_AC61)
     assert answer is not None
     assert "không gọi nhập ngũ" in answer
+    assert "BMI" in answer
     assert "[Hướng dẫn Cục quân y, Trang 2]" in answer
     assert doc_id == "hướng_dẫn_cục_quân_y"
     assert doc_name == "Hướng dẫn Cục quân y"
