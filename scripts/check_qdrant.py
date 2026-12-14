@@ -5,7 +5,7 @@ import urllib.request
 
 from qdrant_client import QdrantClient
 
-EXPECTED_POINTS = 7337  # 7334 corpus chunks + 3 rebuilt critical rules (VL page-37 header dedup, 2026-12-12)
+EXPECTED_POINTS = 7290  # 7287 corpus chunks + 3 rebuilt critical rules (P49 TT105 appendix adoption, 2026-12-14)
 
 
 def main() -> int:

@@ -3,6 +3,12 @@
   "generated_at": "2026-12-14T00:00:00+00:00",
   "note": "Owner signs a corpus change by setting an entry status to 'approved' and filling owner_ruling_ref. The agent never self-approves, never edits status and never applies an entry that is not approved. The owner may add 'signed_by' and 'signed_at' to an entry; the tool ignores fields it does not read.",
   "owner_signature_fields": ["status=approved", "owner_ruling_ref=<reference>", "signed_by=<name>", "signed_at=<iso8601>"],
+  "owner_ruling": {
+    "ref": "owner-ruling-2026-12-14",
+    "date": "2026-12-14",
+    "decision": "Approve all 3 entries (P48-TT105-P48-BLOCK-A, P48-TT105-P48-BLOCK-B, P48-TT105-P49-BLOCK-A): adopt the TT105 PaddleOCR-VL appendix blocks into the TT105 corpus.",
+    "precedence": "TT105 takes precedence over TT88 for these appendix rows (pages 48-49). TT88 tier-A coverage stays as evidence; it does not block this adoption."
+  },
   "how_to_apply": "backend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py            # dry-run\nbackend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py --apply    # writes the 3 corpus layers",
   "entries": [
     {
@@ -73,15 +79,16 @@
         "provenance": "PaddleOCR-VL table block, checked cell by cell against the 300 DPI page image (agent, P29); owner sign-off pending"
       },
       "metadata_updates": {},
-      "status": "pending_owner_ruling",
-      "owner_ruling_ref": null,
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-14",
+      "signed_at": "2026-12-14",
       "verified_against_pdf_1based_page": 48,
       "rationale": "PDF trang 48 (printed 26) chứa 2 khối bảng. Khối A = dòng 176-186; corpus chỉ giữ 36 fragment DOCUMENT OCR nát (text_1011..text_1046) KHÔNG có cột Điểm. VL block 0 = 37 dòng 176-186 kèm điểm, tiếng Việt đúng dấu. Heading '13. Bệnh Phụ khoa' nằm ở cuối file VL (sai vị trí so với PDF) nên không được đưa vào khối A; node text_1047 giữ nguyên heading cho khối B.",
       "cross_doc": {
         "document_id": "thông_tư_88",
         "node_id": "thông_tư_88_table_p53",
         "rows": "176-179",
-        "note": "TT88 (hợp nhất, tier A) đã có 14/14 dòng của trang 48; theo `metric_semantics` của gate `appendix-fidelity` (rows_with_score = dòng VL có nhóm TT88 mang ít nhất một điểm thật): 11/14 dòng có điểm, 6/14 dòng khớp điểm, 5/14 dòng khớp tên — cần owner phán quyết thứ tự hiệu lực TT105 vs TT88, agent không tự chọn."
+        "note": "TT88 (hợp nhất, tier A) đã có 14/14 dòng của trang 48; theo `metric_semantics` của gate `appendix-fidelity` (rows_with_score = dòng VL có nhóm TT88 mang ít nhất một điểm thật): 11/14 dòng có điểm, 6/14 dòng khớp điểm, 5/14 dòng khớp tên — Owner ruling 2026-12-14 (owner-ruling-2026-12-14): approved — TT105 takes precedence over TT88 for this adoption."
       }
     },
     {
@@ -106,15 +113,16 @@
       "drop_node_ids": [],
       "metadata": {},
       "metadata_updates": {},
-      "status": "pending_owner_ruling",
-      "owner_ruling_ref": null,
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-14",
+      "signed_at": "2026-12-14",
       "verified_against_pdf_1based_page": 48,
       "rationale": "table_p48 hiện chứa dòng 187-190 bằng OCR nát diacritics (Kinh nguyêt, sềEkhỏi). VL block 1 có đủ 4 dòng + dòng con kèm điểm và GIỮ NGUYÊN multiset số của raw_content_backup (187,188,189,190 + 4×3 + 4T×1 + 5×2) nên number-lock của gate corpus-audit vẫn xanh, không cần sửa metadata. Node text_1047 ('13. bệnh Phụ khoa') giữ nguyên làm heading của khối này.",
       "cross_doc": {
         "document_id": "thông_tư_88",
         "node_id": "thông_tư_88_table_p54",
         "rows": "187-190",
-        "note": "TT88 đã có các dòng 187-190 (tier A)."
+        "note": "TT88 đã có các dòng 187-190 (tier A). Owner ruling 2026-12-14 (owner-ruling-2026-12-14): approved — TT105 takes precedence over TT88 for this adoption."
       }
     },
     {
@@ -169,15 +177,16 @@
         "provenance": "PaddleOCR-VL table block, checked cell by cell against the 300 DPI page image (agent, P29); owner sign-off pending"
       },
       "metadata_updates": {},
-      "status": "pending_owner_ruling",
-      "owner_ruling_ref": null,
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-14",
+      "signed_at": "2026-12-14",
       "verified_against_pdf_1based_page": 49,
       "rationale": "PDF trang 49 (printed 27) chứa 2 bảng logic: Mục II dòng 191-205 (bảng điểm) và Mục III (danh mục bệnh miễn đăng ký nghĩa vụ quân sự). Node thông_tư_105_table_p49 là bảng Mục III (tier A, owner_manual_verified) — TUYỆT ĐỐI KHÔNG ghi đè. VL p49.txt chỉ chứa dòng 191-205, nên phải tạo node MỚI. 20 fragment OCR nát (text_1048 '27.', text_1049 'Bênh tt', text_1050..text_1067 = dòng 191-205) bị thay bằng bảng có điểm. GIỮ NGUYÊN text_1068 (heading Mục III) và text_1069 (câu dẫn) vì chúng là bằng chứng Mục III.",
       "cross_doc": {
         "document_id": "thông_tư_88",
         "node_id": "thông_tư_88_table_p54",
         "rows": "191-205",
-        "note": "TT88 đã có 15/15 dòng; theo `metric_semantics` của gate `appendix-fidelity` (rows_with_score = dòng VL có nhóm TT88 mang ít nhất một điểm thật): 15/15 dòng có điểm, 14/15 dòng khớp điểm, 6/15 dòng khớp tên — cần owner phán quyết thứ tự hiệu lực TT105 vs TT88, agent không tự chọn."
+        "note": "TT88 đã có 15/15 dòng; theo `metric_semantics` của gate `appendix-fidelity` (rows_with_score = dòng VL có nhóm TT88 mang ít nhất một điểm thật): 15/15 dòng có điểm, 14/15 dòng khớp điểm, 6/15 dòng khớp tên — Owner ruling 2026-12-14 (owner-ruling-2026-12-14): approved — TT105 takes precedence over TT88 for this adoption."
       }
     }
   ]

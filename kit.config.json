@@ -139,7 +139,7 @@
     {
       "id": "appendix-fidelity",
       "cmd": "backend/.venv/Scripts/python.exe",
-      "args": ["scripts/audit_appendix_fidelity.py", "--strict", "--baseline", "docs/quality/appendix_fidelity_baseline.json", "--baseline-sha256", "7433d7e1812f75ea3fd61b356f7073b5e0746145493f5c60948bda052c0993bc", "--out", "data/exports/analysis/appendix_fidelity_report.json"],
+      "args": ["scripts/audit_appendix_fidelity.py", "--strict", "--baseline", "docs/quality/appendix_fidelity_baseline.json", "--baseline-sha256", "feee9bd6663e8312d013b793b39594af4c938396426c7c16494f126cef951902", "--out", "data/exports/analysis/appendix_fidelity_report.json"],
       "cwd": ".",
       "tags": ["audit", "data"],
       "requires": ["data/processed", "data/_backup/p29_vl_texts", "docs/quality/appendix_fidelity_baseline.json"],
