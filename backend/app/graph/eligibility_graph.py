@@ -31,6 +31,7 @@ BMI_RE = re.compile(
     r"BMI[^0-9]*(dưới|nhỏ hơn|<|trên|lớn hơn|>)\s*(\d+(?:[.,]\d+)?)",
     re.IGNORECASE,
 )
+_BMI_BARE_RE = re.compile(r"BMI[^0-9]{0,20}(\d+(?:[.,]\d+)?)", re.IGNORECASE)
 VERSION_NOTE = "VBHN 88 là văn bản hợp nhất được ưu tiên; TT105 đã được TT106 sửa đổi."
 
 
@@ -80,7 +81,15 @@ class EligibilityGraph:
             elif condition.kind == "hyperopia":
                 decision = self._disqualify(condition, "viễn thị các mức độ")
             elif condition.kind == "bmi":
-                if (
+                # Bare stated values use the strict source thresholds
+                # ("nho hon 18,0 hoac lon hon 29,9" in the Cuc guide);
+                # comparator statements keep inclusive threshold semantics.
+                bare_outside = (
+                    condition.direction is None
+                    and value is not None
+                    and (value < 18.0 or value > 29.9)
+                )
+                if bare_outside or (
                     condition.direction == "dưới"
                     and value is not None
                     and value <= 18.0
@@ -227,6 +236,18 @@ class EligibilityGraph:
                         "conclusion": "không gọi nhập ngũ (BMI ngoài ngưỡng 18,0–29,9)",
                         "reason": "tiêu chuẩn riêng, không cho điểm phân loại sức khỏe",
                     })
+            else:
+                bare = _BMI_BARE_RE.search(query)
+                if bare:
+                    value = float(bare.group(1).replace(",", "."))
+                    if 10.0 <= value <= 60.0:
+                        decision["value"] = value
+                        if value < 18.0 or value > 29.9:
+                            decision.update({
+                                "decided": True,
+                                "conclusion": "không gọi nhập ngũ (BMI ngoài ngưỡng 18,0–29,9)",
+                                "reason": "tiêu chuẩn riêng, không cho điểm phân loại sức khỏe",
+                            })
         elif kind == "astigmatism":
             decision.update({
                 "conclusion": "chưa đủ fact authoritative để chốt điểm loạn thị",

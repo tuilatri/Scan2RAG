@@ -74,6 +74,27 @@ def test_decide_bmi_and_astigmatism(tmp_path):
     assert "chưa đủ fact" in loan["conclusion"]
 
 
+def test_decide_bare_bmi_uses_strict_source_thresholds(tmp_path):
+    graph = _graph(tmp_path)
+    assert graph.decide("BMI 17,9 có đạt không")["decided"] is True
+    assert graph.decide("BMI 30,5 có đạt không")["decided"] is True
+    # Strict source wording: "nho hon 18,0 hoac lon hon 29,9".
+    assert graph.decide("BMI 18,0 có đạt không")["decided"] is False
+    assert graph.decide("BMI 29,9 có đạt không")["decided"] is False
+    assert graph.decide("BMI 22,0 có đạt không")["decided"] is False
+
+
+def test_decide_multi_bare_bmi_disqualifies(tmp_path):
+    graph = _graph(tmp_path)
+    decision = graph.decide_multi("cận thị 3 độ và BMI 17,9 thì sao?")
+    bmi = next(d for d in decision["decisions"] if d["condition"] == "bmi")
+    assert bmi["status"] == "disqualified"
+    assert bmi["label"] == "BMI 17,9"
+    decision = graph.decide_multi("cận thị 3 độ và BMI 22,0 thì sao?")
+    bmi = next(d for d in decision["decisions"] if d["condition"] == "bmi")
+    assert bmi["status"] != "disqualified"
+
+
 def test_summary_contains_rule_and_fact_citations(tmp_path):
     graph = _graph(tmp_path)
     summary = graph.summary("viễn thị có phải đi không")

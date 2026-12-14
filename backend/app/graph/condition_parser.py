@@ -15,6 +15,8 @@ _BMI_RE = re.compile(
     r"(\d+(?:[.,]\d+)?)",
     re.IGNORECASE,
 )
+# Bare stated value ("BMI 17,9") without a comparator word.
+_BMI_BARE_RE = re.compile(r"bmi[^0-9]{0,20}(\d+(?:[.,]\d+)?)", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -49,7 +51,14 @@ def parse_conditions(query: str) -> list[Condition]:
         )
         conditions.append(Condition("bmi", bmi.group(0), value, normalized))
     elif "bmi" in lowered:
-        conditions.append(Condition("bmi", "bmi"))
+        bare = _BMI_BARE_RE.search(lowered)
+        bare_value = (
+            float(bare.group(1).replace(",", ".")) if bare else None
+        )
+        if bare_value is not None and 10.0 <= bare_value <= 60.0:
+            conditions.append(Condition("bmi", bare.group(0), bare_value, None))
+        else:
+            conditions.append(Condition("bmi", "bmi"))
 
     if "loạn thị" in lowered:
         value, raw, direction = _degree_value(lowered, "loạn thị")
@@ -74,7 +83,8 @@ def condition_label(condition: Condition) -> str:
         if condition.value is None:
             return "BMI"
         formatted = f"{condition.value:.1f}".replace(".", ",")
-        return f"BMI {condition.direction or ''} {formatted}"
+        prefix = f"BMI {condition.direction} " if condition.direction else "BMI "
+        return f"{prefix}{formatted}"
     if condition.value is None:
         return condition.raw
     formatted = f"{condition.value:g}".replace(".", ",")

@@ -38,8 +38,8 @@
 | File | Lines | Role |
 |---|---:|---|
 | `backend/app/graph/corpus_graph.py` | 117 | Resolve typed rule chains from Qdrant anchors |
-| `backend/app/graph/eligibility_graph.py` | 289 | DOCX-sourced rule chain + `decide()`/`decide_multi()` for compound conditions; inclusive BMI/myopia direction; version note and evidence |
-| `backend/app/graph/condition_parser.py` | 81 | Split compound queries into cận/viễn/loạn/BMI conditions; understands "3 độ" and "lớn hơn" direction; never assigns scores |
+| `backend/app/graph/eligibility_graph.py` | 310 | DOCX-sourced rule chain + `decide()`/`decide_multi()` for compound conditions; inclusive BMI/myopia direction for comparator statements, strict thresholds for bare BMI values; version note and evidence |
+| `backend/app/graph/condition_parser.py` | 91 | Split compound queries into cận/viễn/loạn/BMI conditions; understands "3 độ", "lớn hơn" direction and bare BMI values in plausible range; never assigns scores |
 
 ### `backend/app/guards/` — Deterministic pre-LLM guards
 
