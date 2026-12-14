@@ -2,12 +2,23 @@
   "version": 1,
   "generated_at": "2026-12-14T00:00:00+00:00",
   "note": "Owner signs a corpus change by setting an entry status to 'approved' and filling owner_ruling_ref. The agent never self-approves, never edits status and never applies an entry that is not approved. The owner may add 'signed_by' and 'signed_at' to an entry; the tool ignores fields it does not read.",
-  "owner_signature_fields": ["status=approved", "owner_ruling_ref=<reference>", "signed_by=<name>", "signed_at=<iso8601>"],
+  "owner_signature_fields": [
+    "status=approved",
+    "owner_ruling_ref=<reference>",
+    "signed_by=<name>",
+    "signed_at=<iso8601>"
+  ],
   "owner_ruling": {
     "ref": "owner-ruling-2026-12-14",
     "date": "2026-12-14",
     "decision": "Approve all 3 entries (P48-TT105-P48-BLOCK-A, P48-TT105-P48-BLOCK-B, P48-TT105-P49-BLOCK-A): adopt the TT105 PaddleOCR-VL appendix blocks into the TT105 corpus.",
     "precedence": "TT105 takes precedence over TT88 for these appendix rows (pages 48-49). TT88 tier-A coverage stays as evidence; it does not block this adoption."
+  },
+  "owner_ruling_p50": {
+    "ref": "owner-ruling-2026-12-14-p50",
+    "date": "2026-12-14",
+    "decision": "Approve all 3 P50 entries (P50-TT105-P24-BLOCK-A, P50-TT105-P30-BLOCK-A, P50-TT105-P42-BLOCK-A). Approving P50-TT105-P24-BLOCK-A also approves: (1) the 1-line VL reference fix in data/_backup/p29_vl_texts/p24.txt (merged row split, verified against PDF page 24 image); (2) replacing the tier-A owner_manual_verified node thông_tư_105_table_p24; (3) keeping the 6 tier-A owner-verified fragments (text_865/866/874/875/882/883) instead of dropping them.",
+    "precedence": "TT105 takes precedence over TT88 for appendix pages 24, 30 and 42 (extension of owner-ruling-2026-12-14)."
   },
   "how_to_apply": "backend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py            # dry-run\nbackend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py --apply    # writes the 3 corpus layers",
   "entries": [
@@ -187,6 +198,137 @@
         "node_id": "thông_tư_88_table_p54",
         "rows": "191-205",
         "note": "TT88 đã có 15/15 dòng; theo `metric_semantics` của gate `appendix-fidelity` (rows_with_score = dòng VL có nhóm TT88 mang ít nhất một điểm thật): 15/15 dòng có điểm, 14/15 dòng khớp điểm, 6/15 dòng khớp tên — Owner ruling 2026-12-14 (owner-ruling-2026-12-14): approved — TT105 takes precedence over TT88 for this adoption."
+      }
+    },
+    {
+      "id": "P50-TT105-P24-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 24,
+      "logical_table": "rows_5_16",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p24",
+      "vl_source": "data/_backup/p29_vl_texts/p24.txt",
+      "vl_block_index": 0,
+      "content_sha256": "ebcc6d0b4afa72013fcc22f2dd0564d34eacc4db2b63776995603d4b74da0f93",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 24, dòng 5-16)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 24, dòng 5-16)"
+      ],
+      "drop_node_ids": [
+        "thông_tư_105_text_863",
+        "thông_tư_105_text_864",
+        "thông_tư_105_text_867",
+        "thông_tư_105_text_868",
+        "thông_tư_105_text_869",
+        "thông_tư_105_text_870",
+        "thông_tư_105_text_871",
+        "thông_tư_105_text_872",
+        "thông_tư_105_text_873",
+        "thông_tư_105_text_876",
+        "thông_tư_105_text_877",
+        "thông_tư_105_text_878",
+        "thông_tư_105_text_879",
+        "thông_tư_105_text_880",
+        "thông_tư_105_text_881",
+        "thông_tư_105_text_884",
+        "thông_tư_105_text_885",
+        "thông_tư_105_text_886",
+        "thông_tư_105_text_887",
+        "thông_tư_105_text_888",
+        "thông_tư_105_text_889",
+        "thông_tư_105_text_890",
+        "thông_tư_105_text_891",
+        "thông_tư_105_text_892",
+        "thông_tư_105_text_893"
+      ],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "rolled_back",
+      "owner_ruling_ref": "owner-ruling-2026-12-14-p50",
+      "signed_at": "2026-12-14",
+      "verified_against_pdf_1based_page": 24,
+      "rationale": "PDF trang 24 chứa 1 khối bảng (dòng 5-16, mắt). Corpus hiện có TABLE node thông_tư_105_table_p24 (tier A, owner_manual_verified) nhưng nội dung OCR nát và chỉ bắt đầu giữa bảng (TT 12), cộng 31 fragment DOCUMENT: 25 tier B OCR nát + 6 tier A owner-verified là cặp ghi chú 'Cho điểm theo mục 1.1' / 'và tăng lên 1 điểm' (text_865/866/874/875/882/883). VL block 0 chứa đủ 12 nhóm TT (5-16) kèm điểm và cả 3 ghi chú mục 1.1 trong ô điểm. Entry này thay TABLE node bằng VL và drop 25 fragment tier B; GIỮ NGUYÊN 6 fragment tier A owner-verified làm bằng chứng (nội dung không mất vì VL đã chứa ghi chú). LƯU Ý: target là node tier A owner_manual_verified — cần ruling rõ ràng của owner. SỬA VL kèm theo (đã đối chiếu ảnh PDF trang 24, tiền lệ P29/p37): dòng VL cũ '|  |  6 |- Những bệnh ở hốc mắt |  || 6 |' (6 ô, dính 2 mảnh) được sửa thành '|  | - Những bệnh ở hốc mắt | 6 |' — đúng 1 dòng trong p29_vl_texts/p24.txt, làm khối đạt chuẩn 1 header + 1 separator + đồng nhất số ô; hash nội dung khối đã cập nhật theo dòng đã sửa. Ký entry này là phê duyệt cả sửa chữa đó.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "5-16",
+        "note": "TT88 đã có 12/12 dòng của trang 24; theo metric_semantics của gate appendix-fidelity: 9/12 dòng có điểm, 0/12 dòng khớp điểm, 3/12 dòng khớp tên. Owner ruling 2026-12-14-p50: approved — TT105 precedence confirmed for this batch."
+      },
+      "rollback": {
+        "date": "2026-12-14",
+        "reason": "Deterministic acceptance-content regression on AC-65 (vision scoring TT106 vs TT105): decisive answer (khong goi nhap ngu, refusal marker) degraded to a hedge (khong du du lieu de xac dinh), stable across two identical runs (0 diffs) while citations stayed identical — caused by the changed retrieval context after adopting the p24 VL table. All 4 frozen axes (78/29/68/43) still passed, but the pre-registered P50 criterion (zero content diff vs the P49 base) failed, so only p24 was surgically rolled back; p30/p42 adoptions kept.",
+        "restored_from": "data/_backup/p48_node_level_20261214_151600/ (pre-P50-apply backup); p30/p42 adopted nodes transplanted from the post-apply corpus",
+        "reapproval": "Re-adopt only after the AC-65 context interaction is understood and a new ruling is recorded."
+      }
+    },
+    {
+      "id": "P50-TT105-P30-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 30,
+      "logical_table": "rows_48_61",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p30",
+      "vl_source": "data/_backup/p29_vl_texts/p30.txt",
+      "vl_block_index": 0,
+      "content_sha256": "247b7592b56b324c00bc7be980bf6e2a2c63e5119926ad3bb0597c4f6870567a",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 30, dòng 48-61)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 30, dòng 48-61)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-14-p50",
+      "signed_at": "2026-12-14",
+      "verified_against_pdf_1based_page": 30,
+      "rationale": "PDF trang 30 chứa 1 khối bảng (dòng 48-61). Corpus chỉ có đúng 1 TABLE node thông_tư_105_table_p30 (tier D, unverified_missing_canonical) với nội dung OCR nát ('Bênh tt', 'Điêm', nhiều ô điểm trống): 34 điểm VL so với 3 điểm corpus, 13/14 nhóm TT thiếu. VL block 0 có đủ 14 nhóm TT kèm điểm. Thay toàn bộ node bằng VL; trang không có fragment nào khác để drop. Node hiện tại không có raw_content_backup/vlm_rectified nên number-lock không áp dụng.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "48-61",
+        "note": "TT88 đã có 14/14 dòng của trang 30; theo metric_semantics của gate appendix-fidelity: 9/14 dòng có điểm, 3/14 dòng khớp điểm, 6/14 dòng khớp tên. Owner ruling 2026-12-14-p50: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P50-TT105-P42-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 42,
+      "logical_table": "rows_121_134",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p42",
+      "vl_source": "data/_backup/p29_vl_texts/p42.txt",
+      "vl_block_index": 0,
+      "content_sha256": "37a64155b2ccb8f3cee7621bcb5ced2cbf32fba4e72c1574bfdc0ab577eb4671",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 42, dòng 121-134)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 42, dòng 121-134)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-14-p50",
+      "signed_at": "2026-12-14",
+      "verified_against_pdf_1based_page": 42,
+      "rationale": "PDF trang 42 chứa 1 khối bảng (dòng 121-134). Corpus chỉ có đúng 1 TABLE node thông_tư_105_table_p42 (tier D, unverified_missing_canonical) với nội dung OCR nát ('Điêm', nhiều ô điểm trống): 31 điểm VL so với 7 điểm corpus, 13/14 nhóm TT thiếu. VL block 0 có đủ 14 nhóm TT kèm điểm. Thay toàn bộ node bằng VL; trang không có fragment nào khác để drop. Node hiện tại không có raw_content_backup/vlm_rectified nên number-lock không áp dụng.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "121-134",
+        "note": "TT88 đã có 14/14 dòng của trang 42; theo metric_semantics của gate appendix-fidelity: 12/14 dòng có điểm, 3/14 dòng khớp điểm, 2/14 dòng khớp tên. Owner ruling 2026-12-14-p50: approved — TT105 precedence confirmed for this batch."
       }
     }
   ]

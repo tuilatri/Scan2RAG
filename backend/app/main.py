@@ -26,7 +26,7 @@ async def lifespan(_: FastAPI):
     store = qa.hybrid_searcher.vector_store
     info = store.client.get_collection(store.collection_name)
     points = int(info.points_count)
-    expected = int(os.getenv("QDRANT_EXPECTED_POINTS", "7290"))
+    expected = int(os.getenv("QDRANT_EXPECTED_POINTS", "7287"))
     print(
         f"[warmup] models loaded | Qdrant points={points}/{expected} | "
         f"{time.time() - start:.1f}s",

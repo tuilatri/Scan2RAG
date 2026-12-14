@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generated_at": "2026-12-14T13:59:59.545389+00:00",
+  "generated_at": "2026-12-14T15:43:50.078989+00:00",
   "source": "scripts/audit_appendix_fidelity.py",
   "note": "Baseline có ký của trạng thái appendix TT105 (trang 23-49). Mỗi trang ghi trạng thái đo được; mỗi node đã adopt ghi sha256 nội dung; mỗi trang ADOPTED ghi thêm **bất biến adopt** (số bảng VL có cột điểm và số bảng đã được adopt — phải bằng nhau). Gate `appendix-fidelity` chạy `--strict` với file này và với digest của file được ghim trong `kit.config.json` (`--baseline-sha256`): một trang ADOPTED mất trạng thái, một node đã adopt đổi nội dung, một trang bị xoá khỏi baseline, một trang giả được thêm vào, hay baseline bị làm yếu (hạ trạng thái, xoá node) là fail. Cập nhật file này là một hành động có chủ đích (sau khi owner ký thay đổi corpus), không tự động — và phải cập nhật digest trong `kit.config.json` cùng lúc.",
   "pages": [
@@ -41,8 +41,15 @@
     },
     {
       "page": 30,
-      "status": "PARTIAL",
-      "adopted_nodes": []
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p30",
+          "content_sha256": "247b7592b56b324c00bc7be980bf6e2a2c63e5119926ad3bb0597c4f6870567a"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
     },
     {
       "page": 31,
@@ -115,8 +122,15 @@
     },
     {
       "page": 42,
-      "status": "PARTIAL",
-      "adopted_nodes": []
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p42",
+          "content_sha256": "37a64155b2ccb8f3cee7621bcb5ced2cbf32fba4e72c1574bfdc0ab577eb4671"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
     },
     {
       "page": 43,
