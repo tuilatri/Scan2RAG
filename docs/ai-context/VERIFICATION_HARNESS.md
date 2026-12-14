@@ -55,7 +55,7 @@ Fail khi: tập `chunk_id` lệch, nội dung chunk lệch SHA-256, **bất kỳ
 
 Giới hạn đã biết (ghi rõ, không giấu): gate so **payload text**, không re-embed để chứng minh vector khớp text (việc đó do gate `vector-audit` đảm nhiệm); gate audit store mà `LegalVectorStore` resolve được (remote nếu còn sống, nếu không thì local disk) và báo rõ trong summary qua `qdrant_store`.
 
-**CI**: gate cần artifact gitignore (`data/processed/`, `data/bm25_index.json`, `data/qdrant_db`) → CI skip `corpus-freshness` (tổng **9** gate bị skip, **5** gate chạy). Thêm gate mới mà quên `--skip` trong `.github/workflows/ci.yml` → CI đỏ (trap §51).
+**CI**: gate cần artifact gitignore (`data/processed/`, `data/bm25_index.json`, `data/qdrant_db`) → CI skip `corpus-freshness` (tổng **10** gate bị skip, **5** gate chạy). Thêm gate mới mà quên `--skip` trong `.github/workflows/ci.yml` → CI đỏ (trap §51).
 
 Rule bất biến cho mọi lần rebuild: **thứ tự bắt buộc** là
 
