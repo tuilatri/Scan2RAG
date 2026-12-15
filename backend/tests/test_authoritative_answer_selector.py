@@ -503,6 +503,37 @@ def test_selects_score_from_malformed_vbhn_table():
     assert row["value"] == 5.0
 
 
+def test_candidate_score_ignores_diopter_digits_in_condition_cell():
+    """VL sub-item rows carry an empty TT cell ("|  | - Cận thị từ - 5D ...").
+
+    The score must come from after the condition cell, not from the
+    condition's own diopter digits (the "- 5D" would otherwise read as
+    score 5 instead of the real score cell 6).
+    """
+    candidates = [
+        {
+            "id": "thong_tu_105_table_p23_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "content": (
+                "| TT | Bệnh tật | Điểm |\n"
+                "| --- | --- | --- |\n"
+                "| 2 | Cận thị: |  |\n"
+                "|  | - Cận thị từ - 4D đến dưới - 5D | 5 |\n"
+                "|  | - Cận thị từ - 5D trở lên | 6 |\n"
+            ),
+        }
+    ]
+    row = select_score_from_candidates(
+        "Cận thị từ -5D trở lên chấm mấy điểm?",
+        candidates,
+        {"thông_tư_105"},
+    )
+    assert row is not None
+    assert row["value"] == 6.0
+    assert row["page"] == 23
+
+
 def test_candidate_score_returns_none_on_conflicting_rows():
     candidates = [
         {

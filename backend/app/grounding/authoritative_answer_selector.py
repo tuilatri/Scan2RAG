@@ -308,7 +308,27 @@ def select_score_from_candidates(
                 if not line_values or sorted(line_values) != sorted(query_values):
                     continue
                 signature = " ".join(line_values)
-                score = _score_cell(_cells(raw_line))
+                # The score cell follows the condition cell.  Scanning from
+                # the first cell onwards would mistake the condition's own
+                # diopter digits (e.g. "- 5D") for the score on sub-item rows
+                # whose TT cell is empty ("|  | - Cận thị từ - 5D trở lên | 6 |").
+                cells = _cells(raw_line)
+                marker = "can thi" if query_myopia else "vien thi"
+                cond_idx = next(
+                    (
+                        i
+                        for i, cell in enumerate(cells)
+                        if marker in _repair_folded(fold_text(cell))
+                    ),
+                    None,
+                )
+                score = None
+                if cond_idx is not None:
+                    for cell in cells[cond_idx + 1 :]:
+                        candidate = re.sub(r"[^0-9]", "", cell)
+                        if candidate and len(candidate) == 1 and 1 <= int(candidate) <= 6:
+                            score = int(candidate)
+                            break
 
             if score is None:
                 score = _next_score_line(lines, index + 1)

@@ -56,6 +56,12 @@
     "decision": "Approve P56-TT105-P24-BLOCK-A (drop-all variant): replace thông_tư_105_table_p24 with the VL block and drop all 31 fragments incl. the 6 tier-A owner-verified nodes (their note content is preserved verbatim inside VL score cells). Experiment vs the rolled-back P50 entry (kept tier-A fragments): tests whether duplicated note context caused the deterministic AC-65 degradation.",
     "precedence": "TT105 takes precedence over TT88 for appendix page 24 (extension of prior rulings)."
   },
+  "owner_ruling_p57": {
+    "ref": "owner-ruling-2026-12-15-p57",
+    "date": "2026-12-15",
+    "decision": "Approve P57-TT105-P23-BLOCK-A: replace thông_tư_105_table_p23 (tier A verified_canonical_docx) with the typo-corrected VL block (Can thi->Can thi with correct diacritics x6, mat phai/2 mat header fixes; verified against PDF page 23 render). The accompanying deterministic-matcher hardening (score scanned after the condition cell) and AC-35 test casing update are part of this milestone. All other p23 nodes (front matter) untouched.",
+    "precedence": "TT105 takes precedence over TT88 for appendix page 23 (extension of prior rulings)."
+  },
   "how_to_apply": "backend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py            # dry-run\nbackend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py --apply    # writes the 3 corpus layers",
   "entries": [
     {
@@ -1643,6 +1649,45 @@
         "reason": "Drop-all variant did NOT restore AC-65: answer stayed a hedge (refusal_marker 11/78) across two deterministic runs with citations identical to the P50 degraded state. Hypothesis H1 (duplicated note context from kept tier-A fragments) is REFUTED — the perturbation comes from the VL table chunks entering the retrieval context themselves. Macro frozen axes stayed 78/29/68/43, but the pre-registered P56 criterion (zero content diff vs P55-final base) failed, so p24 was rolled back surgically; corpus restored byte-identical from the pre-apply backup.",
         "restored_from": "data/_backup/p48_node_level_20261215_024506/ (pre-P56-apply wholesale backup; P56 touched only p24)",
         "reapproval": "Re-adopt p24 only after a retrieval/prompt-level fix milestone explains and prevents the AC-65 context perturbation, proven by a zero-diff acceptance run."
+      }
+    },
+    {
+      "id": "P57-TT105-P23-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 23,
+      "logical_table": "rows_1_4",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p23",
+      "vl_source": "data/_backup/p29_vl_texts/p23.txt",
+      "vl_block_index": 0,
+      "content_sha256": "53884af16fa0de47b621dece75f3349499689e3f30d5f8379bc2db370a48d709",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23, dòng 1-4)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23, dòng 1-4)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "rolled_back",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p57",
+      "verified_against_pdf_1based_page": 23,
+      "rationale": "Trang 23 là trang bìa phụ lục: entry này CHỈ thay TABLE node scored (TT1-4) bằng VL block đã sửa typo ('Cần thị'→'Cận thị' ×6 và 'mất phải/2 mất'→'mắt phải/2 mắt', đối chiếu ảnh PDF trang 23) — toàn bộ 40 node còn lại của trang (title, bảng thể lực nhân trắc dạng fragment, 2 SECTION, fragment tier-A text_826) giữ nguyên từng byte. Node đích là tier A verified_canonical_docx như ở P53 (đã rolled_back vì matcher deterministic nhạy format dòng VL); lần này kèm hardening matcher (quét điểm sau ô điều kiện) + sửa typo nên đường deterministic phải giữ nguyên hành vi — acceptance là cổng quyết định như P53.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "1-4",
+        "note": "TT88 (tier A) trang 23: 4/4 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 4/4 dòng có điểm, 0/4 dòng khớp điểm, 4/4 dòng khớp tên. Precedence TT105 đã được ruling ở owner-ruling-2026-12-14 và mở rộng ở p50/p51/p52/p53/p54/p55/p56 — Owner ruling 2026-12-15-p57: approved — TT105 precedence confirmed for this batch."
+      },
+      "signed_at": "2026-12-15",
+      "rollback": {
+        "date": "2026-12-15",
+        "reason": "Adoption with typo-fixed VL block + matcher hardening kept the deterministic cluster intact (AC-01/02/03/06/35 provider+metrics identical on both runs; AC-03 candidate path fixed), but the frozen macro regressed on both acceptance runs (77/78 answer, 67/68 doc, 42/43 page): AC-65 (LLM path) answer_hit true->false (hedge/no-refusal variants, citations drift to TT105) and AC-78 (LLM path in every state) doc/page true->false (answers from TT88 p.29 instead of TT105 p.23). Root cause class = VL p23 chunk entering LLM retrieval context (same H0 mechanism proven for p24 in P56), not the deterministic matcher. Per the P57 gate (plan 4.3) p23 was rolled back surgically; hardening code + regression test kept (corpus-independent), VL typo fix reverted with the text restore.",
+        "restored_from": "data/_backup/p48_node_level_20261215_041648/ (pre-P57-apply wholesale backup of all 3 layers) + BM25/Qdrant from temp p57_pre_backup; hashes back to P55-final (runtime 721c9a96, experiment 06b90395, clean 69aeb4b3, BM25 21542280); VL p23.txt restored to pre-fix original from temp p57_p23_backup.txt",
+        "reapproval": "Re-adopt p23 only after a retrieval/context-packing milestone prevents the VL chunk from perturbing AC-65/AC-78 LLM context, proven by a zero-diff acceptance run (the deterministic hardening in P57 is already in place and regression-tested)."
       }
     }
   ]

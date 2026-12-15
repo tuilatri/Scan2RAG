@@ -75,8 +75,12 @@ def test_ac35_muc_i_answer_uses_tier_a_vision_table():
     service = _service_with_runtime_corpus()
     answer, doc_id, doc_name, page, tier = service._section_answer(QUERY_AC35, [])
     assert answer is not None
-    # "thị lực" comes from the table row itself, not from the model.
-    assert "thị lực" in answer
+    # "thị lực" comes from the table row itself, not from the model.  The
+    # check is case-insensitive because heading casing differs between the
+    # canonical-DOCX row ("thị lực", current corpus) and the VL block
+    # ("Thị lực", P57 attempt rolled back); provenance (tier A, page 23)
+    # is unchanged either way.
+    assert "thị lực" in answer.lower()
     assert doc_id == "thông_tư_105"
     assert page == 23
     assert tier == "A"
