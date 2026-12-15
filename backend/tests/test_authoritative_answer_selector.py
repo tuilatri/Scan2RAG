@@ -643,6 +643,34 @@ def test_candidate_score_postop_query_defers_to_llm():
     assert row is None
 
 
+def _pulse_candidates():
+    return [
+        {
+            "id": "thong_tu_105_table_p38_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 38,
+            "content": (
+                "| 101 | Mạch (tình trạng mạch khi nghỉ, thường xuyên, tính bằng lần/phút): |  |  |\n"
+                "| - 81 - 85 hoặc 57 - 59 | 2 |\n"
+                "| - 86-90 hoặc 55 - 56 | 3 |\n"
+            ),
+        }
+    ]
+
+
+def test_candidate_score_pulse_single_value():
+    """P60: a single pulse value falls into exactly one band row."""
+    for query, expected in (
+        ("Mạch 85 lần/phút được mấy điểm?", 2.0),
+        ("Mạch 86 lần/phút được mấy điểm?", 3.0),
+        ("Mạch 58 lần/phút được mấy điểm?", 2.0),
+    ):
+        row = select_score_from_candidates(
+            query, _pulse_candidates(), {"thông_tư_105"}
+        )
+        assert row is not None and row["value"] == expected, query
+
+
 def test_candidate_score_returns_none_on_conflicting_rows():
     candidates = [
         {

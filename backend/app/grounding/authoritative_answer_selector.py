@@ -221,6 +221,18 @@ def select_score_from_candidates(
     )
     pulse_lo = int(pulse_match.group(1)) if pulse_match else 0
     pulse_hi = int(pulse_match.group(2)) if pulse_match else 0
+    pulse_single: int | None = None
+    if (
+        pulse_match is None
+        and query_grade is None
+        and not (query_myopia or query_hyperopia or query_astigmatism)
+        and "tang huyet" not in folded_query
+        and "mach" in folded_query
+    ):
+        numbers = re.findall(r"\d+", folded_query)
+        if len(numbers) == 1:
+            pulse_single = int(numbers[0])
+    pulse_mode = pulse_mode or pulse_single is not None
 
     if not pulse_mode:
         if not (query_myopia or query_hyperopia or query_astigmatism) and query_grade is None:
@@ -267,7 +279,11 @@ def select_score_from_candidates(
                 contained: tuple[int, int] | None = None
                 for range_match in _PULSE_RANGE_RE.finditer(folded_line):
                     clo, chi = int(range_match.group(1)), int(range_match.group(2))
-                    if clo <= pulse_lo and pulse_hi <= chi:
+                    if pulse_single is not None:
+                        if clo <= pulse_single <= chi:
+                            contained = (clo, chi)
+                            break
+                    elif clo <= pulse_lo and pulse_hi <= chi:
                         contained = (clo, chi)
                         break
                 if contained is None:
@@ -289,7 +305,11 @@ def select_score_from_candidates(
                 tokens = [t for t in re.findall(r"[a-z]+", residual) if t != "hoac"]
                 if tokens:
                     continue
-                signature = f"mach{contained[0]}-{contained[1]}"
+                signature = (
+                    f"mach{pulse_single}"
+                    if pulse_single is not None
+                    else f"mach{contained[0]}-{contained[1]}"
+                )
                 for cell in cells[cond_idx + 1 :]:
                     candidate = re.sub(r"[^0-9]", "", cell)
                     if candidate and len(candidate) == 1 and 1 <= int(candidate) <= 6:

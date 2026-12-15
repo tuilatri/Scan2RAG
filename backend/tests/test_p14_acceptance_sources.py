@@ -217,6 +217,103 @@ def test_compound_two_astigmatism_values_answer_each_threshold():
     assert "2 điểm" in answer and "3 điểm" in answer
 
 
+def test_compound_two_acuity_pairs_answer_each():
+    """Owner test Q11 shape: two ratio pairs in one question, both answered
+    (resolved against the live canonical rows, no candidate pool needed)."""
+    service = _service_with_runtime_corpus()
+    result = service._candidate_score_answer(
+        "Thị lực không kính 10/10 và 19/10 được mấy điểm? Còn 10/10 và 18/10?",
+        [],
+    )
+    assert result is not None
+    answer, doc_id, doc_name, page = result
+    assert "1 điểm" in answer and "2 điểm" in answer
+    assert doc_id == "thông_tư_105" and page == 23
+
+
+def test_compound_hypertension_and_pulse_answer_each_part():
+    service = _service_with_runtime_corpus()
+    candidates = [
+        {
+            "id": "thong_tu_105_table_p37_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 37,
+            "content": (
+                "| - Tăng huyết áp độ 1 | 4 |\n"
+                "| - Tăng huyết áp độ 2 | 5 |\n"
+            ),
+        },
+        {
+            "id": "thong_tu_105_table_p38_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 38,
+            "content": (
+                "| 101 | Mạch (tình trạng mạch khi nghỉ, thường xuyên, tính bằng lần/phút): |  |  |\n"
+                "| - 81 - 85 hoặc 57 - 59 | 2 |\n"
+            ),
+        },
+    ]
+    result = service._candidate_score_answer(
+        "Huyết áp độ 1 với độ 2 lệch nhau mấy điểm, mạch 81-85 mấy điểm?",
+        candidates,
+    )
+    assert result is not None
+    answer, doc_id, doc_name, page = result
+    assert "hơn độ 1 1 điểm" in answer
+    assert "được 2 điểm" in answer
+
+
+def test_compound_range_phrased_query_ignores_range_end_bound():
+    """QA probe: "Cận thị từ -4D đến dưới -5D và viễn thị +2D" must yield
+    exactly two lines — the -5D end bound is not a second condition."""
+    service = _service_with_runtime_corpus()
+    candidates = [
+        {
+            "id": "thong_tu_105_table_p23_w2",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "content": (
+                "| 2 | Cận thị: |  |\n"
+                "|  | - Cận thị từ - 3D đến dưới - 4D | 4 |\n"
+                "|  | - Cận thị từ - 4D đến dưới - 5D | 5 |\n"
+                "|  | - Cận thị từ - 5D trở lên | 6 |\n"
+                "| 3 | Viễn thị: |  |\n"
+                "|  | - Viễn thị từ + 1,5D đến dưới + 3D | 4 |\n"
+            ),
+        }
+    ]
+    result = service._candidate_score_answer(
+        "Cận thị từ -4D đến dưới -5D và viễn thị +2D được mấy điểm?",
+        candidates,
+    )
+    assert result is not None
+    answer, doc_id, doc_name, page = result
+    assert answer.count("được 5 điểm") == 1
+    assert answer.count("được 4 điểm") == 1
+    assert "được 6 điểm" not in answer
+
+
+def test_medical_row_answers_two_acuity_pairs_and_corrected_clause():
+    """Owner test Q11/Q2 shapes resolved against the live canonical rows."""
+    service = _service_with_runtime_corpus()
+    multi = service._medical_row_answer(
+        "Thị lực không kính 10/10 và 19/10 được mấy điểm? Còn 10/10 và 18/10?"
+    )
+    assert multi is not None
+    answer, doc_id, doc_name, page = multi
+    assert "1 điểm" in answer and "2 điểm" in answer
+    assert doc_id == "thông_tư_105" and page == 23
+
+    corrected = service._medical_row_answer(
+        "Thị lực không kính mắt phải 10/10, mắt trái 18/10 thì mấy điểm? "
+        "Nếu sau chỉnh kính thì tính khác thế nào?"
+    )
+    assert corrected is not None
+    answer2, doc_id2, doc_name2, page2 = corrected
+    assert "2 điểm" in answer2 and "3 điểm" in answer2
+    assert "sau chỉnh kính" in answer2
+
+
 def test_build_citations_dedupes_windows_of_one_node():
     service = _service_with_runtime_corpus()
     chunks = [
