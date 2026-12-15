@@ -94,8 +94,25 @@ class LegalReranker:
 
         # A score table is the authority for "bảng/phụ lục/điểm" questions.
         # Cross-encoder may rank nearby prose above the table itself.
+        # NOTE (P58): a comparative question with no strong table token
+        # ("Quy định cho điểm ... ở Thông tư 106 khác Thông tư 105 thế nào?"
+        # — AC-65) must not get the boost: a VL table window then seizes
+        # rerank #1 and displaces the prose evidence the comparison needs.
+        # Non-comparative bare-"điểm" questions keep the original boost
+        # (narrowing the token set outright regressed AC-60's citation).
         lowered_query = query.lower()
         table_intent = any(token in lowered_query for token in ("bảng", "phụ lục", "điểm"))
+        strong_table = any(
+            token in lowered_query
+            for token in ("bảng", "phụ lục", "trang nào", "mấy điểm", "bao nhiêu điểm")
+        )
+        comparative = any(token in lowered_query for token in ("khác", "so sánh"))
+        # Comparative prose question (AC-65): merely withholding the boost
+        # left the VL window inside the top-5 (rerank #4) and the LLM still
+        # drifted off-frame — active demotion replaces the withheld boost.
+        demote_tables = comparative and not strong_table
+        if demote_tables:
+            table_intent = False
         location_intent = any(
             token in lowered_query for token in ("trang nào", "mục i", "phụ lục")
         )
@@ -112,6 +129,8 @@ class LegalReranker:
                 # "where is the table" questions it outranks continuation rows.
                 if location_intent and str(cand.get("id", "")).endswith("_w1"):
                     adjusted += 1.2
+            elif demote_tables and cand.get("is_table"):
+                adjusted -= 2.0
             cand_copy["rerank_score"] = adjusted
             scored_candidates.append(cand_copy)
 

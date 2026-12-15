@@ -187,6 +187,15 @@ def select_score_from_candidates(
     """
     folded_query = _repair_folded(fold_text(query))
     query_values = _diopter_values(folded_query)
+    if not query_values:
+        # Queries often write the unit as "độ" instead of the "D" suffix
+        # _DIOPTER_RE requires ("Cận thị -4,5 độ được mấy điểm?" — AC-78),
+        # which left the candidate selector with no values at all.  Parse
+        # that phrasing locally; folded text renders "độ" as "do".
+        query_values = [
+            match.replace(",", ".").lstrip("+-")
+            for match in re.findall(r"([+-]?\d+(?:[.,]\d+)?)\s*do\b", folded_query)
+        ]
     query_myopia = "can thi" in folded_query
     query_hyperopia = "vien thi" in folded_query
     grade_match = (
@@ -305,7 +314,19 @@ def select_score_from_candidates(
                     continue
 
                 line_values = _diopter_values(folded_line)
-                if not line_values or sorted(line_values) != sorted(query_values):
+                exact_values = sorted(line_values) == sorted(query_values)
+                # Containment (P58): a single-value query ("-4,5 độ") belongs
+                # to the band row whose range contains it ("từ -4D đến dưới
+                # -5D" covers [4, 5)).  Without this the query fell through
+                # to the LLM, which grouped -4.5 into the "-5D trở lên" band.
+                contained_range = False
+                if len(query_values) == 1 and len(line_values) == 2 and "den duoi" in folded_line:
+                    try:
+                        lo, hi = sorted(float(v) for v in line_values)
+                        contained_range = lo <= float(query_values[0]) < hi
+                    except ValueError:
+                        contained_range = False
+                if not line_values or not (exact_values or contained_range):
                     continue
                 signature = " ".join(line_values)
                 # The score cell follows the condition cell.  Scanning from
