@@ -571,6 +571,14 @@ Các phát hiện mới: `score_collision_decisions.json` có 24 entry, **review
 - **Verdict: FAIL — giữ nguyên model gốc.** Tuned GGUF trên acceptance harness: **47/55 · 23/27 · 49/50 · 28/28** vs base model cùng đường serving (llama-server local-only, cloud tắt, `secondary_cloud_count=0` cả hai lần): **55/55 · 27/27 · 50/50 · 28/28**. Bar đã chốt (answer/semantic không tụt) rớt rõ ràng; 8/9 câu phức tạp mà cloud từng gánh bị tuned trả lời cụt/sai (`6`, `không`, `2024-12-24`) — overfit định dạng closed-book, mất khả năng tổng hợp từ bằng chứng. **Không thay model production bằng bản tuned.** (Hai lần đo đầu vô hiệu — 46/55 với 9 câu provider `unknown` do harness ghi đè env từ `.env`, backend gọi nhầm tên model trên llama-server — đã chẩn đoán bằng log và đo lại sạch.)
 - **Chốt hướng fine-tune (owner, 2026-12-11): giữ model gốc làm production; hướng fine-tune đóng ở pilot.** Adapter lưu local làm bằng chứng học tập (`pilot_v1/adapter`, không deploy). Mở lại chỉ khi bộ acceptance được mở rộng khó hơn mà base hụt; điểm khởi đầu lúc đó là dữ liệu RAG-format từ 450 cặp kèm trích dẫn đã có.
 
+## P54 — Adopt lô VL đa khối còn lại: TT105 p31/p39/p45/p46 (2026-12-15, plan `121426_35_draft`)
+
+- **Ruling:** `owner-ruling-2026-12-15-p54` — 8 entry (mỗi trang 2 khối: A create tách khối đầu, B replace), precedence TT105 mở rộng cho trang 31/39/45/46. p46-B reset rectification có khai báo: VL là superset nghiêm ngặt của backup (+4 token "2", 0 mất; đối chiếu ảnh PDF trang 46).
+- **Kết quả:** **ADOPTED 24/27**; thiếu **38 điểm** (từ 61); node count 2349→**2337** (−16 drop + 4 node tạo). Index: 7191 chunk / **7194 points** (hằng số 7 nơi cập nhật 7207→7194); `benchmark-truth` refresh (tables 117→121, breaches 62→67). Baseline digest `d95ca997…` (diff chỉ p31/p39/p45/p46).
+- **Nghiệm thu:** pytest **770** · `verify --fast` **15/15** · acceptance 2 lượt tất định giữ **78/29/68/43**; so nền P53-final 0 diff nội dung (chỉ AC-31 đổi chunk-id vị trí `1834_w2`→`1822_w2`). QA sign-off PASS.
+- **Hash cuối:** runtime `9013a8f9…`, experiment `113f6794…`, clean `72ba1373…`, BM25 `592f1771…`.
+- **Còn lại:** 3 trang PARTIAL / 38 điểm: p24 (28, hoãn vì AC-65), p25 (8, cần ruling separator), p23 (2, rolled_back — deterministic-path).
+
 ## P53 — Adopt lô VL đơn khối còn lại: TT105 p26/p28/p36/p40/p41/p44/p47 giữ, p23 rollback (2026-12-15, plan `121426_34_draft`)
 
 - **Ruling:** `owner-ruling-2026-12-15-p53` — duyệt 8 entry replace (p23/p26/p28/p36/p40/p41/p44/p47), precedence TT105 mở rộng cho 8 trang; gồm thay 2 node tier-A `verified_canonical_docx` (p23, p40). Cả 8 khối VL đạt chuẩn cấu trúc ngay, không sửa VL (sửa p24 của P50 giữ nguyên).

@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generated_at": "2026-12-14T18:05:52.816811+00:00",
+  "generated_at": "2026-12-14T18:46:47.316498+00:00",
   "source": "scripts/audit_appendix_fidelity.py",
   "note": "Baseline có ký của trạng thái appendix TT105 (trang 23-49). Mỗi trang ghi trạng thái đo được; mỗi node đã adopt ghi sha256 nội dung; mỗi trang ADOPTED ghi thêm **bất biến adopt** (số bảng VL có cột điểm và số bảng đã được adopt — phải bằng nhau). Gate `appendix-fidelity` chạy `--strict` với file này và với digest của file được ghim trong `kit.config.json` (`--baseline-sha256`): một trang ADOPTED mất trạng thái, một node đã adopt đổi nội dung, một trang bị xoá khỏi baseline, một trang giả được thêm vào, hay baseline bị làm yếu (hạ trạng thái, xoá node) là fail. Cập nhật file này là một hành động có chủ đích (sau khi owner ký thay đổi corpus), không tự động — và phải cập nhật digest trong `kit.config.json` cùng lúc.",
   "pages": [
@@ -89,8 +89,19 @@
     },
     {
       "page": 31,
-      "status": "PARTIAL",
-      "adopted_nodes": []
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p31_rows62_62",
+          "content_sha256": "dfc81278bb507deb51f98d44d1ba0648250b3c0d629f84f8b09e6135fe764f3b"
+        },
+        {
+          "id": "thông_tư_105_table_p31",
+          "content_sha256": "12b888b1fc3653fcad1db2b5b89bc8017ebbc87f928815fb1927c378a895c15c"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
     },
     {
       "page": 32,
@@ -182,8 +193,19 @@
     },
     {
       "page": 39,
-      "status": "PARTIAL",
-      "adopted_nodes": []
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p39_rows?_?",
+          "content_sha256": "5f327c592c76b93822010154b2c135528e67fa8087f155b4b909c26235966921"
+        },
+        {
+          "id": "thông_tư_105_table_p39",
+          "content_sha256": "bed1e289852eaf2a62cd6a470b30e3719833f8ec122091d555641f4bcc1927c7"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
     },
     {
       "page": 40,
@@ -251,13 +273,35 @@
     },
     {
       "page": 45,
-      "status": "PARTIAL",
-      "adopted_nodes": []
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p45_rows150_153",
+          "content_sha256": "0b06d5bb30a7babdb74b3d802ad814ea8d627e065b39d24d62c36afefdd14316"
+        },
+        {
+          "id": "thông_tư_105_table_p45",
+          "content_sha256": "4933ee5812a2e3b12243e509c9762dc46dc1ee9d7fa02c54c6c4b737102a96c7"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
     },
     {
       "page": 46,
-      "status": "PARTIAL",
-      "adopted_nodes": []
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p46_rows158_162",
+          "content_sha256": "4099336a718a964ff5375355b98b002676391cf6823c73d068853ca7664e4bfa"
+        },
+        {
+          "id": "thông_tư_105_table_p46",
+          "content_sha256": "cf078ea7b61ed9b20d8c6131fce3bed6362114697f03c39adc8ddede89443bc6"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
     },
     {
       "page": 47,

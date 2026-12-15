@@ -38,6 +38,12 @@
     "decision": "Approve all 8 P53 entries (P53-TT105-P23/P26/P28/P36/P40/P41/P44/P47-BLOCK-A): replace the single TABLE node of each page with the TT105 PaddleOCR-VL block. Approving the p23/p40 entries replaces their tier-A verified_canonical_docx nodes; the p36 section heading (text_969) and all p23 front-matter nodes are kept.",
     "precedence": "TT105 takes precedence over TT88 for appendix pages 23, 26, 28, 36, 40, 41, 44 and 47 (extension of prior rulings)."
   },
+  "owner_ruling_p54": {
+    "ref": "owner-ruling-2026-12-15-p54",
+    "date": "2026-12-15",
+    "decision": "Approve all 8 P54 entries (P54-TT105-P46/P39/P31/P45-BLOCK-A/B). Approving P54-TT105-P46-BLOCK-B also approves resetting vlm_rectified on thông_tư_105_table_p46 (VL numbers are a strict superset of the rectification backup; verified against the PDF page 46 render). Section headings (text_1010) are kept.",
+    "precedence": "TT105 takes precedence over TT88 for appendix pages 31, 39, 45 and 46 (extension of prior rulings)."
+  },
   "how_to_apply": "backend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py            # dry-run\nbackend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py --apply    # writes the 3 corpus layers",
   "entries": [
     {
@@ -1113,6 +1119,325 @@
         "document_id": "thông_tư_88",
         "rows": "170-175",
         "note": "TT88 (tier A) trang 47: 6/6 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 6/6 dòng có điểm, 1/6 dòng khớp điểm, 1/6 dòng khớp tên. Owner ruling 2026-12-15-p53: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P54-TT105-P46-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 46,
+      "logical_table": "rows_158_162",
+      "action": "create_node",
+      "target_node_id": "thông_tư_105_table_p46_rows158_162",
+      "vl_source": "data/_backup/p29_vl_texts/p46.txt",
+      "vl_block_index": 0,
+      "content_sha256": "4099336a718a964ff5375355b98b002676391cf6823c73d068853ca7664e4bfa",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 46, dòng 158-162)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": 994,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 46, dòng 158-162)"
+      ],
+      "drop_node_ids": [
+        "thông_tư_105_text_994",
+        "thông_tư_105_text_995",
+        "thông_tư_105_text_996",
+        "thông_tư_105_text_997",
+        "thông_tư_105_text_998",
+        "thông_tư_105_text_999",
+        "thông_tư_105_text_1000",
+        "thông_tư_105_text_1001",
+        "thông_tư_105_text_1002",
+        "thông_tư_105_text_1003",
+        "thông_tư_105_text_1004",
+        "thông_tư_105_text_1005",
+        "thông_tư_105_text_1006",
+        "thông_tư_105_text_1007",
+        "thông_tư_105_text_1008",
+        "thông_tư_105_text_1009"
+      ],
+      "metadata": {
+        "source_tier": "D",
+        "verification_status": "unverified_missing_canonical",
+        "rows_count": 17,
+        "cols_count": 3,
+        "vl_source": "data/_backup/p29_vl_texts/p46.txt",
+        "vl_block_index": 0,
+        "vl_model": "qwen/qwen3-vl-4b",
+        "provenance": "PaddleOCR-VL table block, checked cell by cell against the 300 DPI page image (agent, P29); owner sign-off pending"
+      },
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p54",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 46,
+      "rationale": "PDF trang 46 chứa 2 khối bảng. Khối A = dòng 158-162 (chuyển hóa/máu): corpus không có TABLE node cho các dòng này, chỉ có 16 fragment DOCUMENT OCR nát (text_994..text_1009, tier B) KHÔNG có cột điểm. VL block 0 có đủ 5 nhóm TT kèm điểm. Tạo node mới từ VL, drop 16 fragment; GIỮ text_1010 ('12. bệnh Da liễu') làm heading cho khối B bên dưới.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "158-162",
+        "note": "TT88 (tier A) trang 46: 9/12 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 8/12 dòng có điểm, 1/12 dòng khớp điểm, 3/12 dòng khớp tên. Owner ruling 2026-12-15-p54: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P54-TT105-P46-BLOCK-B",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 46,
+      "logical_table": "rows_163_169",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p46",
+      "vl_source": "data/_backup/p29_vl_texts/p46.txt",
+      "vl_block_index": 1,
+      "content_sha256": "cf078ea7b61ed9b20d8c6131fce3bed6362114697f03c39adc8ddede89443bc6",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 46, dòng 163-169)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 46, dòng 163-169)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {},
+      "metadata_updates": {
+        "vlm_rectified": false
+      },
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p54",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 46,
+      "rationale": "table_p46 hiện chứa dòng 163-169 (da liễu) đã rectify (vlm_rectified + raw_content_backup) nhưng number-lock KHÔNG khớp VL theo hướng mất số: VL là superset nghiêm ngặt của backup (+4 token '2' từ các khoảng tên bệnh '1 - 2 móng/kẽ' và ô điểm 2T mà OCR đã đánh mất; 0 số của backup bị mất) — đã đối chiếu ảnh PDF trang 46 (render 200 DPI): đủ 5 ô 2T ở TT163-166/169. Entry này tuyên bố reset cờ rectification (metadata_updates vlm_rectified=false) để thay bằng VL; heading text_1010 giữ nguyên.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "163-169",
+        "note": "TT88 (tier A) trang 46: 9/12 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 8/12 dòng có điểm, 1/12 dòng khớp điểm, 3/12 dòng khớp tên. Owner ruling 2026-12-15-p54: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P54-TT105-P39-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 39,
+      "logical_table": "rows_continuation",
+      "action": "create_node",
+      "target_node_id": "thông_tư_105_table_p39_rows?_?",
+      "vl_source": "data/_backup/p29_vl_texts/p39.txt",
+      "vl_block_index": 0,
+      "content_sha256": "5f327c592c76b93822010154b2c135528e67fa8087f155b4b909c26235966921",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 39, dòng nối tiếp trang 38)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": 985,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 39, dòng nối tiếp trang 38)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {
+        "source_tier": "D",
+        "verification_status": "unverified_missing_canonical",
+        "rows_count": 5,
+        "cols_count": 3,
+        "vl_source": "data/_backup/p29_vl_texts/p39.txt",
+        "vl_block_index": 0,
+        "vl_model": "qwen/qwen3-vl-4b",
+        "provenance": "PaddleOCR-VL table block, checked cell by cell against the 300 DPI page image (agent, P29); owner sign-off pending"
+      },
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p54",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 39,
+      "rationale": "PDF trang 39 mở đầu bằng các dòng nối tiếp của bảng trang trước (thấp tim/màng ngoài tim/khối u tim, kèm điểm 6) thành khối riêng có header lặp. Corpus hiện gộp các dòng này trong TABLE node table_p39 dạng OCR nát cùng khối B. Tạo node riêng cho khối nối tiếp từ VL để giữ nguyên thứ tự đọc; node đích mới có thứ tự ngay trước table_p39.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "nối tiếp trang 38",
+        "note": "TT88 (tier A) trang 39: 5/5 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 4/5 dòng có điểm, 0/5 dòng khớp điểm, 0/5 dòng khớp tên. Owner ruling 2026-12-15-p54: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P54-TT105-P39-BLOCK-B",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 39,
+      "logical_table": "rows_105_109",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p39",
+      "vl_source": "data/_backup/p29_vl_texts/p39.txt",
+      "vl_block_index": 1,
+      "content_sha256": "bed1e289852eaf2a62cd6a470b30e3719833f8ec122091d555641f4bcc1927c7",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 39, dòng 105-109)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 39, dòng 105-109)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p54",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 39,
+      "rationale": "table_p39 hiện chứa dòng 105-109 (bệnh khớp) bằng OCR nát (tier D, chưa verify). VL block 1 có đủ 5 nhóm TT kèm điểm. Thay toàn bộ node bằng VL. Node hiện tại không có raw_content_backup/vlm_rectified nên number-lock không áp dụng.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "105-109",
+        "note": "TT88 (tier A) trang 39: 5/5 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 4/5 dòng có điểm, 0/5 dòng khớp điểm, 0/5 dòng khớp tên. Owner ruling 2026-12-15-p54: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P54-TT105-P31-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 31,
+      "logical_table": "rows_62_62",
+      "action": "create_node",
+      "target_node_id": "thông_tư_105_table_p31_rows62_62",
+      "vl_source": "data/_backup/p29_vl_texts/p31.txt",
+      "vl_block_index": 0,
+      "content_sha256": "dfc81278bb507deb51f98d44d1ba0648250b3c0d629f84f8b09e6135fe764f3b",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 31, dòng 62-62)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": 948,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 31, dòng 62-62)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {
+        "source_tier": "D",
+        "verification_status": "unverified_missing_canonical",
+        "rows_count": 11,
+        "cols_count": 3,
+        "vl_source": "data/_backup/p29_vl_texts/p31.txt",
+        "vl_block_index": 0,
+        "vl_model": "qwen/qwen3-vl-4b",
+        "provenance": "PaddleOCR-VL table block, checked cell by cell against the 300 DPI page image (agent, P29); owner sign-off pending"
+      },
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p54",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 31,
+      "rationale": "PDF trang 31 mở đầu bằng khối TT62 (9 dòng) rồi chuyển khối TT63-69. Corpus hiện chỉ có 1 TABLE node table_p31 gộp cả hai khối dạng OCR nát. Tách khối TT62 thành node riêng từ VL (thứ tự ngay trước table_p31) để mỗi khối có node chuẩn cấu trúc riêng; không drop gì (trang không có fragment).",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "62-62",
+        "note": "TT88 (tier A) trang 31: 8/8 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 7/8 dòng có điểm, 2/8 dòng khớp điểm, 1/8 dòng khớp tên. Owner ruling 2026-12-15-p54: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P54-TT105-P31-BLOCK-B",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 31,
+      "logical_table": "rows_63_69",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p31",
+      "vl_source": "data/_backup/p29_vl_texts/p31.txt",
+      "vl_block_index": 1,
+      "content_sha256": "12b888b1fc3653fcad1db2b5b89bc8017ebbc87f928815fb1927c378a895c15c",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 31, dòng 63-69)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 31, dòng 63-69)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p54",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 31,
+      "rationale": "table_p31 hiện chứa dòng 63-69 (cùng các dòng nối của TT62) bằng OCR nát (tier D, chưa verify). VL block 1 có đủ 7 nhóm TT kèm điểm. Thay toàn bộ node bằng VL. Node hiện tại không có raw_content_backup/vlm_rectified nên number-lock không áp dụng.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "63-69",
+        "note": "TT88 (tier A) trang 31: 8/8 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 7/8 dòng có điểm, 2/8 dòng khớp điểm, 1/8 dòng khớp tên. Owner ruling 2026-12-15-p54: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P54-TT105-P45-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 45,
+      "logical_table": "rows_150_153",
+      "action": "create_node",
+      "target_node_id": "thông_tư_105_table_p45_rows150_153",
+      "vl_source": "data/_backup/p29_vl_texts/p45.txt",
+      "vl_block_index": 0,
+      "content_sha256": "0b06d5bb30a7babdb74b3d802ad814ea8d627e065b39d24d62c36afefdd14316",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 45, dòng 150-153)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": 1015,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 45, dòng 150-153)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {
+        "source_tier": "D",
+        "verification_status": "unverified_missing_canonical",
+        "rows_count": 33,
+        "cols_count": 3,
+        "vl_source": "data/_backup/p29_vl_texts/p45.txt",
+        "vl_block_index": 0,
+        "vl_model": "qwen/qwen3-vl-4b",
+        "provenance": "PaddleOCR-VL table block, checked cell by cell against the 300 DPI page image (agent, P29); owner sign-off pending"
+      },
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p54",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 45,
+      "rationale": "PDF trang 45 chứa 2 khối bảng. Corpus hiện chỉ có 1 TABLE node table_p45 gộp cả hai khối dạng OCR nát. Tách khối TT150-153 thành node riêng từ VL (thứ tự ngay trước table_p45) để mỗi khối có node chuẩn cấu trúc riêng; không drop gì.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "150-153",
+        "note": "TT88 (tier A) trang 45: 5/8 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 5/8 dòng có điểm, 3/8 dòng khớp điểm, 2/8 dòng khớp tên. Owner ruling 2026-12-15-p54: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P54-TT105-P45-BLOCK-B",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 45,
+      "logical_table": "rows_154_157",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p45",
+      "vl_source": "data/_backup/p29_vl_texts/p45.txt",
+      "vl_block_index": 1,
+      "content_sha256": "4933ee5812a2e3b12243e509c9762dc46dc1ee9d7fa02c54c6c4b737102a96c7",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 45, dòng 154-157)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 45, dòng 154-157)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p54",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 45,
+      "rationale": "table_p45 hiện chứa dòng 154-157 bằng OCR nát (tier D, chưa verify). VL block 1 có đủ 4 nhóm TT kèm điểm. Thay toàn bộ node bằng VL. Node hiện tại không có raw_content_backup/vlm_rectified nên number-lock không áp dụng.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "154-157",
+        "note": "TT88 (tier A) trang 45: 5/8 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 5/8 dòng có điểm, 3/8 dòng khớp điểm, 2/8 dòng khớp tên. Owner ruling 2026-12-15-p54: approved — TT105 precedence confirmed for this batch."
       }
     }
   ]

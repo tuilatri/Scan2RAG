@@ -15,7 +15,7 @@ OVERRIDES = {
     "LM_STUDIO_BASE_URL": "http://host.docker.internal:1234/v1",
     "QDRANT_HOST": "qdrant",
     "QDRANT_PORT": "6333",
-    "QDRANT_EXPECTED_POINTS": "7207",
+    "QDRANT_EXPECTED_POINTS": "7194",
     "HF_HOME": "/root/.cache/huggingface",
     "HF_HUB_CACHE": "/root/.cache/huggingface/hub",
     "TRANSFORMERS_CACHE": "/root/.cache/huggingface",
