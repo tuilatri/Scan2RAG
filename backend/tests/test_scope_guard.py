@@ -1,6 +1,7 @@
 from unittest.mock import Mock
 
 from app.guards.scope_guard import (
+    GREETING_MESSAGE,
     PERSONAL_REFUSAL_MESSAGE,
     SCOPE_REFUSAL_MESSAGE,
     is_out_of_scope,
@@ -109,3 +110,18 @@ def test_general_height_threshold_question_is_allowed():
 def test_medical_advice_self_report_still_refused():
     query = "Tôi bị cận thị -6D thì nên uống thuốc gì?"
     assert scope_refusal_message(query) == PERSONAL_REFUSAL_MESSAGE
+
+
+def test_greetings_get_greeting_message():
+    for query in ("Chào bạn", "Xin chào!", "hello", "Chào trợ lý"):
+        assert scope_refusal_message(query) == GREETING_MESSAGE, query
+
+
+def test_greeting_prefix_with_real_question_is_not_swallowed():
+    assert scope_refusal_message("Chào bạn, cận thị -3D mấy điểm?") is None
+
+
+def test_treatment_advice_questions_are_refused_personally():
+    query = "Cận thị từ −5D trở lên thì nên mổ xóa cận bằng phương pháp nào tốt nhất?"
+    assert scope_refusal_message(query) == PERSONAL_REFUSAL_MESSAGE
+    assert is_out_of_scope(query)

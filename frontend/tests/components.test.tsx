@@ -6,6 +6,23 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Navbar } from '@/components/layout/navbar';
 import { TableCellEditor } from '@/components/ocr/table-cell-editor';
 import { TableEditorPanel } from '@/components/ocr/table-editor-panel';
+import { ModelBadge, getProviderKind } from '@/components/chat/model-badge';
+
+describe('ModelBadge provider labelling (P59)', () => {
+  it('classifies deterministic providers as rule-based, never cloud', () => {
+    expect(getProviderKind('deterministic_offline', 'rule-based')).toBe('rule-based');
+    expect(getProviderKind('scope_guard', 'rule-based')).toBe('rule-based');
+    expect(getProviderKind('fidelity_gate', 'rule-based')).toBe('rule-based');
+    expect(getProviderKind('lm_studio_local', 'qwen3.5-2b')).toBe('local');
+    expect(getProviderKind('groq', 'llama-3.3-70b')).toBe('cloud');
+  });
+
+  it('renders Offline label for rule-based answers', () => {
+    render(<ModelBadge provider="deterministic_offline" model="rule-based" />);
+    expect(screen.getByText('Offline: Rule-based')).toBeInTheDocument();
+    expect(screen.queryByText(/Cloud:/)).not.toBeInTheDocument();
+  });
+});
 
 describe('Atomic shadcn/ui components', () => {
   it('renders Button correctly with default variant', () => {

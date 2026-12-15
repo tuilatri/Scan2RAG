@@ -15,7 +15,28 @@ FIDELITY_REFUSAL_MESSAGE = (
     "Tôi chưa thể trả lời bằng nguồn đã kiểm chứng; vui lòng đối soát với "
     "bản gốc/VBHN hoặc đưa vào hàng đợi review."
 )
-FIDELITY_CAVEAT_PREFIX = "Cảnh báo độ tin cậy: "
+FIDELITY_CAVEAT_MESSAGE = (
+    "Lưu ý: một số ý trong câu trả lời chưa được đối chiếu trực tiếp trong "
+    "đoạn trích đã kiểm chứng; anh/chị vui lòng kiểm tra lại trích dẫn "
+    "trước khi sử dụng."
+)
+
+
+def strip_embedded_scope_refusal(answer: str) -> str:
+    """Drop a scope-refusal sentence the model appended after answering.
+
+    The prompt tells the model to refuse out-of-scope questions with this
+    exact sentence; on partially in-scope questions it sometimes answers
+    and then appends the refusal anyway, producing a self-contradictory
+    reply.  A whole-answer refusal is left untouched.
+    """
+    from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE
+
+    text = str(answer or "").strip()
+    if SCOPE_REFUSAL_MESSAGE in text and text != SCOPE_REFUSAL_MESSAGE:
+        text = text.replace(SCOPE_REFUSAL_MESSAGE, "").strip()
+        text = re.sub(r"\n{3,}", "\n\n", text)
+    return text
 
 _NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
 _SCORE_CLAIM_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*điểm", re.IGNORECASE)

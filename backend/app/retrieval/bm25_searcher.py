@@ -42,6 +42,7 @@ class LegalBM25Searcher:
         self.bm25: BM25Okapi | None = None
         self.corpus_chunks: list[dict[str, Any]] = []
         self._tokenized_corpus: list[list[str]] = []
+        self._folded_vocab: dict[str, list[str]] | None = None
 
     @classmethod
     def tokenize(cls, text: str) -> list[str]:
@@ -53,9 +54,46 @@ class LegalBM25Searcher:
         norm_text = re.sub(r"([-+])\s+(\d)", r"\1\2", norm_text)
         return cls.TOKEN_PATTERN.findall(norm_text)
 
+    @staticmethod
+    def _fold_token(token: str) -> str:
+        decomposed = unicodedata.normalize("NFD", token.replace("đ", "d"))
+        return "".join(
+            ch for ch in decomposed if unicodedata.category(ch) != "Mn"
+        )
+
+    def _expand_unaccented_query(self, tokens: list[str]) -> list[str]:
+        """Expand an unaccented query with accented vocab equivalents (P59).
+
+        Accented queries keep the exact historical behaviour (acceptance
+        pools unchanged); only a query carrying no diacritics at all (e.g.
+        "can thi -4,5 do") is expanded through the folded->original vocab
+        map so BM25 can still reach accented corpus tokens.
+        """
+        if any(self._fold_token(t) != t for t in tokens):
+            return tokens
+        if self._folded_vocab is None:
+            vocab: dict[str, list[str]] = {}
+            for doc_tokens in self._tokenized_corpus:
+                for tok in doc_tokens:
+                    folded = self._fold_token(tok)
+                    if folded != tok:
+                        vocab.setdefault(folded, [])
+                        if tok not in vocab[folded]:
+                            vocab[folded].append(tok)
+            self._folded_vocab = vocab
+        expanded = list(tokens)
+        present = set(tokens)
+        for tok in tokens:
+            for original in self._folded_vocab.get(tok, []):
+                if original not in present:
+                    expanded.append(original)
+                    present.add(original)
+        return expanded
+
     def fit_from_chunks(self, chunks: list[dict[str, Any]]) -> None:
         """Build BM25 index from a list of semantic chunks."""
         self.corpus_chunks = chunks
+        self._folded_vocab = None
         tokenized_corpus = []
         for c in chunks:
             # Combine breadcrumb, title, and content for rich keyword matching
@@ -96,6 +134,7 @@ class LegalBM25Searcher:
 
     def load(self, path: str = None) -> bool:
         """Load BM25 index from safe JSON on disk if exists (shared process-wide per path)."""
+        self._folded_vocab = None
         load_path = Path(path) if path else self.index_path
         if not load_path.exists():
             return False
@@ -131,7 +170,7 @@ class LegalBM25Searcher:
         if not self.bm25 or not self.corpus_chunks:
             return []
 
-        tokens = self.tokenize(query)
+        tokens = self._expand_unaccented_query(self.tokenize(query))
         if not tokens:
             return []
 

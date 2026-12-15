@@ -198,6 +198,14 @@ def select_score_from_candidates(
         ]
     query_myopia = "can thi" in folded_query
     query_hyperopia = "vien thi" in folded_query
+    query_astigmatism = "loan thi" in folded_query
+    if (query_myopia or query_hyperopia) and "phau thuat" in folded_query:
+        # Post-operative rows score by reference to the uncorrected-acuity
+        # section ("theo mục 1.1 và tăng lên 1 điểm"), not by their own band;
+        # matching the plain band row here produced a confident wrong score
+        # for "Viễn thị +2D đã phẫu thuật" (owner test).  Defer to the LLM
+        # path, which reads the referenced rows in context.
+        return None
     grade_match = (
         _GRADE_RE.search(folded_query) if "tang huyet" in folded_query else None
     )
@@ -215,9 +223,9 @@ def select_score_from_candidates(
     pulse_hi = int(pulse_match.group(2)) if pulse_match else 0
 
     if not pulse_mode:
-        if not (query_myopia or query_hyperopia) and query_grade is None:
+        if not (query_myopia or query_hyperopia or query_astigmatism) and query_grade is None:
             return None
-        if (query_myopia or query_hyperopia) and not query_values:
+        if (query_myopia or query_hyperopia or query_astigmatism) and not query_values:
             return None
 
     wanted = (
@@ -235,6 +243,7 @@ def select_score_from_candidates(
         page = _candidate_page(chunk)
         lines = str(chunk.get("content", "")).splitlines()
         pulse_section: str | None = None
+        astig_section = False
         for index, raw_line in enumerate(lines):
             folded_line = _repair_folded(fold_text(raw_line))
             score: int | None = None
@@ -301,6 +310,48 @@ def select_score_from_candidates(
                         if "tang huyet" in _repair_folded(fold_text(cell))
                     ),
                     len(cells) - 1,
+                )
+                for cell in cells[cond_idx + 1 :]:
+                    candidate = re.sub(r"[^0-9]", "", cell)
+                    if candidate and len(candidate) == 1 and 1 <= int(candidate) <= 6:
+                        score = int(candidate)
+                        break
+            elif query_astigmatism and not (query_myopia or query_hyperopia):
+                # Astigmatism rows live under their own TT header; the two
+                # sub-rows score by threshold (<1D physiological vs >=1D).
+                if (
+                    re.match(r"^\|\s*\d+\s*\|", raw_line.strip())
+                    and "loan thi" not in folded_line
+                ):
+                    astig_section = False
+                if not astig_section:
+                    if "loan thi" in folded_line:
+                        astig_section = True
+                    continue
+                if len(query_values) != 1:
+                    continue
+                try:
+                    value = float(query_values[0])
+                except ValueError:
+                    continue
+                is_low = "sinh ly" in folded_line or "< 1" in folded_line
+                is_high = (
+                    not is_low
+                    and _diopter_values(folded_line) == ["1"]
+                    and "1d" in folded_line
+                )
+                if not ((value < 1 and is_low) or (value >= 1 and is_high)):
+                    continue
+                signature = "loan thi"
+                cells = _cells(raw_line)
+                cond_idx = next(
+                    (
+                        i
+                        for i, cell in enumerate(cells)
+                        if "sinh ly" in _repair_folded(fold_text(cell))
+                        or "1d" in _repair_folded(fold_text(cell))
+                    ),
+                    0,
                 )
                 for cell in cells[cond_idx + 1 :]:
                     candidate = re.sub(r"[^0-9]", "", cell)

@@ -131,7 +131,7 @@ class EligibilityGraph:
                         "condition": condition.kind,
                         "value": value,
                         "status": "undecided_missing_fact",
-                        "reason": "chưa đủ fact canonical cho loạn thị ở mức này",
+                        "reason": "chưa có điểm đã kiểm chứng cho mức loạn thị này",
                     }
             else:
                 decision = {
@@ -250,8 +250,8 @@ class EligibilityGraph:
                             })
         elif kind == "astigmatism":
             decision.update({
-                "conclusion": "chưa đủ fact authoritative để chốt điểm loạn thị",
-                "reason": "chỉ có fact 2 điểm cho mức sinh lý/<1D; thiếu fact mức ≥1D",
+                "conclusion": "chưa có điểm đã kiểm chứng để chốt mức loạn thị",
+                "reason": "mức sinh lý hoặc dưới 1D được 2 điểm; mức từ 1D trở lên chưa có dữ liệu điểm đã kiểm chứng",
             })
 
         decision["fact_ids"] = [str(fact.get("id")) for fact in facts]

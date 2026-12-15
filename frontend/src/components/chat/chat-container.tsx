@@ -63,6 +63,35 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
                 Bảng điểm mắt, thể lực, nội - ngoại khoa
               </span>
             </div>
+            <div className="mt-8 w-full max-w-lg rounded-xl border bg-card p-4 text-left shadow-sm">
+              <div className="flex items-start gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                  <ShieldCheck className="h-4 w-4 text-primary" />
+                </div>
+                <p className="text-sm leading-relaxed text-foreground">
+                  Xin chào. Tôi là trợ lý tra cứu văn bản pháp lý và tiêu chuẩn sức khỏe quân sự.
+                  Anh/chị có thể hỏi điểm cận thị, thị lực, huyết áp, mạch, BMI hoặc điều kiện
+                  tuyển chọn — câu trả lời sẽ kèm trích dẫn trang gốc để đối chiếu.
+                </p>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2 pl-11">
+                {[
+                  'Cận thị -4,5 độ được mấy điểm?',
+                  'Thị lực không kính 10/10 và 19/10 được mấy điểm?',
+                  'Tăng huyết áp độ 2 hơn độ 1 bao nhiêu điểm?',
+                  'Quy định cho điểm theo thị lực không kính ở Thông tư 106 khác Thông tư 105 thế nào?',
+                ].map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => onSendMessage(prompt, { filterSuperseded: true })}
+                    className="rounded-full border bg-background px-3 py-1.5 text-left text-[11px] leading-snug text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         ) : (
           <div className="space-y-4 max-w-4xl mx-auto">

@@ -65,7 +65,7 @@ def test_deterministic_multi_condition_answer_does_not_invent_loi_thi():
     assert "không gọi nhập ngũ" in answer
     assert "cận thị 3 độ" in answer
     assert "BMI" in answer and "30" in answer
-    assert "chưa đủ fact canonical" in answer
+    assert "chưa có điểm đã kiểm chứng" in answer
     assert "không cho điểm" not in answer
     assert page == 2
     assert doc_id == "hướng_dẫn_cục_quân_y"
