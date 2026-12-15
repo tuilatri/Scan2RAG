@@ -87,7 +87,7 @@ cd backend
 > Backend sẽ tự warm-up lúc khởi động: nạp model embedding + reranker từ `.cache/huggingface` vào RAM và ping Qdrant. Terminal phải hiện dạng:
 >
 > ```text
-> [warmup] models loaded | Qdrant points=7338/7338 | <n>s
+> [warmup] models loaded | Qdrant points=7176/7176 | <n>s
 > ```
 >
 > Nếu không thấy dòng này, kiểm tra terminal đã được mở lại sau khi set `HF_HOME` (xem `docs/ai-context/MODEL_CACHE.md`), và Qdrant đang chạy ở `localhost:6333`.
@@ -143,7 +143,7 @@ backend\.venv\Scripts\python.exe scripts\ingest_chunks_to_qdrant.py
 backend\.venv\Scripts\python.exe scripts\check_qdrant.py
 ```
 
-`check_qdrant.py` phải in `points: 7338 (expected 7338)` và `RESULT: PASS`. Khi đó backend dùng Qdrant remote thay vì chế độ local disk DEGRADED. **Không xoá** `data/qdrant_db` — nó vẫn là fallback nếu server tắt.
+`check_qdrant.py` phải in `points: 7176 (expected 7176)` và `RESULT: PASS`. Khi đó backend dùng Qdrant remote thay vì chế độ local disk DEGRADED. **Không xoá** `data/qdrant_db` — nó vẫn là fallback nếu server tắt.
 
 **Qdrant chạy thế nào:** đây là container Docker riêng, backend **không tự khởi động** nó mà chỉ kết nối `localhost:6333`. Container có chính sách `restart: unless-stopped` → tự chạy lại khi Docker Desktop khởi động. Docker Desktop hiện **không bật auto-start khi đăng nhập Windows**, nên sau khi tắt máy/bật lại bạn cần mở Docker Desktop một lần; container sẽ tự lên.
 

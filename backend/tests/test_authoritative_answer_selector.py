@@ -503,6 +503,96 @@ def test_selects_score_from_malformed_vbhn_table():
     assert row["value"] == 5.0
 
 
+def test_candidate_score_ignores_diopter_digits_in_condition_cell():
+    """VL sub-item rows carry an empty TT cell ("|  | - Cận thị từ - 5D ...").
+
+    The score must come from after the condition cell, not from the
+    condition's own diopter digits (the "- 5D" would otherwise read as
+    score 5 instead of the real score cell 6).
+    """
+    candidates = [
+        {
+            "id": "thong_tu_105_table_p23_w1",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "content": (
+                "| TT | Bệnh tật | Điểm |\n"
+                "| --- | --- | --- |\n"
+                "| 2 | Cận thị: |  |\n"
+                "|  | - Cận thị từ - 4D đến dưới - 5D | 5 |\n"
+                "|  | - Cận thị từ - 5D trở lên | 6 |\n"
+            ),
+        }
+    ]
+    row = select_score_from_candidates(
+        "Cận thị từ -5D trở lên chấm mấy điểm?",
+        candidates,
+        {"thông_tư_105"},
+    )
+    assert row is not None
+    assert row["value"] == 6.0
+    assert row["page"] == 23
+
+
+def _vl_myopia_candidates():
+    return [
+        {
+            "id": "thong_tu_105_table_p23_w2",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "content": (
+                "| TT | Bệnh tật | Điểm |\n"
+                "| --- | --- | --- |\n"
+                "| 2 | Cận thị: |  |\n"
+                "|  | - Cận thị từ - 3D đến dưới - 4D | 4 |\n"
+                "|  | - Cận thị từ - 4D đến dưới - 5D | 5 |\n"
+                "|  | - Cận thị từ - 5D trở lên | 6 |\n"
+                "| 3 | Viễn thị: |  |\n"
+                "|  | - Viễn thị từ + 1,5D đến dưới + 3D | 4 |\n"
+                "|  | - Viễn thị từ + 3D đến dưới + 4D | 5 |\n"
+            ),
+        }
+    ]
+
+
+def test_candidate_score_containment_for_single_diopter_query():
+    """AC-78 shape: "Cận thị -4,5 độ" (unit written as "độ", no band named).
+
+    The value falls inside the [-4D, -5D) band, so the row's own score cell
+    (5) must win — not the neighbouring "-5D trở lên" band (6) that the LLM
+    grouped it into before this containment rule existed.
+    """
+    row = select_score_from_candidates(
+        "Cận thị -4,5 độ được mấy điểm?",
+        _vl_myopia_candidates(),
+        {"thông_tư_105"},
+    )
+    assert row is not None
+    assert row["value"] == 5.0
+    assert row["page"] == 23
+
+
+def test_candidate_score_containment_boundary_stays_exact():
+    """The upper bound is exclusive: -5 độ belongs to the "-5D trở lên" row."""
+    row = select_score_from_candidates(
+        "Cận thị -5 độ được mấy điểm?",
+        _vl_myopia_candidates(),
+        {"thông_tư_105"},
+    )
+    assert row is not None
+    assert row["value"] == 6.0
+
+
+def test_candidate_score_containment_hyperopia():
+    row = select_score_from_candidates(
+        "Viễn thị +2 độ được mấy điểm?",
+        _vl_myopia_candidates(),
+        {"thông_tư_105"},
+    )
+    assert row is not None
+    assert row["value"] == 4.0
+
+
 def test_candidate_score_returns_none_on_conflicting_rows():
     candidates = [
         {

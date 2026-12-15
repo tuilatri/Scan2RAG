@@ -122,6 +122,56 @@ def test_hard_constraint_reranker_sorting():
     assert reranked[0]["id"] == "relevant", f"Expected relevant chunk at Top 1, got {reranked[0]['id']}"
 
 
+class _ZeroScoreModel:
+    """Cross-encoder stub: raw scores are all zero, isolating the boost."""
+
+    def predict(self, pairs, batch_size=32):
+        return [0.0] * len(pairs)
+
+
+def test_reranker_table_boost_requires_real_table_intent():
+    """P58: comparative bare-"điểm" questions must not get the +2 table boost.
+
+    AC-65 ("Quy định cho điểm theo thị lực không kính ... khác thế nào?")
+    contains the bare token "điểm" but is a prose comparison; boosting a VL
+    table window there let it seize rerank #1 and displace the TT106 prose
+    evidence.  With raw scores equal, only a genuine table-intent query
+    ("mấy điểm"), a non-comparative bare-"điểm" query (AC-60 shape), or a
+    comparative query naming the table itself (AC-42 shape) may lift it.
+    """
+    reranker = LegalReranker()
+    key = (reranker.model_name, reranker.device)
+    previous = LegalReranker._shared_models.get(key)
+    LegalReranker._shared_models[key] = _ZeroScoreModel()
+    try:
+        table = {"id": "table", "breadcrumb": "Phụ lục", "is_table": True,
+                 "content": "| TT | Bệnh tật | Điểm |\n| 1 | Cận thị | 4 |"}
+        prose = {"id": "prose", "breadcrumb": "Điều 1", "is_table": False,
+                 "content": "Quy định cho điểm theo thị lực không kính tại điều này."}
+        bare = reranker.rerank(
+            "Quy định cho điểm theo thị lực không kính khác thế nào?",
+            [dict(prose), dict(table)], top_k=2,
+        )
+        assert bare[0]["id"] == "prose"  # table demoted, not merely unboosted
+        assert bare[1]["rerank_score"] == -2.0
+        intent = reranker.rerank(
+            "Cận thị -4,5 độ được mấy điểm?",
+            [dict(prose), dict(table)], top_k=2,
+        )
+        assert intent[0]["id"] == "table"
+        assert intent[0]["rerank_score"] == 2.0
+        non_comparative = reranker.rerank(
+            "Thị lực không kính 2 mắt đạt từ 19/10 trở lên thì cho điểm theo thị lực nào?",
+            [dict(prose), dict(table)], top_k=2,
+        )
+        assert non_comparative[0]["id"] == "table"  # AC-60 shape: boost retained
+    finally:
+        if previous is None:
+            LegalReranker._shared_models.pop(key, None)
+        else:
+            LegalReranker._shared_models[key] = previous
+
+
 def test_reranker_instances_share_the_loaded_model():
     """Instances must reuse one process-wide loaded model (suite-speed invariant)."""
     other = LegalReranker()

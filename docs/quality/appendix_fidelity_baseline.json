@@ -1,0 +1,376 @@
+{
+  "version": 3,
+  "generated_at": "2026-12-15T10:17:18.406544+00:00",
+  "source": "scripts/audit_appendix_fidelity.py",
+  "note": "Baseline có ký của trạng thái appendix TT105 (trang 23-49). Mỗi trang ghi trạng thái đo được; mỗi node đã adopt ghi sha256 nội dung; mỗi trang ADOPTED ghi thêm **bất biến adopt** (số bảng VL có cột điểm và số bảng đã được adopt — phải bằng nhau). Gate `appendix-fidelity` chạy `--strict` với file này và với digest của file được ghim trong `kit.config.json` (`--baseline-sha256`): một trang ADOPTED mất trạng thái, một node đã adopt đổi nội dung, một trang bị xoá khỏi baseline, một trang giả được thêm vào, hay baseline bị làm yếu (hạ trạng thái, xoá node) là fail. Cập nhật file này là một hành động có chủ đích (sau khi owner ký thay đổi corpus), không tự động — và phải cập nhật digest trong `kit.config.json` cùng lúc.",
+  "pages": [
+    {
+      "page": 23,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p23",
+          "content_sha256": "53884af16fa0de47b621dece75f3349499689e3f30d5f8379bc2db370a48d709"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 24,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p24",
+          "content_sha256": "ebcc6d0b4afa72013fcc22f2dd0564d34eacc4db2b63776995603d4b74da0f93"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 25,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p25",
+          "content_sha256": "89b4185b699fcdf65c1da47a289d18215e15fc872a7f9a837a217eb09c2eff62"
+        },
+        {
+          "id": "thông_tư_105_table_p25_heading",
+          "content_sha256": "b76d11d49e7c7cfef76b4fdc4f9252c64106707f4a0d9845ffb3e0ec7e792df0"
+        },
+        {
+          "id": "thông_tư_105_table_p25_rows17_22",
+          "content_sha256": "91181d4340d98740f416c6223e78cea616fcd019e6db5d9b7ee2fac29a43b4f1"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 26,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p26",
+          "content_sha256": "ab598207462689e364681742fe14d7fb45fdcfd17c4644dde8b6336a158c9a3b"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 27,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p27_rows29_29",
+          "content_sha256": "b45b9112366f3470fdd94ef28a09f1f4f49946fc17e86562edfae57e72de38f7"
+        },
+        {
+          "id": "thông_tư_105_table_p27",
+          "content_sha256": "662ab7059c8ac9690da5c0ce7544b6df025c71de6b4a17fe52dc948bf0ae1320"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 28,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p28",
+          "content_sha256": "103a29fae062000ed5830af6732e80d3e61bea6064a592745fad24697fc3c7dd"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 29,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p29_rows41_44",
+          "content_sha256": "7cc5cc6cece577e13b45189001320813fee546e655394130e9f2cbc34dce5c35"
+        },
+        {
+          "id": "thông_tư_105_table_p29",
+          "content_sha256": "9c3a28725e1668247e4e7941dc9ba235916a1abac8f89cf2495a1b447e6df329"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 30,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p30",
+          "content_sha256": "247b7592b56b324c00bc7be980bf6e2a2c63e5119926ad3bb0597c4f6870567a"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 31,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p31_rows62_62",
+          "content_sha256": "dfc81278bb507deb51f98d44d1ba0648250b3c0d629f84f8b09e6135fe764f3b"
+        },
+        {
+          "id": "thông_tư_105_table_p31",
+          "content_sha256": "12b888b1fc3653fcad1db2b5b89bc8017ebbc87f928815fb1927c378a895c15c"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 32,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p32_rows70_76",
+          "content_sha256": "cf3ff30946636c905bd18a3b4db61d9399aa10190628e226de29c631ac3a997b"
+        },
+        {
+          "id": "thông_tư_105_table_p32",
+          "content_sha256": "f8e20e4f89d025dec29fb76c7338d7c69e38ca978d283da7779c594a29b99f7e"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 33,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p33",
+          "content_sha256": "355dd943a5acdec168122f4d0219b3ba532b4f173cfa2f8dc977f263c064ca86"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 34,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p34",
+          "content_sha256": "95599376b69a06c7fa995451524234b869d78f7cc127f7cd1e4e4f113062c29e"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 35,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p35",
+          "content_sha256": "6f54eecb1f0a196d4e6139a92ce9518608f5079edfa41740c054cf1a2b565409"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 36,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p36",
+          "content_sha256": "793efd5390e3e9819b52af796a246e2ff5ac3d42235bb376afe2f3696e4a4f91"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 37,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p37",
+          "content_sha256": "e85d426ff80b7111d5697b0ebf37bc842d793f4f59def0dd5e849cb9c536a0cb"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 38,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p38",
+          "content_sha256": "80a5796c76bcaf3cbb809ee6eff7f515e6470340ecd720812c9bde828bc5de74"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 39,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p39_rows?_?",
+          "content_sha256": "5f327c592c76b93822010154b2c135528e67fa8087f155b4b909c26235966921"
+        },
+        {
+          "id": "thông_tư_105_table_p39",
+          "content_sha256": "bed1e289852eaf2a62cd6a470b30e3719833f8ec122091d555641f4bcc1927c7"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 40,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p40",
+          "content_sha256": "62a41be05738bf33fc6282c12b2b88bd53847b20f761bd74e4cafd4f0f07ab98"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 41,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p41",
+          "content_sha256": "75e7eacb13e0851bb9a41b298ef45969b1b30aee07b1864c321ce5f6c267940d"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 42,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p42",
+          "content_sha256": "37a64155b2ccb8f3cee7621bcb5ced2cbf32fba4e72c1574bfdc0ab577eb4671"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 43,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p43_rows135_139",
+          "content_sha256": "720eb385020d0cd41b8ae2b75983801be182de63a99790b8cf101e508695e062"
+        },
+        {
+          "id": "thông_tư_105_table_p43",
+          "content_sha256": "5248359913e18205e42efcb9163c1037694134e69df539caf7860d46395cd55e"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 44,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p44",
+          "content_sha256": "3054518344232968318ec9a4987880276b300de03b3b4ea0e92ab0e6c1679733"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 45,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p45_rows150_153",
+          "content_sha256": "0b06d5bb30a7babdb74b3d802ad814ea8d627e065b39d24d62c36afefdd14316"
+        },
+        {
+          "id": "thông_tư_105_table_p45",
+          "content_sha256": "4933ee5812a2e3b12243e509c9762dc46dc1ee9d7fa02c54c6c4b737102a96c7"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 46,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p46_rows158_162",
+          "content_sha256": "4099336a718a964ff5375355b98b002676391cf6823c73d068853ca7664e4bfa"
+        },
+        {
+          "id": "thông_tư_105_table_p46",
+          "content_sha256": "cf078ea7b61ed9b20d8c6131fce3bed6362114697f03c39adc8ddede89443bc6"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 47,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p47",
+          "content_sha256": "77da6adc312c1f2cbb8a82693423ce244b906d0ce8cb7e904dd61d51dbb9a508"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    },
+    {
+      "page": 48,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p48_rows176_186",
+          "content_sha256": "5b619b619b4cce952ad776733f8a2f8546a70c0720c5497f12800c82f6cea191"
+        },
+        {
+          "id": "thông_tư_105_table_p48",
+          "content_sha256": "838a6a6c8182453ea2b72475ddd2f8c72d16e9c4a5376fed0201f7e64d228d46"
+        }
+      ],
+      "vl_scored_blocks": 2,
+      "adopted_blocks": 2
+    },
+    {
+      "page": 49,
+      "status": "ADOPTED",
+      "adopted_nodes": [
+        {
+          "id": "thông_tư_105_table_p49_rows191_205",
+          "content_sha256": "3c6f175c45fda09ce59c05c252f20907b485e700e4691772c3829a79f674f904"
+        }
+      ],
+      "vl_scored_blocks": 1,
+      "adopted_blocks": 1
+    }
+  ]
+}

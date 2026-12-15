@@ -140,6 +140,14 @@ def normalize_medical_query(query: str) -> str:
     )
 
 
+def _chat_graph_enabled() -> bool:
+    """Graph spine is the default; CHAT_GRAPH=false opts back to cascade."""
+    raw = os.getenv("CHAT_GRAPH")
+    if raw is None:
+        return True
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
 _GRADE_DIFFERENCE_RE = re.compile(
     r"tang huyet ap (?:do|đo)\s*(\d+)\s+(hon|kem)\s+(?:do|đo)\s*(\d+)"
 )
@@ -169,12 +177,7 @@ class GroundedQAService:
         self.model_router = model_router or ModelRouter()
         self.corpus_graph = corpus_graph or CorpusGraph.build()
         self.eligibility_graph = eligibility_graph or EligibilityGraph.build()
-        self.use_graph = os.getenv("CHAT_GRAPH", "").strip().lower() in {
-            "1",
-            "true",
-            "yes",
-            "on",
-        }
+        self.use_graph = _chat_graph_enabled()
         self._chat_graph: Any = None
         self._chat_graph_lock = threading.Lock()
 
