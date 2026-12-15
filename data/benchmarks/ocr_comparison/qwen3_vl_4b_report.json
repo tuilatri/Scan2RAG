@@ -153,17 +153,17 @@
     }
   },
   "models": {
-    "unknown": 120,
+    "unknown": 122,
     "gemini-2.5-flash": 1
   },
   "summary": {
-    "total_tables": 121,
+    "total_tables": 123,
     "total_rectified": 48,
     "total_rejected": 0,
     "rectified_rate_percent": 100.0,
     "rejected_rate_percent": 0.0,
-    "safeguard_breaches_in_corpus": 67
+    "safeguard_breaches_in_corpus": 69
   },
-  "generated_at": "2026-12-14T18:45:34.573328+00:00",
+  "generated_at": "2026-12-15T01:58:18.063608+00:00",
   "refresh_note": "Mirrored from current processed corpus after table-debt resolution."
 }

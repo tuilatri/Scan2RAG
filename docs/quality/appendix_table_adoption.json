@@ -44,6 +44,12 @@
     "decision": "Approve all 8 P54 entries (P54-TT105-P46/P39/P31/P45-BLOCK-A/B). Approving P54-TT105-P46-BLOCK-B also approves resetting vlm_rectified on thông_tư_105_table_p46 (VL numbers are a strict superset of the rectification backup; verified against the PDF page 46 render). Section headings (text_1010) are kept.",
     "precedence": "TT105 takes precedence over TT88 for appendix pages 31, 39, 45 and 46 (extension of prior rulings)."
   },
+  "owner_ruling_p55": {
+    "ref": "owner-ruling-2026-12-15-p55",
+    "date": "2026-12-15",
+    "decision": "Approve all 3 P55 entries (P55-TT105-P25-BLOCK-A/HEAD/B). Approving also approves the 1-line VL rendering fix in data/_backup/p29_vl_texts/p25.txt (inserted markdown separator after the line-9 header, verified against the PDF page 25 render). The p25 corpus node is split into continuation + heading + TT17-22 nodes.",
+    "precedence": "TT105 takes precedence over TT88 for appendix page 25 (extension of prior rulings)."
+  },
   "how_to_apply": "backend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py            # dry-run\nbackend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py --apply    # writes the 3 corpus layers",
   "entries": [
     {
@@ -1438,6 +1444,123 @@
         "document_id": "thông_tư_88",
         "rows": "154-157",
         "note": "TT88 (tier A) trang 45: 5/8 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 5/8 dòng có điểm, 3/8 dòng khớp điểm, 2/8 dòng khớp tên. Owner ruling 2026-12-15-p54: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P55-TT105-P25-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 25,
+      "logical_table": "rows_continuation_p24",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p25",
+      "vl_source": "data/_backup/p29_vl_texts/p25.txt",
+      "vl_block_index": 0,
+      "content_sha256": "89b4185b699fcdf65c1da47a289d18215e15fc872a7f9a837a217eb09c2eff62",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 25, dòng tiếp nối trang 24)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 25, dòng tiếp nối trang 24)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p55",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 25,
+      "rationale": "Đầu trang 25 là phần nối tiếp bảng mắt từ trang 24 (đục thể thuỷ tinh trẻ em... tổn hại võng mạc do đái tháo đường/tăng huyết áp = 6 điểm). Corpus hiện chỉ có 1 TABLE node table_p25 (tier D, chưa verify) gộp cả phần nối tiếp lẫn toàn bộ bảng Răng dạng OCR nát. Entry này thay node bằng VL block 0 (phần nối tiếp, 2 dòng dữ liệu) giữ nguyên vị trí; phần Răng được tách thành node riêng ở BLOCK-B trong cùng transaction.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "tiếp nối trang 24",
+        "note": "TT88 (tier A) trang 25: 5/5 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 4/5 dòng có điểm, 0/5 dòng khớp điểm, 4/5 dòng khớp tên. Owner ruling 2026-12-15-p55: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P55-TT105-P25-BLOCK-HEAD",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 25,
+      "logical_table": "rows_heading",
+      "action": "create_node",
+      "target_node_id": "thông_tư_105_table_p25_heading",
+      "vl_source": "data/_backup/p29_vl_texts/p25.txt",
+      "vl_block_index": 1,
+      "content_sha256": "b76d11d49e7c7cfef76b4fdc4f9252c64106707f4a0d9845ffb3e0ec7e792df0",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 25, dòng heading mục 2)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": 896,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 25, dòng heading mục 2)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {
+        "source_tier": "D",
+        "verification_status": "unverified_missing_canonical",
+        "rows_count": 2,
+        "cols_count": 3,
+        "vl_source": "data/_backup/p29_vl_texts/p25.txt",
+        "vl_block_index": 1,
+        "vl_model": "qwen/qwen3-vl-4b",
+        "provenance": "PaddleOCR-VL table block, checked cell by cell against the 300 DPI page image (agent, P29); owner sign-off pending"
+      },
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p55",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 25,
+      "rationale": "Khối heading '2. Các bệnh về Răng - Hàm - Mặt' (0 dòng dữ liệu, không mang điểm) được tạo node riêng để giữ cấu trúc chương sau khi tách node gộp table_p25; không ảnh hưởng invariant scored_blocks của trang.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "heading mục 2",
+        "note": "TT88 (tier A) trang 25: 5/5 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 4/5 dòng có điểm, 0/5 dòng khớp điểm, 4/5 dòng khớp tên. Owner ruling 2026-12-15-p55: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P55-TT105-P25-BLOCK-B",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 25,
+      "logical_table": "rows_17_22",
+      "action": "create_node",
+      "target_node_id": "thông_tư_105_table_p25_rows17_22",
+      "vl_source": "data/_backup/p29_vl_texts/p25.txt",
+      "vl_block_index": 2,
+      "content_sha256": "91181d4340d98740f416c6223e78cea616fcd019e6db5d9b7ee2fac29a43b4f1",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 25, dòng 17-22)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": 897,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 25, dòng 17-22)"
+      ],
+      "drop_node_ids": [],
+      "metadata": {
+        "source_tier": "D",
+        "verification_status": "unverified_missing_canonical",
+        "rows_count": 36,
+        "cols_count": 3,
+        "vl_source": "data/_backup/p29_vl_texts/p25.txt",
+        "vl_block_index": 2,
+        "vl_model": "qwen/qwen3-vl-4b",
+        "provenance": "PaddleOCR-VL table block, checked cell by cell against the 300 DPI page image (agent, P29); owner sign-off pending"
+      },
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p55",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 25,
+      "rationale": "Khối TT17-22 (Răng - Hàm - Mặt) trong VL gốc thiếu dòng separator markdown (header ở dòng 9 đi liền dòng dữ liệu đầu) khiến parser/audit-gate coi như không phải bảng chuẩn. Đã chèn '| --- | --- | --- |' sau header — đây là cú pháp markdown cho bảng in thật, đối chiếu ảnh PDF trang 25 (printed 3) xác nhận bảng đầy đủ; sửa chữa rendering 1 dòng này là một phần của ruling P55. Tạo node riêng từ VL block đã sửa; không drop gì.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "17-22",
+        "note": "TT88 (tier A) trang 25: 5/5 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 4/5 dòng có điểm, 0/5 dòng khớp điểm, 4/5 dòng khớp tên. Owner ruling 2026-12-15-p55: approved — TT105 precedence confirmed for this batch."
       }
     }
   ]
