@@ -68,6 +68,12 @@
     "decision": "Approve P58-TT105-P23-BLOCK-A: absorb TT105 appendix page 23 VL block (typo-corrected as in P57) replacing thông_tư_105_table_p23, based on the P58 acceptance proof (adopted state 78/29/68/43 on both runs). The P58 retrieval fixes (diopter containment routing; reranker demotion of table chunks for comparative queries) are prerequisites already landed. Page 24 is NOT absorbed: its proof was negative (fragment-drop removes canonical evidence chunk_0881, AC-65 refusal marker lost on both runs).",
     "precedence": "TT105 takes precedence over TT88 for appendix page 23 (extension of prior rulings)."
   },
+  "owner_ruling_p58_p24": {
+    "ref": "owner-ruling-2026-12-15-p58-p24",
+    "date": "2026-12-15",
+    "decision": "Approve P58-TT105-P24-BLOCK-A: absorb TT105 appendix page 24 VL block (sha ebcc6d0b, line-merge fix from P50 retained) replacing thông_tư_105_table_p24 and dropping 24 OCR fragments while KEEPING thông_tư_105_text_880 (canonical evidence chunk_0881 for AC-65). Based on the P58 surgical-variant proof: audit ADOPTED 27/27 and acceptance 78/29/68/43 with refusal 12/78 on both runs (metric-diff vs absorbed baseline = []).",
+    "precedence": "TT105 takes precedence over TT88 for appendix page 24 (extension of prior rulings)."
+  },
   "how_to_apply": "backend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py            # dry-run\nbackend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py --apply    # writes the 3 corpus layers",
   "entries": [
     {
@@ -1728,6 +1734,64 @@
         "note": "TT88 (tier A) trang 23: 4/4 dong tim thay; 4/4 dong co diem, 0/4 dong khop diem, 4/4 dong khop ten (metric_semantics gate appendix-fidelity). Owner ruling 2026-12-15-p58: TT105 precedence confirmed for this batch."
       },
       "signed_at": "2026-12-15"
+    },
+    {
+      "id": "P58-TT105-P24-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 24,
+      "logical_table": "rows_5_16",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p24",
+      "vl_source": "data/_backup/p29_vl_texts/p24.txt",
+      "vl_block_index": 0,
+      "content_sha256": "ebcc6d0b4afa72013fcc22f2dd0564d34eacc4db2b63776995603d4b74da0f93",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 24, dòng 5-16)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 24, dòng 5-16)"
+      ],
+      "drop_node_ids": [
+        "thông_tư_105_text_863",
+        "thông_tư_105_text_864",
+        "thông_tư_105_text_867",
+        "thông_tư_105_text_868",
+        "thông_tư_105_text_869",
+        "thông_tư_105_text_870",
+        "thông_tư_105_text_871",
+        "thông_tư_105_text_872",
+        "thông_tư_105_text_873",
+        "thông_tư_105_text_876",
+        "thông_tư_105_text_877",
+        "thông_tư_105_text_878",
+        "thông_tư_105_text_879",
+        "thông_tư_105_text_881",
+        "thông_tư_105_text_884",
+        "thông_tư_105_text_885",
+        "thông_tư_105_text_886",
+        "thông_tư_105_text_887",
+        "thông_tư_105_text_888",
+        "thông_tư_105_text_889",
+        "thông_tư_105_text_890",
+        "thông_tư_105_text_891",
+        "thông_tư_105_text_892",
+        "thông_tư_105_text_893"
+      ],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "approved",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p58-p24",
+      "signed_at": "2026-12-15",
+      "verified_against_pdf_1based_page": 24,
+      "rationale": "Absorb chinh thuc trang 24 theo bien the DROP CHON LOC da proof dat o P58: thay node bang bang VL (khoi da sua 1 dong dinh o P50, giu nguyen tren dia) nhung Giu lai fragment bang chung thông_tư_105_text_880 (chunk_0881) — node nay nam trong top-5 rerank cua AC-65 o trang thai canonical va viec drop no (ca o bien the P50 lan drop-all P56) lam AC-65 mat refusal-marker ca 2 luot. Drop 24 fragment OCR con lai. Proof: audit ADOPTED 27/27 thieu 0; acceptance 2 luot 78/29/68/43 refusal 12/78, metric-diff so nen absorbed = [].",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "5-16",
+        "note": "TT88 đã có 12/12 dòng của trang 24; theo metric_semantics của gate appendix-fidelity: 9/12 dòng có điểm, 0/12 dòng khớp điểm, 3/12 dòng khớp tên. Owner ruling 2026-12-15-p58-p24: approved (surgical variant, evidence fragment kept). TT105 precedence confirmed for this batch."
+      }
     }
   ]
 }
