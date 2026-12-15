@@ -50,6 +50,12 @@
     "decision": "Approve all 3 P55 entries (P55-TT105-P25-BLOCK-A/HEAD/B). Approving also approves the 1-line VL rendering fix in data/_backup/p29_vl_texts/p25.txt (inserted markdown separator after the line-9 header, verified against the PDF page 25 render). The p25 corpus node is split into continuation + heading + TT17-22 nodes.",
     "precedence": "TT105 takes precedence over TT88 for appendix page 25 (extension of prior rulings)."
   },
+  "owner_ruling_p56": {
+    "ref": "owner-ruling-2026-12-15-p56",
+    "date": "2026-12-15",
+    "decision": "Approve P56-TT105-P24-BLOCK-A (drop-all variant): replace thông_tư_105_table_p24 with the VL block and drop all 31 fragments incl. the 6 tier-A owner-verified nodes (their note content is preserved verbatim inside VL score cells). Experiment vs the rolled-back P50 entry (kept tier-A fragments): tests whether duplicated note context caused the deterministic AC-65 degradation.",
+    "precedence": "TT105 takes precedence over TT88 for appendix page 24 (extension of prior rulings)."
+  },
   "how_to_apply": "backend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py            # dry-run\nbackend/.venv/Scripts/python.exe scripts/patch_p48_node_level_appendix.py --apply    # writes the 3 corpus layers",
   "entries": [
     {
@@ -1561,6 +1567,82 @@
         "document_id": "thông_tư_88",
         "rows": "17-22",
         "note": "TT88 (tier A) trang 25: 5/5 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 4/5 dòng có điểm, 0/5 dòng khớp điểm, 4/5 dòng khớp tên. Owner ruling 2026-12-15-p55: approved — TT105 precedence confirmed for this batch."
+      }
+    },
+    {
+      "id": "P56-TT105-P24-BLOCK-A",
+      "document_id": "thông_tư_105",
+      "document_name": "Thông tư 105",
+      "page": 24,
+      "logical_table": "rows_5_16",
+      "action": "replace_node",
+      "target_node_id": "thông_tư_105_table_p24",
+      "vl_source": "data/_backup/p29_vl_texts/p24.txt",
+      "vl_block_index": 0,
+      "content_sha256": "ebcc6d0b4afa72013fcc22f2dd0564d34eacc4db2b63776995603d4b74da0f93",
+      "title": "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 24, dòng 5-16)",
+      "parent_id": "thông_tư_105_sec_861",
+      "order": null,
+      "hierarchy_path": [
+        "Chương V",
+        "Mục II",
+        "Bảng phụ lục tiêu chuẩn sức khỏe (Trang 24, dòng 5-16)"
+      ],
+      "drop_node_ids": [
+        "thông_tư_105_text_863",
+        "thông_tư_105_text_864",
+        "thông_tư_105_text_865",
+        "thông_tư_105_text_866",
+        "thông_tư_105_text_867",
+        "thông_tư_105_text_868",
+        "thông_tư_105_text_869",
+        "thông_tư_105_text_870",
+        "thông_tư_105_text_871",
+        "thông_tư_105_text_872",
+        "thông_tư_105_text_873",
+        "thông_tư_105_text_874",
+        "thông_tư_105_text_875",
+        "thông_tư_105_text_876",
+        "thông_tư_105_text_877",
+        "thông_tư_105_text_878",
+        "thông_tư_105_text_879",
+        "thông_tư_105_text_880",
+        "thông_tư_105_text_881",
+        "thông_tư_105_text_882",
+        "thông_tư_105_text_883",
+        "thông_tư_105_text_884",
+        "thông_tư_105_text_885",
+        "thông_tư_105_text_886",
+        "thông_tư_105_text_887",
+        "thông_tư_105_text_888",
+        "thông_tư_105_text_889",
+        "thông_tư_105_text_890",
+        "thông_tư_105_text_891",
+        "thông_tư_105_text_892",
+        "thông_tư_105_text_893"
+      ],
+      "metadata": {},
+      "metadata_updates": {},
+      "status": "rolled_back",
+      "owner_ruling_ref": "owner-ruling-2026-12-15-p56",
+      "verified_against_pdf_1based_page": 24,
+      "rationale": "BIẾN THỂ THỬ NGHIỆM so với entry P50 đã rolled_back (giữ 6 fragment tier-A): giả thuyết suy biến AC-65 (trả lời quyết đoán → dè dặt khi adopt p24 ở P50) do ngữ cảnh trùng lặp — ghi chú 'Cho điểm theo mục 1.1' tồn tại đồng thời trong fragment tier-A lẫn ô điểm của bảng VL. Biến thể này drop TOÀN BỘ 31 fragment (gồm 6 node tier-A owner-verified text_865/866/874/875/882/883 — nội dung của chúng đã có nguyên văn trong ô điểm của VL block, đã kiểm chứng khi khảo sát P50); nếu acceptance vẫn suy biến AC-65 thì nguyên nhân nằm ở chính ngữ cảnh bảng VL và p24 tiếp tục hoãn. Node đích vẫn là tier-A owner_manual_verified như P50.",
+      "cross_doc": {
+        "document_id": "thông_tư_88",
+        "rows": "5-16",
+        "note": "TT88 (tier A) trang 24: 12/12 dòng tìm thấy; theo metric_semantics của gate appendix-fidelity: 9/12 dòng có điểm, 0/12 dòng khớp điểm, 3/12 dòng khớp tên. Precedence TT105 đã được ruling ở owner-ruling-2026-12-14 và mở rộng ở p50/p51/p52/p53/p54/p55 — Owner ruling 2026-12-15-p56: approved (drop-all variant incl. tier-A fragments) — TT105 precedence confirmed for this batch."
+      },
+      "experiment": {
+        "hypothesis": "AC-65 hedge in P50 was caused by duplicated note context (kept tier-A fragments duplicating VL table cells).",
+        "success_criterion": "Acceptance rerun: AC-65 answer restored to the decisive P52-final text (or content-equal) with macro 78/29/68/43 intact; any deterministic content degradation elsewhere -> surgical rollback of p24 (proven procedure).",
+        "predecessor": "P50-TT105-P24-BLOCK-A (rolled_back 2026-12-15; kept tier-A fragments)"
+      },
+      "signed_at": "2026-12-15",
+      "rollback": {
+        "date": "2026-12-15",
+        "reason": "Drop-all variant did NOT restore AC-65: answer stayed a hedge (refusal_marker 11/78) across two deterministic runs with citations identical to the P50 degraded state. Hypothesis H1 (duplicated note context from kept tier-A fragments) is REFUTED — the perturbation comes from the VL table chunks entering the retrieval context themselves. Macro frozen axes stayed 78/29/68/43, but the pre-registered P56 criterion (zero content diff vs P55-final base) failed, so p24 was rolled back surgically; corpus restored byte-identical from the pre-apply backup.",
+        "restored_from": "data/_backup/p48_node_level_20261215_024506/ (pre-P56-apply wholesale backup; P56 touched only p24)",
+        "reapproval": "Re-adopt p24 only after a retrieval/prompt-level fix milestone explains and prevents the AC-65 context perturbation, proven by a zero-diff acceptance run."
       }
     }
   ]
