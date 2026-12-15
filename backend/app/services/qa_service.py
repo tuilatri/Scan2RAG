@@ -417,46 +417,158 @@ class GroundedQAService:
     def _multi_score_answer(
         self, query: str, candidates: list[dict[str, Any]]
     ) -> tuple[str, str, str, int] | None:
-        """Answer a compound diopter query condition by condition (P59).
+        """Answer a compound query condition by condition (P59/P60).
 
-        Only fires when at least two distinct diopter conditions (cận thị /
-        viễn thị / loạn thị) each carry a value and every sub-query resolves
-        to a unique candidate row; otherwise the caller falls through to the
-        single-condition path unchanged.
+        Fires only when at least two independent score specs (diopter
+        conditions, acuity ratio pairs, blood-pressure grades, pulse
+        values) can be extracted and every spec resolves to a unique row;
+        otherwise the caller falls through to the single-condition path
+        unchanged.
         """
         folded = fold_text(query).replace("−", "-").replace("–", "-")
-        if "tang huyet" in folded or "phau thuat" in folded:
-            return None
-        specs: list[tuple[str, str]] = []
-        for label, pattern in (
-            ("Cận thị", r"can thi[^0-9]{0,12}([+-]?\d+(?:[.,]\d+)?)"),
-            ("Viễn thị", r"vien thi[^0-9]{0,12}([+-]?\d+(?:[.,]\d+)?)"),
-            ("Loạn thị", r"loan thi[^0-9]{0,12}([+-]?\d+(?:[.,]\d+)?)"),
-        ):
-            for match in re.finditer(pattern, folded):
-                specs.append((label, match.group(1)))
-        if len(specs) < 2:
+        if "phau thuat" in folded:
             return None
         documents = document_ids_from_query(query)
         lines: list[str] = []
         first: tuple[str, str, int] | None = None
-        for label, value in specs:
-            row = select_score_from_candidates(
-                f"{label} {value}D", candidates, documents
-            )
+
+        def push(text: str, doc_id: str, doc_name: str, page: int) -> None:
+            nonlocal first
+            lines.append(text)
+            if first is None:
+                first = (doc_id, doc_name, page)
+
+        def row_line(row: dict[str, Any] | None) -> bool:
             if row is None:
-                return None
+                return False
             score = int(float(row["value"]))
             doc_id = str(row["document_id"])
             doc_name = _document_name(doc_id)
             page = int(row["page"])
             condition = display_condition(str(row["condition"]))
-            lines.append(
+            push(
                 f"Theo bảng điểm tiêu chuẩn sức khỏe, {condition} được {score} điểm. "
-                f"[{doc_name}, Trang {page}]"
+                f"[{doc_name}, Trang {page}]",
+                doc_id,
+                doc_name,
+                page,
             )
-            if first is None:
-                first = (doc_id, doc_name, page)
+            return True
+
+        resolved = 0
+        diopter_done: list[tuple[str, str]] = []
+        kind_labels = {
+            "can thi": "Cận thị",
+            "vien thi": "Viễn thị",
+            "loan thi": "Loạn thị",
+        }
+        current_kind: str | None = None
+        last_end = 0
+        for match in re.finditer(
+            r"(can thi|vien thi|loan thi)|([+-]?\d+(?:[.,]\d+)?)(?:\s*(?:d|đ|do|đo)\b)?",
+            folded,
+        ):
+            if match.group(1):
+                current_kind = kind_labels[match.group(1)]
+                last_end = match.end()
+                continue
+            if current_kind is None:
+                continue
+            gap = folded[last_end : match.start()].replace("đ", "d")
+            if "mach" in gap or "huyet" in gap:
+                current_kind = None
+                continue
+            already = any(label == current_kind for label, _ in diopter_done)
+            if already and ("den" in gap or "duoi" in gap or "toi" in gap):
+                # Range end bound ("đến dưới -4D"), not a second condition.
+                current_kind = None
+                continue
+            row = select_score_from_candidates(
+                f"{current_kind} {match.group(2)}D", candidates, documents
+            )
+            if not row_line(row):
+                return None
+            diopter_done.append((current_kind, match.group(2)))
+            resolved += 1
+            last_end = match.end()
+        for match in re.finditer(
+            r"(\d+(?:[.,]\d+)?/10)[^0-9]{0,20}?(\d+(?:[.,]\d+)?/10)", folded
+        ):
+            row = find_canonical_row(
+                f"Thị lực {match.group(1)} {match.group(2)} mấy điểm?"
+            )
+            if not row_line(row):
+                return None
+            resolved += 1
+            if "chinh kinh" in folded:
+                score = int(float(row["value"]))
+                doc_id = str(row["document_id"])
+                doc_name = _document_name(doc_id)
+                page = int(row["page"])
+                push(
+                    f"Thị lực sau chỉnh kính được tính theo mục 1.1 và tăng lên 1 điểm: "
+                    f"{score + 1} điểm. [{doc_name}, Trang {page}]",
+                    doc_id,
+                    doc_name,
+                    page,
+                )
+        if "huyet ap" in folded:
+            grades = list(
+                dict.fromkeys(int(g) for g in re.findall(r"\b[đd]o\s*(\d)", folded))
+            )
+            if len(grades) >= 2:
+                lo_g, hi_g = min(grades), max(grades)
+                row_lo = select_score_from_candidates(
+                    f"Tăng huyết áp độ {lo_g} được mấy điểm?", candidates, documents
+                )
+                row_hi = select_score_from_candidates(
+                    f"Tăng huyết áp độ {hi_g} được mấy điểm?", candidates, documents
+                )
+                if (
+                    row_lo is None
+                    or row_hi is None
+                    or str(row_lo["document_id"]) != str(row_hi["document_id"])
+                ):
+                    return None
+                diff = int(float(row_hi["value"])) - int(float(row_lo["value"]))
+                word = "hơn" if diff >= 0 else "kém"
+                doc_id = str(row_hi["document_id"])
+                doc_name = _document_name(doc_id)
+                page = int(row_hi["page"])
+                push(
+                    f"Theo bảng điểm tiêu chuẩn sức khỏe, tăng huyết áp độ {hi_g} "
+                    f"{word} độ {lo_g} {abs(diff)} điểm. [{doc_name}, Trang {page}]",
+                    doc_id,
+                    doc_name,
+                    page,
+                )
+                resolved += 1
+            elif len(grades) == 1:
+                row = select_score_from_candidates(
+                    f"Tăng huyết áp độ {grades[0]} được mấy điểm?",
+                    candidates,
+                    documents,
+                )
+                if not row_line(row):
+                    return None
+                resolved += 1
+        mach_idx = folded.find("mach")
+        if mach_idx >= 0:
+            for match in re.finditer(
+                r"(\d{2,3})(?:\s*-\s*(\d{2,3}))?", folded[mach_idx:]
+            ):
+                lo_s, hi_s = match.group(1), match.group(2)
+                sub = (
+                    f"Mạch {lo_s}-{hi_s} lần/phút được mấy điểm?"
+                    if hi_s
+                    else f"Mạch {lo_s} lần/phút được mấy điểm?"
+                )
+                row = select_score_from_candidates(sub, candidates, documents)
+                if not row_line(row):
+                    return None
+                resolved += 1
+        if resolved < 2:
+            return None
         assert first is not None
         return to_plain_text("\n".join(lines)), first[0], first[1], first[2]
 
@@ -878,6 +990,43 @@ class GroundedQAService:
             # row match would otherwise return an unrelated row whose
             # number set merely equals the query's.
             return None
+        # P60: several acuity-ratio pairs (or one pair plus a "sau chỉnh
+        # kính" clause) must be answered per pair instead of silently
+        # dropping every pair after the first numeric match.
+        folded_q = fold_text(query)
+        ratio_pairs = re.findall(
+            r"(\d+(?:[.,]\d+)?/10)[^0-9]{0,20}?(\d+(?:[.,]\d+)?/10)", folded_q
+        )
+        wants_corrected = "chinh kinh" in folded_q
+        if len(ratio_pairs) >= 2 or (ratio_pairs and wants_corrected):
+            lines: list[str] = []
+            first: tuple[str, str, int] | None = None
+            for left, right in ratio_pairs:
+                ratio_row = find_canonical_row(
+                    f"Thị lực {left} {right} mấy điểm?"
+                )
+                if ratio_row is None:
+                    # All-or-nothing: a partially answered pair list would
+                    # silently drop later pairs; defer to the LLM path.
+                    return None
+                r_score = int(float(ratio_row["value"]))
+                r_condition = display_condition(str(ratio_row["condition"]))
+                r_doc = str(ratio_row["document_id"])
+                r_name = _document_name(r_doc)
+                r_page = int(ratio_row["page"])
+                lines.append(
+                    f"Theo bảng điểm tiêu chuẩn sức khỏe, {r_condition} được {r_score} điểm. "
+                    f"[{r_name}, Trang {r_page}]"
+                )
+                if wants_corrected:
+                    lines.append(
+                        "Thị lực sau chỉnh kính được tính theo mục 1.1 và tăng lên 1 điểm: "
+                        f"{r_score + 1} điểm. [{r_name}, Trang {r_page}]"
+                    )
+                if first is None:
+                    first = (r_doc, r_name, r_page)
+            if lines and first is not None:
+                return to_plain_text("\n".join(lines)), first[0], first[1], first[2]
         row = find_canonical_row(query)
         if row is not None:
             score = int(float(row["value"]))
