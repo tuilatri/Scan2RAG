@@ -593,6 +593,56 @@ def test_candidate_score_containment_hyperopia():
     assert row["value"] == 4.0
 
 
+def _vl_astigmatism_candidates():
+    return [
+        {
+            "id": "thong_tu_105_table_p23_w4",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "content": (
+                "| TT | Bệnh tật | Điểm |\n"
+                "| --- | --- | --- |\n"
+                "| 4 | Loạn thị: | - |\n"
+                "|  | Sinh lý hoặc < 1D | 2 |\n"
+                "|  | ≥ 1D | 3 |\n"
+            ),
+        }
+    ]
+
+
+def test_candidate_score_astigmatism_thresholds():
+    low = select_score_from_candidates(
+        "Loạn thị 0,9 độ được mấy điểm?",
+        _vl_astigmatism_candidates(),
+        {"thông_tư_105"},
+    )
+    assert low is not None and low["value"] == 2.0
+    high = select_score_from_candidates(
+        "Loạn thị 2D được mấy điểm?",
+        _vl_astigmatism_candidates(),
+        {"thông_tư_105"},
+    )
+    assert high is not None and high["value"] == 3.0
+    boundary = select_score_from_candidates(
+        "Loạn thị 1 độ được mấy điểm?",
+        _vl_astigmatism_candidates(),
+        {"thông_tư_105"},
+    )
+    assert boundary is not None and boundary["value"] == 3.0
+
+
+def test_candidate_score_postop_query_defers_to_llm():
+    """Post-op rows score by reference to another section; the numeric band
+    matcher must not answer them (owner test: viễn +2D đã phẫu thuật)."""
+    candidates = _vl_myopia_candidates()
+    row = select_score_from_candidates(
+        "Viễn thị +2D đã phẫu thuật được mấy điểm?",
+        candidates,
+        {"thông_tư_105"},
+    )
+    assert row is None
+
+
 def test_candidate_score_returns_none_on_conflicting_rows():
     candidates = [
         {

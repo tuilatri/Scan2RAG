@@ -55,10 +55,11 @@ from app.grounding.authoritative_answer_selector import (
     select_vision_score_evidence,
 )
 from app.grounding.authority_gate import (
-    FIDELITY_CAVEAT_PREFIX,
+    FIDELITY_CAVEAT_MESSAGE,
     FIDELITY_REFUSAL_MESSAGE,
     gate_answer,
     gate_context,
+    strip_embedded_scope_refusal,
     tier_of,
 )
 from app.grounding.claim_verifier import verify_evidence_claims
@@ -240,7 +241,17 @@ class GroundedQAService:
     @staticmethod
     def _build_citations(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
         result = []
+        seen: set[tuple[Any, Any, str]] = set()
         for chunk in chunks:
+            chunk_id = str(chunk.get("id") or "")
+            # Windows of one table node (_w1, _w2, ...) are one source, not
+            # several: keep only the first (highest-priority) window so the
+            # UI does not show the same page three times (P59).
+            base_id = re.sub(r"_w\d+$", "", chunk_id)
+            key = (chunk.get("document_id"), resolve_page_number(chunk), base_id or chunk_id)
+            if chunk_id and key in seen:
+                continue
+            seen.add(key)
             result.append({
                 "id": chunk.get("id"),
                 "document_id": chunk.get("document_id"),
@@ -248,8 +259,10 @@ class GroundedQAService:
                 "breadcrumb": chunk.get("breadcrumb"),
                 "page_number": resolve_page_number(chunk),
                 "is_table": chunk.get("is_table", False),
-                "rerank_score": chunk.get("rerank_score", 0.0),
-                "snippet": chunk.get("content", "")[:250],
+                "rerank_score": chunk.get("rerank_score"),
+                "snippet": GroundedQAService._repair_answer(
+                    str(chunk.get("content", ""))[:250]
+                ),
             })
         return result
 
@@ -299,7 +312,8 @@ class GroundedQAService:
             return None
 
         answer = (
-            f"{condition_label} chưa đủ fact canonical để xác định điểm; {reason} "
+            f"{condition_label} chưa có điểm đã kiểm chứng đầy đủ trong corpus hiện tại "
+            f"(chưa đủ dữ liệu canonical); {reason} "
             f"{rule_match.group(0)}"
         )
         page = int(rule_match.group(1))
@@ -314,6 +328,16 @@ class GroundedQAService:
         self, query: str
     ) -> tuple[str, str, str, int] | None:
         """Compose one concise answer from all conditions in a compound query."""
+        # P59: comparative/explanatory questions ("so sánh", "khác nhau",
+        # "vì sao", "có thay thế … không") must not be short-circuited by the
+        # eligibility decision — they belong to the candidate/LLM path that
+        # can actually compare provisions (owner test Q6/Q16/Q17).
+        folded = fold_text(query)
+        if any(
+            pattern in folded
+            for pattern in ("so sanh", "khac", "vi sao", "tai sao", "thay the", "phan biet")
+        ):
+            return None
         undecided_answer = self._undecided_rule_answer(query)
         if undecided_answer is not None:
             return undecided_answer
@@ -352,7 +376,7 @@ class GroundedQAService:
         for item in undecided:
             value = item.get("value")
             label = f"loạn thị {value:g} độ" if value is not None else "loạn thị"
-            notes += f" {label.capitalize()} chưa đủ fact canonical để xác định điểm."
+            notes += f" {label.capitalize()} chưa có điểm đã kiểm chứng để xác định (chưa đủ dữ liệu canonical)."
 
         answer = (
             f"Không gọi nhập ngũ. {', '.join(labels)} "
@@ -390,6 +414,52 @@ class GroundedQAService:
         )
         return to_plain_text(answer), doc_id, doc_name, page
 
+    def _multi_score_answer(
+        self, query: str, candidates: list[dict[str, Any]]
+    ) -> tuple[str, str, str, int] | None:
+        """Answer a compound diopter query condition by condition (P59).
+
+        Only fires when at least two distinct diopter conditions (cận thị /
+        viễn thị / loạn thị) each carry a value and every sub-query resolves
+        to a unique candidate row; otherwise the caller falls through to the
+        single-condition path unchanged.
+        """
+        folded = fold_text(query).replace("−", "-").replace("–", "-")
+        if "tang huyet" in folded or "phau thuat" in folded:
+            return None
+        specs: list[tuple[str, str]] = []
+        for label, pattern in (
+            ("Cận thị", r"can thi[^0-9]{0,12}([+-]?\d+(?:[.,]\d+)?)"),
+            ("Viễn thị", r"vien thi[^0-9]{0,12}([+-]?\d+(?:[.,]\d+)?)"),
+            ("Loạn thị", r"loan thi[^0-9]{0,12}([+-]?\d+(?:[.,]\d+)?)"),
+        ):
+            for match in re.finditer(pattern, folded):
+                specs.append((label, match.group(1)))
+        if len(specs) < 2:
+            return None
+        documents = document_ids_from_query(query)
+        lines: list[str] = []
+        first: tuple[str, str, int] | None = None
+        for label, value in specs:
+            row = select_score_from_candidates(
+                f"{label} {value}D", candidates, documents
+            )
+            if row is None:
+                return None
+            score = int(float(row["value"]))
+            doc_id = str(row["document_id"])
+            doc_name = _document_name(doc_id)
+            page = int(row["page"])
+            condition = display_condition(str(row["condition"]))
+            lines.append(
+                f"Theo bảng điểm tiêu chuẩn sức khỏe, {condition} được {score} điểm. "
+                f"[{doc_name}, Trang {page}]"
+            )
+            if first is None:
+                first = (doc_id, doc_name, page)
+        assert first is not None
+        return to_plain_text("\n".join(lines)), first[0], first[1], first[2]
+
     def _candidate_score_answer(
         self, query: str, candidates: list[dict[str, Any]]
     ) -> tuple[str, str, str, int] | None:
@@ -419,6 +489,9 @@ class GroundedQAService:
                 f"{abs(delta)} điểm. [{doc_name}, Trang {page}]"
             )
             return to_plain_text(answer), doc_id, doc_name, page
+        multi = self._multi_score_answer(query, candidates)
+        if multi is not None:
+            return multi
         row = select_score_from_candidates(
             query, candidates, document_ids_from_query(query)
         )
@@ -1546,17 +1619,12 @@ class GroundedQAService:
             )
 
         latency_total_ms = (time.time() - t_start) * 1000
-        answer = to_plain_text(self._repair_answer(llm_result.get("content", "")))
+        answer = strip_embedded_scope_refusal(
+            to_plain_text(self._repair_answer(llm_result.get("content", "")))
+        )
         answer_gate = gate_answer(answer, top_chunks)
         if answer_gate["passed"] is False:
-            answer = (
-                answer
-                + "\n\n"
-                + FIDELITY_CAVEAT_PREFIX
-                + str(answer_gate.get("reason", ""))
-                + "; thiếu nguồn cho: "
-                + ", ".join(str(item) for item in answer_gate.get("missing", []))
-            )
+            answer = answer + "\n\n" + FIDELITY_CAVEAT_MESSAGE
         claim_verification = verify_evidence_claims(answer, top_chunks)
         citations = self._build_citations(
             select_cited_evidence(answer, top_chunks)
@@ -1863,14 +1931,12 @@ class GroundedQAService:
         latency_total_ms = (time.time() - t_start) * 1000
 
         # Yield done event
-        answer = to_plain_text(self._repair_answer("".join(emitted_tokens)))
+        answer = strip_embedded_scope_refusal(
+            to_plain_text(self._repair_answer("".join(emitted_tokens)))
+        )
         answer_gate = gate_answer(answer, top_chunks)
         if answer_gate["passed"] is False:
-            caveat = (
-                "\n\n" + FIDELITY_CAVEAT_PREFIX + str(answer_gate.get("reason", ""))
-                + "; thiếu nguồn cho: "
-                + ", ".join(str(item) for item in answer_gate.get("missing", []))
-            )
+            caveat = "\n\n" + FIDELITY_CAVEAT_MESSAGE
             answer += caveat
             yield f"data: {json.dumps({'event': 'status', 'status': 'fidelity_gate'}, ensure_ascii=False)}\n\n"
             yield f"data: {json.dumps({'event': 'token', 'token': caveat}, ensure_ascii=False)}\n\n"

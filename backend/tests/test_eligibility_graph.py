@@ -71,7 +71,7 @@ def test_decide_bmi_and_astigmatism(tmp_path):
     assert graph.decide("BMI trên 29,9 có đạt không")["decided"] is True
     loan = graph.decide("loạn thị có phải đi nghĩa vụ quân sự không")
     assert loan["decided"] is False
-    assert "chưa đủ fact" in loan["conclusion"]
+    assert "chưa có điểm đã kiểm chứng" in loan["conclusion"]
 
 
 def test_decide_bare_bmi_uses_strict_source_thresholds(tmp_path):

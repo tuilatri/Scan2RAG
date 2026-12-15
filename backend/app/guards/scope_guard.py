@@ -3,9 +3,38 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 SCOPE_REFUSAL_MESSAGE = (
     "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống."
+)
+
+GREETING_MESSAGE = (
+    "Xin chào. Tôi là trợ lý tra cứu văn bản pháp lý và tiêu chuẩn sức khỏe quân sự "
+    "Scan2RAG. Anh/chị có thể hỏi về điểm cận thị, thị lực, huyết áp, mạch, BMI "
+    "hoặc điều kiện tuyển chọn nghĩa vụ quân sự."
+)
+
+
+def _fold(text: str) -> str:
+    decomposed = unicodedata.normalize("NFD", text).replace("đ", "d")
+    return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+
+
+_GREETING_RE = re.compile(
+    r"^(xin chao|chao|hello|hi|alo)( ban| tro ly| anh| chi)?[!. ]*$"
+)
+
+# Treatment-advice requests are refused even when they name an in-scope
+# condition: the system reports regulations, it does not recommend surgery
+# methods or personal treatment choices.
+ADVICE_PATTERNS = (
+    re.compile(r"\bnen mo\b"),
+    re.compile(r"\bco nen mo\b"),
+    re.compile(r"mo bang phuong phap nao"),
+    re.compile(r"phuong phap nao[^?.]{0,25}tot nhat"),
+    re.compile(r"tu van nen"),
+    re.compile(r"\bnen (dung|chon|dieu tri bang)\b"),
 )
 
 PERSONAL_REFUSAL_MESSAGE = (
@@ -117,6 +146,9 @@ def scope_refusal_message(query: str) -> str | None:
     text = " ".join(str(query or "").lower().split())
     if not text:
         return None
+    folded = _fold(text)
+    if len(folded) <= 40 and _GREETING_RE.match(folded):
+        return GREETING_MESSAGE
     has_both_measurements = bool(
         _HEIGHT_RE.search(text) and _WEIGHT_RE.search(text)
     )
@@ -135,6 +167,8 @@ def scope_refusal_message(query: str) -> str | None:
         return PERSONAL_REFUSAL_MESSAGE
     if any(pattern in text for pattern in CODEGEN_PATTERNS):
         return SCOPE_REFUSAL_MESSAGE
+    if any(pattern.search(folded) for pattern in ADVICE_PATTERNS):
+        return PERSONAL_REFUSAL_MESSAGE
     if _legacy_out_of_scope(text):
         return SCOPE_REFUSAL_MESSAGE
     return None

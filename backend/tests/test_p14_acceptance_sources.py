@@ -166,3 +166,77 @@ def test_ac77_issuance_answer_uses_page1_place_date_via_corpus_fallback():
     assert "06 tháng 12 năm 2023" in answer
     assert doc_id == "thông_tư_105"
     assert page == 1
+
+
+def _synthetic_vl_candidates():
+    return [
+        {
+            "id": "thong_tu_105_table_p23_w2",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "content": (
+                "| 2 | Cận thị: |  |\n"
+                "|  | - Cận thị từ - 4D đến dưới - 5D | 5 |\n"
+            ),
+        },
+        {
+            "id": "thong_tu_105_table_p23_w4",
+            "document_id": "thông_tư_105",
+            "page_number": 23,
+            "content": (
+                "| 4 | Loạn thị: | - |\n"
+                "|  | Sinh lý hoặc < 1D | 2 |\n"
+                "|  | ≥ 1D | 3 |\n"
+            ),
+        },
+    ]
+
+
+def test_compound_diopter_query_answers_each_condition():
+    """Owner test Q1 shape: two conditions in one question must both be
+    answered with their own band scores instead of one invented total."""
+    service = _service_with_runtime_corpus()
+    result = service._candidate_score_answer(
+        "Cận thị -4,5 độ và loạn thị 2D: mỗi tật mấy điểm?",
+        _synthetic_vl_candidates(),
+    )
+    assert result is not None
+    answer, doc_id, doc_name, page = result
+    assert "5 điểm" in answer and "3 điểm" in answer
+    assert doc_id == "thông_tư_105" and page == 23
+
+
+def test_compound_two_astigmatism_values_answer_each_threshold():
+    service = _service_with_runtime_corpus()
+    result = service._candidate_score_answer(
+        "Loạn thị sinh lý 0,9D khác loạn thị đúng 1D bao nhiêu điểm?",
+        _synthetic_vl_candidates(),
+    )
+    assert result is not None
+    answer, doc_id, doc_name, page = result
+    assert "2 điểm" in answer and "3 điểm" in answer
+
+
+def test_build_citations_dedupes_windows_of_one_node():
+    service = _service_with_runtime_corpus()
+    chunks = [
+        {"id": "thong_tu_105_chunk_0863_w1", "document_id": "thông_tư_105",
+         "document_name": "Thông tư 105", "breadcrumb": "TT105 > Bảng",
+         "page_number": 23, "is_table": True, "rerank_score": 2.1,
+         "content": "Cận thị đã phẫu thuật"},
+        {"id": "thong_tu_105_chunk_0863_w2", "document_id": "thông_tư_105",
+         "document_name": "Thông tư 105", "breadcrumb": "TT105 > Bảng",
+         "page_number": 23, "is_table": True, "rerank_score": 2.0,
+         "content": "Viễn thị đã phẫu thuật"},
+        {"id": "thong_tu_106_chunk_0145", "document_id": "thông_tư_106",
+         "document_name": "Thông tư 106", "breadcrumb": "TT106 > Điều 1",
+         "page_number": 5, "is_table": False,
+         "content": "Thị lực không kính"},
+    ]
+    citations = service._build_citations(chunks)
+    assert [c["id"] for c in citations] == [
+        "thong_tu_105_chunk_0863_w1",
+        "thong_tu_106_chunk_0145",
+    ]
+    assert citations[0]["rerank_score"] == 2.1
+    assert citations[1]["rerank_score"] is None  # deterministic: no fake 0.00

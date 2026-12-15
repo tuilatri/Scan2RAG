@@ -172,6 +172,22 @@ def test_reranker_table_boost_requires_real_table_intent():
             LegalReranker._shared_models[key] = previous
 
 
+def test_bm25_search_expands_unaccented_query_to_accented_corpus():
+    searcher = LegalBM25Searcher()
+    searcher.fit_from_chunks([
+        {"id": "c1", "breadcrumb": "Thông tư 105", "title": "",
+         "content": "Cận thị từ -4D đến dưới -5D được 5 điểm sức khỏe"},
+        {"id": "c2", "breadcrumb": "Thông tư 105", "title": "",
+         "content": "Thời gian khám sức khỏe định kỳ hằng năm"},
+        {"id": "c3", "breadcrumb": "Thông tư 105", "title": "",
+         "content": "Hướng dẫn khám tuyển chọn công dân nhập ngũ"},
+    ])
+    hits = searcher.search("can thi -4,5 do duoc may diem?", top_k=2)
+    assert hits and hits[0][0]["id"] == "c1"
+    # Accented queries keep the historical tokenisation untouched.
+    assert searcher._expand_unaccented_query(["cận", "thị"]) == ["cận", "thị"]
+
+
 def test_reranker_instances_share_the_loaded_model():
     """Instances must reuse one process-wide loaded model (suite-speed invariant)."""
     other = LegalReranker()

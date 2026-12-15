@@ -23,10 +23,11 @@ from app.grounding.authoritative_answer_selector import (
     restrict_to_documents,
 )
 from app.grounding.authority_gate import (
-    FIDELITY_CAVEAT_PREFIX,
+    FIDELITY_CAVEAT_MESSAGE,
     FIDELITY_REFUSAL_MESSAGE,
     gate_answer,
     gate_context,
+    strip_embedded_scope_refusal,
 )
 from app.grounding.claim_verifier import verify_evidence_claims
 from app.grounding.text_format import to_plain_text
@@ -368,17 +369,12 @@ def build_chat_graph(service: Any):
         query = state["query"]
         top_chunks = state["top_chunks"]
         llm_result = state["llm_result"]
-        answer = to_plain_text(service._repair_answer(llm_result.get("content", "")))
+        answer = strip_embedded_scope_refusal(
+            to_plain_text(service._repair_answer(llm_result.get("content", "")))
+        )
         answer_gate = gate_answer(answer, top_chunks)
         if answer_gate["passed"] is False:
-            answer = (
-                answer
-                + "\n\n"
-                + FIDELITY_CAVEAT_PREFIX
-                + str(answer_gate.get("reason", ""))
-                + "; thiếu nguồn cho: "
-                + ", ".join(str(item) for item in answer_gate.get("missing", []))
-            )
+            answer = answer + "\n\n" + FIDELITY_CAVEAT_MESSAGE
         claim_verification = verify_evidence_claims(answer, top_chunks)
         citations = service._build_citations(
             select_cited_evidence(answer, top_chunks)

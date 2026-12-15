@@ -6,7 +6,7 @@ export interface CitationItem {
   page_number: number
   is_table?: boolean
   is_superseded?: boolean
-  rerank_score?: number
+  rerank_score?: number | null
   snippet?: string
 }
 
