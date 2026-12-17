@@ -632,6 +632,11 @@ def build_ruling_sheet(lot: dict[str, Any], nodes: dict[str, dict[str, Any]]) ->
         metadata = node.get("metadata") or {}
         old_content = str(entry.get("old_content_preview") or node.get("content") or "")
         new_content = str(entry.get("new_content") or "")
+        # Escape the table separator outside the f-string: a backslash inside
+        # an f-string expression is a SyntaxError on Python 3.11 (PEP 701 only
+        # allows it from 3.12 on, and CI runs 3.11).
+        old_preview = old_content.replace("|", "\\|")[:120]
+        new_preview = new_content.replace("|", "\\|")[:120]
         numbers = ",".join(sorted(number_multiset(old_content)))
         layers = ",".join(
             layer for layer, expected in (entry.get("expect_in_layers") or {}).items() if expected
@@ -639,7 +644,7 @@ def build_ruling_sheet(lot: dict[str, Any], nodes: dict[str, dict[str, Any]]) ->
         lines.append(
             f"| {index} | `{entry.get('node_id')}` | {entry.get('page')} | {entry.get('tier')} | "
             f"{metadata.get('verification_status', entry.get('verification_status', '-'))} | "
-            f"{old_content.replace('|', '\\|')[:120]} | {new_content.replace('|', '\\|')[:120]} | "
+            f"{old_preview} | {new_preview} | "
             f"{numbers or '-'} | {layers} |"
         )
     lines += [
