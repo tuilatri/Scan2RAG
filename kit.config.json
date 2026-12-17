@@ -87,6 +87,16 @@
       "optional": false
     },
     {
+      "id": "python311-compat",
+      "cmd": "backend/.venv/Scripts/python.exe",
+      "args": ["scripts/check_python311_compat.py"],
+      "cwd": ".",
+      "tags": ["lint", "backend"],
+      "requires": ["scripts"],
+      "env": { "PYTHONUTF8": "1" },
+      "optional": false
+    },
+    {
       "id": "corpus-audit",
       "cmd": "backend/.venv/Scripts/python.exe",
       "args": ["scripts/audit_processed_data.py"],

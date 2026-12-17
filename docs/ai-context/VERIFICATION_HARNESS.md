@@ -39,6 +39,7 @@ Not acceptable as sole proof:
 | deterministic answer selector (new trigger/fallback) | 3-run acceptance with identical per-question metrics + citation doc/page evidence for the affected AC IDs + `detect_changes` |
 | experiment/model comparison | acceptance 3-run or explicit variance-safe statement |
 | read-only comparison layer (VL-1.8 panel) | endpoint probe (200 / 404 / traversal) + frontend test + acceptance 2-run with 0 metric/provider/citation diff vs the pre-change baseline |
+| read-only measurement of the corpus (audit / scope report) | the audit itself must be deterministic (two runs → identical), read-only (corpus bytes unchanged) and spot-checked by hand on a random sample before the number is shown to the owner; no acceptance run is needed because nothing in the corpus, the index or the retrieval changes |
 | docs/report-only | doc-truth + metric evidence checker |
 
 ### 2.1 Corpus-layer freshness gate (`corpus-freshness`)
