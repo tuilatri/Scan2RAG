@@ -28,6 +28,7 @@ import argparse
 import datetime as dt
 import difflib
 import hashlib
+import io
 import json
 import os
 import re
@@ -42,8 +43,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from appendix_fidelity_core import is_separator_line, split_cells  # noqa: E402
 
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
+
+def configure_stdout() -> None:
+    """Best-effort UTF-8 stdout for the CLI.
+
+    Called from ``main()`` only: a library module must never reconfigure the
+    host process stdout at import time (pytest captures stdout, and a capture
+    wrapper may not support ``reconfigure``).
+    """
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if reconfigure is None:
+        return
+    try:
+        reconfigure(encoding="utf-8")
+    except (ValueError, OSError, io.UnsupportedOperation):
+        pass
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST = ROOT / "docs" / "quality" / "p69_text_patch_manifest.json"
@@ -645,6 +659,7 @@ def build_ruling_sheet(lot: dict[str, Any], nodes: dict[str, dict[str, Any]]) ->
 # --------------------------------------------------------------------------- #
 
 def main(argv: list[str] | None = None) -> int:
+    configure_stdout()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
     parser.add_argument("--lot", help="lot id, e.g. P69-L01")

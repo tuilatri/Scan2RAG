@@ -28,6 +28,7 @@ from patch_p69_text_nodes import (  # noqa: E402
     REPORT_DIR,
     ROOT,
     RUNTIME_DIR,
+    configure_stdout,
     fold,
     garble_hits,
     number_multiset,
@@ -36,9 +37,6 @@ from patch_p69_text_nodes import (  # noqa: E402
     sha256_text,
     squeeze,
 )
-
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
 
 PLAN_DIR = ROOT / "drafts" / "plans" / "121426_49_draft"
 
@@ -213,6 +211,7 @@ def write_registry_md(lots: list[dict[str, Any]], notes: list[dict[str, Any]]) -
 
 
 def main() -> int:
+    configure_stdout()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="write the manifest + registry")
     parser.add_argument("--out", default=str(DEFAULT_MANIFEST))

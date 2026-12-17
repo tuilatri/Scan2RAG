@@ -15,7 +15,7 @@ def _doc_number(pattern: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def _collected_pytest() -> int | None:
+def _collected_pytest() -> tuple[int | None, str]:
     venv_python = (
         ROOT / "backend/.venv/Scripts/python.exe"
         if sys.platform == "win32"
@@ -25,8 +25,10 @@ def _collected_pytest() -> int | None:
         [str(venv_python), "-m", "pytest", "backend/tests", "--collect-only", "-q"],
         cwd=ROOT, capture_output=True, text=True, timeout=180,
     )
-    match = re.search(r"(\d+) tests? collected", result.stdout + result.stderr)
-    return int(match.group(1)) if match else None
+    output = result.stdout + result.stderr
+    match = re.search(r"(\d+) tests? collected", output)
+    count = int(match.group(1)) if match else None
+    return count, output[-4000:]
 
 
 def main() -> int:
@@ -43,7 +45,7 @@ def main() -> int:
         len(re.findall(r"\b(?:it|test)\s*\(", path.read_text(encoding="utf-8")))
         for path in fe_files
     )
-    collected = _collected_pytest()
+    collected, pytest_output = _collected_pytest()
 
     checks = {
         "pytest_items": (expected["pytest_items"], collected),
@@ -59,6 +61,11 @@ def main() -> int:
 
     summary = {"checks": {k: v for k, v in checks.items()}, "errors": errors}
     print(json.dumps(summary, ensure_ascii=True))
+    if errors:
+        # A mismatching count is useless without the reason: a collection error
+        # in one module hides all of its items and looks like a missing file.
+        print("--- pytest collect tail ---", file=sys.stderr)
+        print(pytest_output, file=sys.stderr)
     print("TEST TRUTH PASS" if not errors else "TEST TRUTH FAIL")
     return 0 if not errors else 1
 
