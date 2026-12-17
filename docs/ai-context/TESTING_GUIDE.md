@@ -6,10 +6,10 @@
 
 | Metric | Measured Value |
 |---|---|
-| Collected pytest items | 792 |
-| Backend test files | 66 |
-| Frontend Vitest items | 34 |
-| Frontend test files | 4 |
+| Collected pytest items | 794 |
+| Backend test files | 67 |
+| Frontend Vitest items | 36 |
+| Frontend test files | 5 |
 | Lines in test_vlm_rectifier.py | 59 (non-empty) |
 
 ## 2. How to run
@@ -41,7 +41,7 @@ GitHub Actions (`.github/workflows/ci.yml`) chạy 5 gate không cần artifact 
 - `index-consistency`
 - `benchmark-truth`
 - `domain-behavior`
-- `backend-tests` — chạy **đủ** 792 item ở local (suite đọc PDF/corpus thật: `test_document_endpoints`, `test_ocr_endpoints`, `test_security`, `test_backend_audit_hardening`, `test_semantic_chunker`) nên CI skip và **không** được suy ra "xanh" từ CI.
+- `backend-tests` — chạy **đủ** 794 item ở local (suite đọc PDF/corpus thật: `test_document_endpoints`, `test_ocr_endpoints`, `test_security`, `test_backend_audit_hardening`, `test_semantic_chunker`) nên CI skip và **không** được suy ra "xanh" từ CI.
 
 Chạy đủ **15 gate** trên máy có artifact — đây là gate bắt buộc trước khi tuyên bố hoàn thành milestone:
 

@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.document_endpoints import router as doc_router
 from app.api.ocr_endpoints import router as ocr_router
 from app.api.qa_endpoints import router as qa_router
+from app.api.vl18_endpoints import router as vl18_router
 from app.core.rate_limit import RateLimitMiddleware
 
 
@@ -68,6 +69,7 @@ app.add_middleware(RateLimitMiddleware)
 app.include_router(qa_router)
 app.include_router(doc_router)
 app.include_router(ocr_router)
+app.include_router(vl18_router)
 
 
 @app.get("/")

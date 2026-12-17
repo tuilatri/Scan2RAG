@@ -38,6 +38,7 @@ Not acceptable as sole proof:
 | canonical facts / eligibility | domain verifier + tests + acceptance local run |
 | deterministic answer selector (new trigger/fallback) | 3-run acceptance with identical per-question metrics + citation doc/page evidence for the affected AC IDs + `detect_changes` |
 | experiment/model comparison | acceptance 3-run or explicit variance-safe statement |
+| read-only comparison layer (VL-1.8 panel) | endpoint probe (200 / 404 / traversal) + frontend test + acceptance 2-run with 0 metric/provider/citation diff vs the pre-change baseline |
 | docs/report-only | doc-truth + metric evidence checker |
 
 ### 2.1 Corpus-layer freshness gate (`corpus-freshness`)

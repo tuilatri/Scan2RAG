@@ -14,6 +14,7 @@
 | `GET` | `/api/v1/documents` | `X-API-Key` / `Bearer` | 120/min per IP | List canonical legal documents with validity metadata & file sizes |
 | `GET` | `/api/v1/documents/{doc_id}` | `X-API-Key` / `Bearer` | 120/min per IP | Get specific document details by ID |
 | `GET` | `/api/v1/documents/{doc_id}/pdf` | `?api_key=` (iframe only) | 30/min per IP | Stream raw PDF with HTTP 206 Partial Content (Range bytes) support |
+| `GET` | `/api/v1/evidence/{document_id}/{page}` | `X-API-Key` / `Bearer` | 120/min per IP | Clean VL-1.8 transcription of one page for the comparison panel (read-only, not part of answering) |
 | `GET` | `/api/v1/ocr/tables` | `X-API-Key` / `Bearer` | 120/min per IP | List 111 extracted medical/legal tables with review and VLM status |
 | `GET` | `/api/v1/ocr/tables/{node_id}` | `X-API-Key` / `Bearer` | 120/min per IP | Get detailed table matrix, headers, rows, and raw OCR backup |
 | `POST` | `/api/v1/ocr/tables/{node_id}/rectify` | `X-API-Key` / `Bearer` | 10/min per IP | Submit human rectification with atomic write & column validation |

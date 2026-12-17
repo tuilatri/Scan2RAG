@@ -34,10 +34,11 @@
   - `stream-indicator.tsx`: Live SSE status; maps `cloud_failed` / `local_fallback` / `offline` stages from the router to plain Vietnamese labels.
 
 - **`src/components/pdf/` (Document Preview):**
-  - `pdf-viewer-panel.tsx`: Metadata, open-tab action and inline iframe canvas.
+  - `pdf-viewer-panel.tsx`: Metadata, open-tab action and inline iframe canvas; toolbar also carries the **“Đối chiếu VL”** toggle (off by default) that reveals the VL-1.8 comparison panel without hiding the PDF.
   - `pdf-canvas.tsx`: Iframe viewer with page jump (`#page=N`) and text snippet highlight.
   - `pdf-open-tab-button.tsx`: Opens the PDF in a new Chrome tab for the full native toolbar (zoom, fit, rotate, download, print).
   - `document-meta-card.tsx`: Legal validity summary (VBHN 88 priority, TT 105 superseded note).
+  - `vl18-evidence-panel.tsx`: Read-only side panel showing the clean PaddleOCR-VL-1.8 transcription of the currently open page (`GET /api/v1/evidence/{document_id}/{page}`); HTML tags are stripped for display and the panel states it does not replace the original citation.
 
 - **`src/components/ocr/` (Human-in-the-Loop Rectification — internal QA, no navigation tab):**
   - `ocr-review-container.tsx`: Master workbench uniting sidebar, editor, and PDF preview.
@@ -57,4 +58,5 @@
 - **`useChatStream` (`src/hooks/use-chat-stream.ts`)**: Custom React hook managing Server-Sent Events (SSE) from `POST /api/v1/query/stream`. Handles `status` event for immediate UI feedback (< 1.0s TTFT), `citations` event after retrieval/rerank (~1.5–3s warm on CPU), token-by-token streaming, and 65s timeout watchdog (65000ms inactivity).
 - **`usePdfViewer` (`src/hooks/use-pdf-viewer.ts`)**: Manages active document ID, current page, zoom level, and click-to-sync from chat citations.
 - **`useOcrAudit` (`src/hooks/use-ocr-audit.ts`)**: Manages 111 table nodes, active table detail, cell matrix editing, Undo/Redo, and atomic backend saves.
+- **`useVl18Evidence` (`src/hooks/use-vl18-evidence.ts`)**: Fetches one page of VL-1.8 comparison text on demand; aborts the request when document/page changes, returns `{content, loading, error}`.
 - **`markdown-table-parser.ts` (`src/lib/markdown-table-parser.ts`)**: Bi-directional parser converting between Markdown Table string and 2D Array matrix.
