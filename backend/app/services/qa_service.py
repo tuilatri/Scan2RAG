@@ -66,6 +66,7 @@ from app.grounding.claim_verifier import verify_evidence_claims
 from app.grounding.medical_rows import find_medical_row  # kept for narrow fallback
 from app.grounding.row_index import display_condition, find_canonical_row
 from app.grounding.text_format import to_plain_text
+from app.grounding.vl18_evidence import evidence_for
 from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE, scope_refusal_message
 from app.llm.prompt_templates import STRICT_LEGAL_SYSTEM_PROMPT, GroundedPromptBuilder
 from app.llm.router import ModelRouter
@@ -1333,6 +1334,7 @@ class GroundedQAService:
                 seen.add(chunk_id)
                 deduped.append(chunk)
             candidates = deduped
+        candidates.extend(evidence_for(query))
         return candidates
 
     def _augment_with_normalized_query(
