@@ -1,0 +1,3978 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-17T13:58:14.065281+00:00",
+  "note": "Owner signs a lot by setting status=approved and filling owner_ruling_ref. The agent never self-approves, never edits status and never applies an unsigned lot. new_content is a proposal taken from the VL-1.8 page and must be checked against the PDF page render before signing.",
+  "owner_signature_fields": [
+    "status=approved",
+    "owner_ruling_ref=<reference>",
+    "signed_by=<name>",
+    "signed_at=<iso8601>"
+  ],
+  "lots": [
+    {
+      "id": "P69-L01",
+      "lot": "thông_tư_106-p4-G1-120",
+      "document_id": "thông_tư_106",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_106_text_120",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "tng mt, mun đo thị lực chính xác, yêu cu:",
+          "old_content_sha256": "4db6be96c7d3d0abc31a7b7cf68a4c98f19822dda1b0c8f39930f6e72cfd1606",
+          "new_content": "từng mắt, muốn đo thị lực chính xác, yêu cầu:",
+          "new_content_sha256": "2352e886e8960d6c5c3e4bfd8f40a2940461d974105f292626cd4e6534957dc7",
+          "repair_confidence": 0.836,
+          "repair_note": "token-level repair, 4/10 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_126",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "+ Ch đen, nn trng, hàng 7/10 đn 8/10 phi treo ngang tm mt nhìn.",
+          "old_content_sha256": "6b4db6aab7dc88366141b4a7631b85d582aea4a2726c0626621ae858a807bfae",
+          "new_content": "+ Chữ đen, nền trắng, hàng 7/10 đến 8/10 phải treo ngang tầm mắt nhìn.",
+          "new_content_sha256": "9a601f0ba8e7e4c8a2f3cfc82e71ff1d4560bb89f02db799bf859c6da525d63a",
+          "repair_confidence": 0.97,
+          "repair_note": "token-level repair, 7/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_128",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "tung gây loá mt, quá sáng hoc sáng di vào mt ngui đc hoc ti quá nh",
+          "old_content_sha256": "49111abfd9bc85e6bb1656abf3f359c203a449a9a55c11d9064746899f62507a",
+          "new_content": "tượng gây loá mắt, quá sáng hoặc sáng dọi vào mắt người đọc hoặc tối quá ảnh",
+          "new_content_sha256": "fc1a9966cf843a3c0577fb64009cddd50a9934f3cb682c237de82c65293143d9",
+          "repair_confidence": 0.843,
+          "repair_note": "token-level repair, 10/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_131",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "+ Ngui đc phi che mt 1 bên bng 1 ming bìa cng (không che bng",
+          "old_content_sha256": "ca019ef189462dc446b2b7f2c2ea5ba8d90e5059609b31d90291b7b707cf11e5",
+          "new_content": "+ Ngui đc phải che mắt 1 bên bằng 1 miếng bìa cứng (không che bằng",
+          "new_content_sha256": "0ba0ffedf3597777b3809461f187743cc930c43d2dfbf0fda359bb994ca556c3",
+          "repair_confidence": 0.871,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_132",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "tay) và khi đc c 2 mt đu m (1 mt m sau bìa che).",
+          "old_content_sha256": "17a75178dd1a606b8b3609e81f43edb8c60b9a5cbeea934150f05dd592dd5d2f",
+          "new_content": "tay) và khi đọc cả 2 mắt đều mở (1 mắt mở sau bìa che).",
+          "new_content_sha256": "2e7e1b3d2909f2e2c85fa3b164f1e7c361a424ef883f98860aa89f724b3f75e0",
+          "repair_confidence": 0.843,
+          "repair_note": "token-level repair, 7/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L02",
+      "lot": "thông_tư_106-p4-G1-136",
+      "document_id": "thông_tư_106",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_106_text_136",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "- Cách tính tng thị lực 2 mt: Nu thị lực cao hon 10/10 vn chi tính là",
+          "old_content_sha256": "023122ab63218a1568e0a2f266f1f6439844b8037362babdf1f24fbe6b5626f0",
+          "new_content": "- Cách tính tổng thị lực 2 mắt: Nếu thị lực cao hơn 10/10 vẫn chỉ tính là",
+          "new_content_sha256": "3819a2827add3846d32b1e1695243fe85c7afbe0fffcc9b6ec9acac3a54d4372",
+          "repair_confidence": 0.964,
+          "repair_note": "token-level repair, 6/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_138",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "Ví d: Mt phi 12/10, mt trái 5/10 thì tng thị lực 2 mt là 15/10.",
+          "old_content_sha256": "34020e591adcfdc335e4272e541f875d135e5dc123fd631dafdd742843adc669",
+          "new_content": "Ví d: Mất phải 12/10, mất trái 5/10 thì tổng thị lực 2 mất là 15/10.",
+          "new_content_sha256": "4f18417032a358cadc75765471a001a43676aad2cf39cbcf5b46cfe64fac63d6",
+          "repair_confidence": 0.974,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_139",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "- Khi tnh tng thị lực đ phân loại thì chú thị lực ca mt phi. thị lực",
+          "old_content_sha256": "327217660f99b3b61dee4fc5e2251e7c2db87b3c6d328aba92897431e69a7473",
+          "new_content": "- Khi tính tổng thị lực để phân loại thì chú ý thị lực của mắt phải. Thị lực",
+          "new_content_sha256": "a86077e119581b9ba5931159d78558ff3a044509321c415b06d9af63aacd06b7",
+          "repair_confidence": 0.841,
+          "repair_note": "token-level repair, 8/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_140",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "ca mt trái không th bù cho mt phi đuc mà thị lực ca mt phi vn phi",
+          "old_content_sha256": "cbd2308ed8be81c87466c7f8d50962142292bcbebff66617f59d8356cbb814d0",
+          "new_content": "của mắt trái không thể bù cho mắt phải được mà thị lực của mắt phải vẫn phải",
+          "new_content_sha256": "c103dcc2ae812ec2408617209e497185e9159922bd4daab7002912f591bfc8ef",
+          "repair_confidence": 0.841,
+          "repair_note": "token-level repair, 12/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_142",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "- Khi kim tra thị lực khng kính, nu thị lực 2 mt không đt 19/10 thì",
+          "old_content_sha256": "48b59f5a1f5b6700100ac277bb4ea35d4cfa4f1790125fa5a6b89e275ee29dd1",
+          "new_content": "- Khi kiểm tra thị lực không kính, nếu thị lực 2 mắt không đạt 19/10 thì",
+          "new_content_sha256": "4cc387bf71c8ba4a2f33ac54e755040645ef073e3f431d91a6bfeaa1d12c6f29",
+          "repair_confidence": 0.794,
+          "repair_note": "token-level repair, 5/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L03",
+      "lot": "thông_tư_106-p4-G1-143",
+      "document_id": "thông_tư_106",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_106_text_143",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p004.md",
+          "old_content_preview": "chinh kính ti đa, thị lực 2 mt không đt 19/10, bác s chuyên khoa mt phi",
+          "old_content_sha256": "7240dc6f951e20d40e460ebe92a70732618cbf2080fde84e528ab8558d45ea40",
+          "new_content": "chỉnh kính tối đa, thị lực 2 mắt không đạt 19/10, bác sĩ chuyên khoa mắt phải",
+          "new_content_sha256": "8370d288ad3a140f7affa8f8ba9997b20b4c6a55ba519b6f86b5388e4807ae01",
+          "repair_confidence": 0.798,
+          "repair_note": "token-level repair, 7/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L04",
+      "lot": "thông_tư_106-p5-G1-156",
+      "document_id": "thông_tư_106",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_106_text_156",
+          "page": 5,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p005.md",
+          "old_content_preview": "* S 12: Nhng bệnh mi mt và hc mt.",
+          "old_content_sha256": "fdb1ee74489e24007c743e556ab3b9ecbe7668d5e11927a6b9c6112520f5c267",
+          "new_content": "* S 12: Những bệnh ở mi mắt và hốc mắt.",
+          "new_content_sha256": "87754c468c857c73fdbb7d227194a675fa46d642ed60f8d664a7a24605b9f921",
+          "repair_confidence": 0.946,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_clause_188",
+          "page": 6,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p006.md",
+          "old_content_preview": "Thay th, bãi b mt s cm tù sau:",
+          "old_content_sha256": "a3e975ca2e550c92b0ed3ae42227b81859e59752a6187cc209016f738546c5cc",
+          "new_content": "Thay thế, bãi b một s cụm từ sau:",
+          "new_content_sha256": "0668340469dff26ec12066263cb3480dd55215ced33ec3cb62efc37f1206987b",
+          "repair_confidence": 0.944,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L05",
+      "lot": "thông_tư_106-p5-G2-145",
+      "document_id": "thông_tư_106",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_106_text_145",
+          "page": 5,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p005.md",
+          "old_content_preview": "+ Nu thị lực không kính 2 mt đt 19/10 trở lên: Cho điểm theo thị lực",
+          "old_content_sha256": "a700a3a1e6f1675eb70413875eb0b0d99692fc235472063daf3ff24bd1c4a812",
+          "new_content": "+ Nếu thị lực không kính 2 mắt đạt 19/10 trở lên: Cho điểm theo thị lực",
+          "new_content_sha256": "8a8d47cbb40af39fabd7326f2da95558566da26587341ef005a91e0efd0e4606",
+          "repair_confidence": 0.953,
+          "repair_note": "token-level repair, 3/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_147",
+          "page": 5,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p005.md",
+          "old_content_preview": "+ Nu thị lực không kính 2 mt không đt 19/10: Cho điểm theo thị lực",
+          "old_content_sha256": "753d117c98618ff7349121bcaed5ad68a3c478bceb457030cf14311409fa5899",
+          "new_content": "+ Nếu thị lực không kính 2 mắt không đạt 19/10: Cho điểm theo thị lực",
+          "new_content_sha256": "8a07d5dfe713c96e50c15e333a38c59dd2a68ea72e38ef592fb7005f7bd24366",
+          "repair_confidence": 0.927,
+          "repair_note": "token-level repair, 3/16 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_176",
+          "page": 5,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p005.md",
+          "old_content_preview": "Chn đoán xác định ≥ 5 điểm",
+          "old_content_sha256": "3d4be16093d4b08b421f47011f2db3bccba4088ae47c256f78446ff5229070ce",
+          "new_content": "Chẩn đoán xác định ≥ 5 điểm",
+          "new_content_sha256": "cffd2c6c04872f855374df020fa45f84398e20d3d88418a588cff78079f56b11",
+          "repair_confidence": 0.99,
+          "repair_note": "token-level repair, 1/7 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_art_184",
+          "page": 6,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p006.md",
+          "old_content_preview": "Thay th, bãi b mt s cm tù, Khoản, Ph lc ca Thông tư",
+          "old_content_sha256": "abc934ea56e7dc91d59023dba1ca262100e6fc522fdf4992f3a5618c81c51d28",
+          "new_content": "Thay thế, bãi b một s cụm từ, khoản, Ph lc ca Thông tư",
+          "new_content_sha256": "ff649c75f27fea0fab368c98a3d951b5c134b31220fb14359e75fc29bbc1af26",
+          "repair_confidence": 0.801,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_180",
+          "page": 6,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p006.md",
+          "old_content_preview": "Chn đoán xác định ≥ 5 điểm.",
+          "old_content_sha256": "c1b49f16fe3b8de94f218eec4e009f3f657c164d88d465075b8f0236a6a4438b",
+          "new_content": "Chấn đoán xác định ≥ 5 điểm.",
+          "new_content_sha256": "eb1474d9cacb9e0ce5086e220cea26519242b4d42b36da86c8e252bbcc6bccc1",
+          "repair_confidence": 0.981,
+          "repair_note": "token-level repair, 1/7 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L06",
+      "lot": "thông_tư_106-p6-G2-183",
+      "document_id": "thông_tư_106",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_106_text_183",
+          "page": 6,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p006.md",
+          "old_content_preview": "Đánh giá kt qu: Bình thung 0 điểm; Chn đoán xác định ≥ 1 điểm.\".",
+          "old_content_sha256": "02d7ff98a87230079cb4618bf4cd247526b4274f92904b626385225c9374c115",
+          "new_content": "Đánh giá kết quả: Bình thường 0 điểm; Chẩn đoán xác định ≥ 1 điểm.”",
+          "new_content_sha256": "6ecb4ecc5eac3d353f484efc7f70ca9572eb0fffc7020902e315108924a51c4d",
+          "repair_confidence": 0.861,
+          "repair_note": "token-level repair, 5/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L07",
+      "lot": "thông_tư_106-p37-G1-948",
+      "document_id": "thông_tư_106",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_106_text_948",
+          "page": 37,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p037.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.578,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_106_text_981",
+          "page": 38,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p038.md",
+          "old_content_preview": "đ S lung mục bệnh v mt",
+          "old_content_sha256": "299695aa78e221e405828141c4e70bdc79688955ff9ab00b9eaad6f4f6898d33",
+          "new_content": "đ S lung mục bệnh v mt",
+          "new_content_sha256": "299695aa78e221e405828141c4e70bdc79688955ff9ab00b9eaad6f4f6898d33",
+          "repair_confidence": 0.464,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L08",
+      "lot": "thông_tư_106-p50-G1-1221",
+      "document_id": "thông_tư_106",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_106_text_1221",
+          "page": 50,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_106\\p050.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.519,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": false,
+            "clean": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L09",
+      "lot": "thông_tư_68-p3-G1-87",
+      "document_id": "thông_tư_68",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_68_text_87",
+          "page": 3,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_68\\p003.md",
+          "old_content_preview": "dân trong din gọi nhập ngũ đang có mt và vǎng mt ti đa phưong; t chúc",
+          "old_content_sha256": "095bbc31b6d282fec1f062f196b6d1451ff54bc039e10cfe01d2a0790a3b53ad",
+          "new_content": "dân trong diện gọi nhập ngũ đang có mặt và vắng mặt tại địa phương; tổ chức",
+          "new_content_sha256": "fe21128517e57ef2a4dd0cd94a3fdfcb190b1f7b2533e315896d6852e94c289b",
+          "repair_confidence": 0.781,
+          "repair_note": "token-level repair, 9/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_68_text_92",
+          "page": 3,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_68\\p003.md",
+          "old_content_preview": "mi đng chí theo dõi, chi đo mt s xã, cơ quan, t chúc và cùng chu trách",
+          "old_content_sha256": "d6b725d2e4a9bd98631c40cdbe5130b10eb12a53825f46931bb76df21444b618",
+          "new_content": "mỗi đồng chí theo dõi, chỉ đạo một số xã, cơ quan, tổ chức và cùng chịu trách",
+          "new_content_sha256": "be881bad98692d2705968f63dde0aabfb9fa4007416413b443225677f38ed99b",
+          "repair_confidence": 0.769,
+          "repair_note": "token-level repair, 9/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_68_text_149",
+          "page": 4,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_68\\p004.md",
+          "old_content_preview": "ngày tổ chức cp phát mt s mt hàng quân trang cho chin sǐ mói bǎo đăm",
+          "old_content_sha256": "e61f6cf4bf1928679bfc0bae83b7845f918210026865d3708385fe7d5c49b598",
+          "new_content": "ngày tổ chức cấp phát một số mặt hàng quân trang cho chiến sĩ mới bảo đảm",
+          "new_content_sha256": "c5bf99b3f47197a79cdbf39bfa3eb360dc2bd63a0ea0c01bd798e027e0810c77",
+          "repair_confidence": 0.794,
+          "repair_note": "token-level repair, 9/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L10",
+      "lot": "thông_tư_68-p5-G1-169",
+      "document_id": "thông_tư_68",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_68_text_169",
+          "page": 5,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_68\\p005.md",
+          "old_content_preview": "ti đa phưong; chun b tt mi mt đ tip nhn và hun luyn chin sĩ mi",
+          "old_content_sha256": "811eccd544a12cb49aa936f3efb15bc3b556771228fa43f0e926c0038e1915b6",
+          "new_content": "ti đa phưong; chun b tt mi mt đ tip nhận và huấn luyện chiến sĩ mới",
+          "new_content_sha256": "0b2a727de4b10696f80578b9a9655735e0366a7f635edadab7fbbb96e13ea23d",
+          "repair_confidence": 0.763,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L11",
+      "lot": "thông_tư_88-p9-G2-329",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_329",
+          "page": 9,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p009.md",
+          "old_content_preview": "răng hàm mt, ni khoa, thn kinh, tâm thn, ngoi khoa, da liu, sn ph khoa",
+          "old_content_sha256": "139542998c23de57523919c89f77e9d7f0e49809d0a9e8e259f5b185f885f102",
+          "new_content": "răng hàm mặt, nội khoa, thần kinh, tâm thần, ngoại khoa, da liễu, sản phụ khoa",
+          "new_content_sha256": "0c7d864d4eea7f1f0e5bf0b1a98807510073d6b37727d5a24985d937358dbeff",
+          "repair_confidence": 0.857,
+          "repair_note": "token-level repair, 8/16 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_343",
+          "page": 9,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p009.md",
+          "old_content_preview": "mt trong các tiêu chuẩn sức khỏe quy định ti Khoản 1 Điều 4 Thông tư này thì",
+          "old_content_sha256": "c11e4c3b7eb6de8e92ddf9ced8a865ce65a0e12efc65ad6a82cd8574954f35f1",
+          "new_content": "một trong các tiêu chuẩn sức khỏe quy định tại khoản 1 Điều 4 Thông tư này thì",
+          "new_content_sha256": "c78320fc57aaa691c0af16d42d58eb1c99d2d8fc2f6708fa53d911e3d8304377",
+          "repair_confidence": 0.802,
+          "repair_note": "token-level repair, 3/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L12",
+      "lot": "thông_tư_88-p10-G2-356",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_point_356",
+          "page": 10,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p010.md",
+          "old_content_preview": "Vic b trí các phòng khám phi theo nguyên tc mt chiu, khép kín,",
+          "old_content_sha256": "b87b2274683d6ba75adb73b2928294c00b99566c9d9bfd4938f07049263ecd48",
+          "new_content": "Việc bố trí các phòng khám phải theo nguyên tắc một chiều, khép kín,",
+          "new_content_sha256": "ac78ab6c4c949bab83f3c60f7ec1f1adec5dd7c19e36d4f30aa2b581443f72ab",
+          "repair_confidence": 0.786,
+          "repair_note": "token-level repair, 6/14 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_358",
+          "page": 10,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p010.md",
+          "old_content_preview": "tng chuyên khoa: thị lực, mt, tai mūi hng, răng hàm mt, ni khoa, thn",
+          "old_content_sha256": "6b1c58499a30fd6477c0c6b5c317ad0c9684181613b8f728b4b382ea4344e39d",
+          "new_content": "từng chuyên khoa: Thể lực, mắt, tai mũi họng, răng hàm mặt, nội khoa, thần",
+          "new_content_sha256": "ed8de79d85491fc1915e2e14724a7bbbd0216c824d5aa95de6f033d75b90847f",
+          "repair_confidence": 0.774,
+          "repair_note": "token-level repair, 8/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_360",
+          "page": 10,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p010.md",
+          "old_content_preview": "b trí ít nht mt phòng. Các phòng khám sàng lc tm thn, ngoi khoa, da liu,",
+          "old_content_sha256": "711b49691bed6f0f124c059f8b0bc2c6eb3a151b5ef5265ffdf495d07a435b6e",
+          "new_content": "bố trí ít nhất một phòng. Các phòng khám sàng lọc tâm thần, ngoại khoa, da liễu,",
+          "new_content_sha256": "41e6938d309bc66bcb709c3bf4dd05c721d719c744e87553b2459c1c9e554b05",
+          "repair_confidence": 0.79,
+          "repair_note": "token-level repair, 8/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_363",
+          "page": 10,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p010.md",
+          "old_content_preview": "thị lực; đo mụch, huyt áp; điện tim; siêu âm; ngoi khoa; da liu; mt; tai mi",
+          "old_content_sha256": "50d4d47aa801fd81b354c3fe4328879a5a564387586085b857d68ba815b857b7",
+          "new_content": "thể lực; đo mạch, huyết áp; điện tim; siêu âm; ngoại khoa; da liễu; mắt; tai mũi",
+          "new_content_sha256": "9a2c0368fb2a7a03ca5ef782a3cb8e36e11c157d8b6a2756bb8d56a62d0eaeba",
+          "repair_confidence": 0.789,
+          "repair_note": "token-level repair, 7/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_364",
+          "page": 10,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p010.md",
+          "old_content_preview": "hng; răng hàm mt; ni khoa; thn kinh; tâm thn; sn ph khoa (nu có n);",
+          "old_content_sha256": "9309b85b1520b42fb0ee0069a0ebbe3301cd4e7b9fb9ff25e94b41fbc75362b7",
+          "new_content": "họng; răng hàm mặt; nội khoa; thần kinh; tâm thần; sản phụ khoa (nếu có nữ);",
+          "new_content_sha256": "381d4512d65c77bcdef27364f1492f991b451c80701f25a46647c710700c2a2f",
+          "repair_confidence": 0.795,
+          "repair_note": "token-level repair, 9/16 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L13",
+      "lot": "thông_tư_88-p11-G2-390",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_390",
+          "page": 11,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p011.md",
+          "old_content_preview": "lên sau mt Thời gian hoc sau Điều tr, thì điểm đó phài kèm theo ch \"T\" bên",
+          "old_content_sha256": "aa6e5cb7e3b64510ef941950ce42cdbeeb434685648fba76c488ee2fc9551d2c",
+          "new_content": "lên sau một thời gian hoặc sau điều trị, thì điểm đó phải kèm theo chữ “T” bên",
+          "new_content_sha256": "ad807a3cb46200128f4214393f854a1af3cb1959e976fa342f5ccb69c7e2db60",
+          "repair_confidence": 0.797,
+          "repair_note": "token-level repair, 8/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_point_490",
+          "page": 13,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p013.md",
+          "old_content_preview": "Phó Chủ tịch Hi đng thay th Chủ tịch Hi đng khi vng mt; tham",
+          "old_content_sha256": "9e1f91c6f345c35c9ccc0bb1cd579db40dc43aa184c474a94ffdfec1fd2addff",
+          "new_content": "Phó Chủ tịch Hội đồng thay thế Chủ tịch Hội đồng khi vắng mặt; tham",
+          "new_content_sha256": "a2afea59e8c868592e5817cd99c5687fb3507dc2160ee53acef9ed185e991c90",
+          "repair_confidence": 0.859,
+          "repair_note": "token-level repair, 7/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L14",
+      "lot": "thông_tư_88-p19-G2-697",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_697",
+          "page": 19,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p019.md",
+          "old_content_preview": "Khoản 5, 6 và 8 Điều 8 Thông tư này; hoàn thin phiu sơ tuyn sức khỏe tuyn",
+          "old_content_sha256": "6eaddd5cc3658db1987be1d403dbae9c794286ed416362dfb368f462e59f2d40",
+          "new_content": "khoản 5, 6 và 8 Điều 8 Thông tư này; hoàn thiện phiếu sơ tuyển sức khỏe tuyển",
+          "new_content_sha256": "1d5a866907859e51a16a49fe9a8ff6177e2a03e2692409ed94b7cc1a43a6780a",
+          "repair_confidence": 0.801,
+          "repair_note": "token-level repair, 5/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L15",
+      "lot": "thông_tư_88-p20-G2-741",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_point_741",
+          "page": 20,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p020.md",
+          "old_content_preview": "Phó Chủ tịch thưng trc thay th Chủ tịch Hi đng khi vng mt;",
+          "old_content_sha256": "6e9bb56a266234a12fe30a9d23f682d554fe03d3a6e41759531e54b1043b0de6",
+          "new_content": "Phó Chủ tịch thường trực thay thế Chủ tịch Hội đồng khi vắng mặt;",
+          "new_content_sha256": "395bafce84b33814c2de022991fc89af95e911328167344ec7d47e14ea685345",
+          "repair_confidence": 0.85,
+          "repair_note": "token-level repair, 7/14 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L16",
+      "lot": "thông_tư_88-p29-G2-1064",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1064",
+          "page": 29,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p029.md",
+          "old_content_preview": "PHÂN loại sức khỏe THEO THÊ LŪC, BĘNH, TT",
+          "old_content_sha256": "f541f5ff4c7d8fde486795536e55ac778e07fb032856c3cc629a4ee08f434aae",
+          "new_content": "PHÂN LOẠI SỨC KHỎE THẼO THỂ LỰC, BỆNH, TẬT",
+          "new_content_sha256": "f178b0a977ed6d433ff2cdd5c4fd687f7d0ff749ea7ea9778f9de5cb1080e08f",
+          "repair_confidence": 0.905,
+          "repair_note": "token-level repair, 8/9 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L17",
+      "lot": "thông_tư_88-p29-G3-p29",
+      "document_id": "thông_tư_88",
+      "risk_class": "G3",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_table_p29",
+          "page": 29,
+          "tier": "D",
+          "verification_status": "unverified_missing_canonical",
+          "risk_class": "G3",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p029.md",
+          "old_content_preview": "| II. TIÊU CHUÂN phân loại THEO BĘ乖NH TT VÀ CÁC VÁN DÈ sức khỏe |  |  |\n| --- | --- | --- |\n| 1. Các bệnh v Mt |  |  |\n| TT | Bệnh tật | Điểm |\n| 1 | Thi lc: |  |\n| 1.1 | thị lực (không kính): |  |\n| thị lực mt phi | Tng thị lực 2 mt |  |\n| 10/10 | 19/10 | 1 |\n| 10/10 | 18/10 | 2 |\n| 9/10 | 17/10 | 3 |\n| 8/10 | 16/10 | 4 |\n| 6,7/10 | 13/10 - 15/10 | 5 |\n| 1,2,3,4, 5/10 | 6/10 - 12/10 | 6 |\n| 1.2 | thị lực sau chinh kính | Cho điểm theo mục 1.1 |\n| và tăng lên 1 điểm |  |  |\n| 2 | cận thị: |  |\n| - cận thị dưới - 3D | Cho điểm theo mục 1.2 |  |\n| - cận thị từ - 3D đn dưới - 4D | 4 |  |\n| - cận thị từ - 4D đn dưới - 5D | 5 |  |\n| - cận thị từ - 5D trở lên | 6 |  |\n| - cận thị đã phu thut | Cho điểm theo mục 1.1 |  |\n| và tăng lên 1 điểm |  |  |\n| 3 | Viên th: |  |\n| - viễn thị dưới + 1,5D | Cho điểm theo mục 1.1 |  |\n| - viễn thị từ + 1,5D đn dưới + 3D | 4 |  |\n| - viễn thịi tù + 3D đn dưới + 4D |  |  |\n| 5 |  |  |\n| - viễn thị từ + 4D đn dưi + 5D |  |  |\n| 6 |  |  |\n| - viễn thị đã phu thut | Cho điểm theo mục 1.1 |  |\n| và tǎng lên 1 điểm |  |  |\n| 4 | loạn thị: |  |\n| Sinh lý hoc < 1D |  |  |\n| 2 |  |  |\n| ≥ 1D |  |  |\n| 3 |  |  |\n| loạn thị đă phu thut, ht loạn thị |  |  |\n| Cho điểm theo mục 1.1 |  |  |",
+          "old_content_sha256": "35dc771d43b0c0fa15518265541110a3f8523456b7f6391265f26c34aa09cbb8",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L18",
+      "lot": "thông_tư_88-p33-G2-p33",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_table_p33",
+          "page": 33,
+          "tier": "A",
+          "verification_status": "verified_canonical_docx",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p033.md",
+          "old_content_preview": "| TT | Bệnh tật |\n| --- | --- |\n| 29 | điểm |\n| Phu thut thm m có can thip vào xưong vùng hàm mt |  |\n| - Kt qu tt, đã lin xuong trên 6 tháng |  |\n| 2 |  |\n| - Còn phưong tin kt xuong |  |\n| 3T |  |\n| 3. Các bệnh v Tai - Mũi - Hong |  |\n| TT | Bênh tt |\n| điểm |  |\n| 30 | Sc nghe (đo bng ting nói thưòng): |\n| - Mt bên tai 5m (nghe bình thuòng) |  |\n| 1 |  |\n| - Mt bên tai 4m (nghe kém nhę) |  |\n| 2 |  |\n| - Mt bên tai 3m (nghe kém trung bình nhe) |  |\n| 3 |  |\n| - Mt bên tai 2m (nghe kém trung binh nng) |  |\n| 4 |  |\n| - Mt bên tai 1m (nghe kém nng) |  |\n| 5 |  |\n| - Mt bên tai 1m (nghe kém sâu) |  |\n| 6 |  |\n| Tính tng tai, sau ly trung bình cng và làm tròn đ đuc kt qu chung. |  |\n| Ví du: Tai phài 1, tai trái 6, tng là (6+1)/2=3,5 làm tròn là 4 |  |\n| 31 | Tai ngoài: |\n| - Óng tai ngoài |  |\n| + Hp mt phn ng tai ngoài | 3 |\n| + Hęp toàn b ng tai ngoài | 4 |\n| + Tt ng tai ngoài | 5 |\n| - Vành tai |  |\n| + Không có vành tai | 5 |\n| + Không có cu trúc vành tai (chi có nu tht) | 4 |\n| + Mt mt s cu trúc gii phu | 3 |\n| + Cu trúc đy đ nhung nhỏ hơn tai bn bình thưòng | 2 |\n| - Viêm tai ngoài cp tính | 3T |\n| - Polyp tai ngoài | 4 |\n| 32 | Tai gia: |\n| - Viêm tai gia cp tính | 4T |\n| - Viêm tai gia thanh dch | 4T |\n| - Viêm tai gia mn tính hòm nhĩ khô, sch |  |\n| + Màng nhī thng nhó hoc trung bình | 4 |\n| + Màng nh thng rng | 5 |\n| - Viêm tai gia mn tính có thng màng nhī,có chy cht nhy hoc |  |\n| mú, múc đ thúng: |  |\n| + Thng nh hoc trung bình | 5 |\n| + Thng rng | 6 |\n| - Viêm tai gia mn tính có thng, có chy m thi (Cholesteatome) | 6 |\n| - Polyp tai gia | 5 |\n| 33 | Xuong chūm: |\n| - Viêm tai xuong chũm cp tính | 5T |\n| - Viêm tai xuong chũm mn tính |  |\n| 5 |  |\n| - Viêm tai xưong chm có cholestetoma có bin chng ni so |  |\n| 6 |  |\n| - Viêm tai xưong chm đã phu thut m hang chm - thưng nhī có vá |  |\n| màng nhĩ, nu: |  |\n| + Màng nhī đóng kín |  |\n| 4 |  |\n| + Màng nhī thng, đáy nhĩ sch |  |\n| 5 |  |\n| + Màng nhĩ thng, còn chy mú |  |\n| - Viêm tai xưong chm đã m tit căn, nu: | 6 |\n| + Hc m khô |  |\n| 5 |  |",
+          "old_content_sha256": "bdc9b287e7bf6aad1a8d1fa11aa90fd0de46c4f54fe460be0f997e71dbc62ca7",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L19",
+      "lot": "thông_tư_88-p30-G3-p30",
+      "document_id": "thông_tư_88",
+      "risk_class": "G3",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_table_p30",
+          "page": 30,
+          "tier": "D",
+          "verification_status": "unverified_missing_canonical",
+          "risk_class": "G3",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p030.md",
+          "old_content_preview": "| Bệnh tật | điểm |  |\n| --- | --- | --- |\n| 5 | Mông thit: | và tăng lên 1 điểm |\n| - Mng tht đ 1, đ 2 |  |  |\n| - Mng tht đ 3 | 2 |  |\n|  | 4 |  |\n| - Mng tht đ 4 |  |  |\n|  | 5 |  |\n| - Mng tht đã m tái phát, gây dính |  |  |\n| 6 | 5 |  |\n| Bênh giác mục: |  |  |\n| - Sęo giác mức độon thun, móng, nh ngoài vùng trung tâm |  |  |\n| Cho điểm theo mục 1.1 |  |  |\n| và tăng lên 1 điểm |  |  |\n| - Sęo giác mục có dính mông măt |  |  |\n|  | 6 |  |\n| - Viêm giác mục: |  |  |\n| + Nhę |  |  |\n|  | 3T |  |\n| + Vùra |  |  |\n|  | 4T |  |\n| 7 | Qum và lông siêu mi mt |  |\n| - Không nh hung đn thị lực |  |  |\n|  | 2 |  |\n| - Có nh hưng đn thị lực | Cho điểm theo mục 1.1 |  |\n| và tăng lên 1 điểm |  |  |\n| 8 | Viêm kêt mục: |  |\n| - Viêm kt mục cp |  |  |\n|  | 2T |  |\n| - Viêm kt mục mùa xuân | 4 |  |\n| 9 | Lê đo: |  |\n| - Viêm l đo cp tính | 3T |  |\n| - Viêm tc l đo mn tính |  |  |\n| + Nu 1 bên mt | 5 |  |\n| + Nu 2 bên mt | 6 |  |\n| 10 | Ván nhn: |  |\n| Lá ng |  |  |\n| k | ε |  |\n| + Có gim thị lực (chinh kính ti đa thị lực ≤ 8/10) | 5 |  |\n| - Lác do lit 1 hay nhiu co vn nhãn (lác trong, ngoài, lên, xung) | 6 |  |\n| 11 | Tt rung git nhãn cu (bệnh lý hoc bâm sinh) | 5 |\n| 12 | Nhng bệnh mi mt và hc mt |  |\n| - Các vt so làm bin dng mi mt: H mi; Dính mi cu; Lt mi, ln mi | 6 |  |\n| - Sup mi măt bm sinh hoc bệnh lý: |  |  |\n| + D I | 2 |  |\n| + Đ II | 3 |  |\n| + Đ III | 5 |  |\n| + D IV | 6 |  |\n| - Nhng bệnh hc mt | 6 |  |\n| 13 | Mù màu |  |\n| - Mù màu truc xanh lá - đó múc đ nhę | 3 |  |\n| - Mù màu truc xanh lá - đó múc đ nng | 4-5 |  |\n| - Mù màu hoàn toàn hoc mù màu khác | 6 |  |\n| 14 | Viêm võng mạc sc tó | 6 |\n| 15 | Đc thu tinh th bm sinh | 6 |\n| 16 | Nhng bệnh khác vê mt: |  |\n| - Tăng nhãn áp |  |  |\n| - Đc thể thủy tinh tr em, ngưi tré và truóc tui già | 6 |  |\n| - Lệch thể thủy tinh |  |  |",
+          "old_content_sha256": "99f40a0c85bb46ade03b6fa343c26df909d50ba29b8de85202a92dfd30e190bc",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_table_p34",
+          "page": 34,
+          "tier": "D",
+          "verification_status": "unverified_missing_canonical",
+          "risk_class": "G3",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p034.md",
+          "old_content_preview": "| Bệnh tật | điểm |\n| --- | --- |\n| + Hc m còn chy mú | 6 |\n| 34 | Tai trong: |\n| Ù tai kèm gim sc nghe đuòng tip nhn | 5 |\n| 35 | Rò luân nhĩ |\n| + Rò luân nhĩ không bin chúng | 2 |\n| + Rò luân nhĩ bin chng nhim trùng | 3T |\n| + Rò luân nhĩ bin chng đã phu thut kt qu tt | 2 |\n| 36 | Mûi: |\n| - Mũi, h mũi, vách ngăn b Lệch vo, d dng, nêu: |  |\n| + Không có ri lon hô hp và phát âm | 3 |\n| + Đã có ri lon hô hp, phát âm, nut mức độ nh | 4-5 |\n| + Có ri lon chc năng hô hp quan trng, ri lon phát âm | 6 |\n| - Viêm mũi cp tính | 3T |\n| - Viêm mũi d úng | 2 |\n| - Viêm mũi mn tính đon thun: |  |\n| + Không có ri lon chc năng hô hp | 2 |\n| + Có ri lon chc năng hô hp r hoc mt ngi | 4 |\n| + Ri lon chc năng hô hp | 5 |\n| - Polip mãi: |  |\n| + Viêm mũi xoang mn tính có polyp | 5 |\n| + Viêm mũi xoang mn tính có polyp 1 bên đ I-II | 4 |\n| + Viêm mũi xoang mn tính có polyp 1 bên đ III-IV | 5 |\n| + Viêm mũi xoang mn tính có polyp mũi 2 bên đ I-II | 5 |\n| + Viêm mũi xoang mn tính có polyp mũi 2 bên đ III-IV | 6 |\n| 37 | Hong: |\n| - Viêm hong cp tính | 2T |\n| - Viêm hng mn tính đon thun, th trng tt | 2 |\n| - Viêm hng mn tính hay ho, st gây khó th nh hưng đn th trng | 4 |\n| 38 | Amidan: |\n| - Viêm amidan cp | 2T |\n| - Viêm amidan mn tính không quá phát hoc quá phát đ I | 2 |\n| - Amidan vim mn tính quá phát đ II-III chua có ri lon chúc năng hô hp | 3 |\n| - Amidan vim mn tính quá phát đ II-III có ri lon chúc năng hô hp (ngng | 4 |\n| th khi ngú, khó th...) |  |\n| - Amidan viêm mn tính quá phát đ IV |  |\n|  | 5 |\n| - Amidan viêm mn tính đã đuc ct bó |  |\n|  | 2 |\n| 39 | Chy máu cam: |\n| - Chy máu cam tái phát chua có thiếu máu hoc thiếu máu nh |  |\n|  | 4 |\n| - Chy máu cam tái phát gây thiếu máu trung bình |  |\n|  | 5 |\n| - Chy máu cam tái phát gây thiếu máu nng |  |\n|  | 6 |\n| 40 | Thanh quan: |\n| - Viêm thanh qun cp tính |  |\n|  | 2T |\n| - Viêm thanh qun mn tính, nu: |  |\n| + Không có ri lon phát âm quan trng nhu ting nói còn phân bit |  |\n| đuc, th trng tt | 3 |\n| + Có ri lon phát âm quan trng nhu ting nói không phân bit đưc |  |\n| hoc phân bit khó, th trng kém | 4 |\n|  | 5 |\n|  | 3 |",
+          "old_content_sha256": "8478ab14b917fa6e671e084744e9f039120d9f6911ed180f731e656421861cd2",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L20",
+      "lot": "thông_tư_88-p35-G2-1114",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1114",
+          "page": 35,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p035.md",
+          "old_content_preview": "- Chn thưong hay bệnh lý gây tn thuong cu trúc thanh qun",
+          "old_content_sha256": "5b74feea78b430d901dd3ca41415e70675bd6c114d9360ff3d9529bd117965fc",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1117",
+          "page": 35,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p035.md",
+          "old_content_preview": "Xoang mt:",
+          "old_content_sha256": "ee7f47949846815c0d19e6e99324ac26c30a380ee24c84b1c0f3512e5a2acdba",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1123",
+          "page": 35,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p035.md",
+          "old_content_preview": "Lit mt không hồi phc do viêm tai xuong chũm",
+          "old_content_sha256": "c878dd3ff19847c61eb58d81e0f2829b898644615141b4736e98c92013156757",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_table_p37",
+          "page": 37,
+          "tier": "A",
+          "verification_status": "verified_canonical_docx",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p037.md",
+          "old_content_preview": "| TT | Bệnh tật | điểm |\n| --- | --- | --- |\n| - Chn thuong s não cu, vt thưong thu não cũ còn đ li di chng rõ |  | 6 |\n| rt v thn kinh hoc tâm thn hoc khuyt xuong so. |  |  |\n| 5. Các bệnh v Tâm thn |  |  |\n| TT | Bênh tt | điểm |\n| 63 | Rői lon trâm cm |  |\n| - Múc đ nhę |  | 4 |\n| - Múc đ vùa |  | 5 |\n| - Múc đ nng |  | 6 |\n| 64 | Các mt bệnh tâm thân |  |\n| - Chm phát trin tâm thn: |  |  |\n| + Chm phát trin tâm thn mức độ trm trng |  | 6 |\n| + Chm phát trin tâm thn mức độ nng | 9 |  |\n| C a |  | 5 |\n| ne |  | 5 |\n| Ca to |  |  |\n| + Không hồi phc |  | 6 |\n| + Hồi phc không hoàn toàn |  | 5 |\n| + Hồi phc hoàn toàn |  | 4 |\n| - Các trng thái hoang tưng và loạn thịn không đc hiu |  | 6 |\n| - Các ri lon tri giác |  | 6 |\n| - Các rôi lon v phân định giói tính |  | 4 |\n| - Các ri lon v ua chung tình duc |  | 4 |\n| 65 | Tâm thân phân lit (các thê) | 6 |\n| 66 | Các rôi lon tâm thn do ruu | 6 |\n| - Nghin ruu mn tính |  | 6 |\n| - loạn thịn do ruu (hoang tung, ào giác, sng, các bệnh não thc tn |  | 6 |\n| do ruçu |  |  |\n| - Hi chúng cai ruu |  | 6 |\n| Ri lon tâm thn và hành vi do s dng ma túy (opiate, cht dng |  | 6 |\n| 67 |  |  |\n| amphetamin, cocain, cn sa, cht kích thn khác) |  |  |\n| 68 | loạn thịn do thuốc: |  |\n| - Hi chúng cai các thuốc gây nghiện, trng thái hoang tung, ào giác, |  | 6 |\n| loạn thịn do ng độc thuốc |  |  |\n| - lệ thuộc thuốc gây nghiện |  | 5 |\n| 69 | Rôi lon phân lit cm xúc |  |\n| - Th đin hình, cuòng đ mnh, con kéo dài, mau tái phát |  | 6 |\n| - Th trung bình, con thua 1 - 3 năm /ln hoc th nh chu ky con 3 - 5 năm |  | 6 |\n| - Hung cm |  | 6 |\n| - Trm cm |  | 6 |\n| - Hồn hop |  | 6 |\n| - Không bit định |  | 6 |\n| Ri lon hành vi thanh thiếu niên |  |  |\n| 70 |  |  |\n| - Th nng và c định |  | 6 |\n| - Trung bình |  | 5 |\n| Rói lon nhân cách |  |  |\n| 71 |  |  |\n| - Các rôi lon nhân cách đc hiu |  | 5 |\n| - Các ri lon nhân cách hn hp và các loi nhân cách khác nhau |  | 4 |\n| Rői lon gic ngù không thc tôn: |  |  |\n| 72 |  |  |\n| - Nu có bệnh co th đi kèm |  | 5 |",
+          "old_content_sha256": "b13085351fb6e5d64a2920bbc00d94f0b1b9e292f63087f9351c4b0eb96cc6f9",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L21",
+      "lot": "thông_tư_88-p40-G2-p40",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_table_p40",
+          "page": 40,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p040.md",
+          "old_content_preview": "| Bênh tt | điểm |\n| --- | --- |\n| + Đã Điều tr tt |  |\n|  | 3 |\n| + Nhim trùng nhiu ln |  |\n|  | 4 |\n| - Áp xe cnh hu môn |  |\n| + Đã Điều tri khói |  |\n|  | 3 |\n| + Chua Điều tr hoc tái phát |  |\n|  | 5T |\n| - U nhú hu môn (papilloma) |  |\n| + Đã Điều tri khói |  |\n|  | 3 |\n| + Chua Điều tr hoc tái phát |  |\n|  | 4T |\n| 86 | Trĩ: |\n| - Tri ngoi: |  |\n| + 1 búi kích thước dưới 0,5 cm |  |\n|  | 2 |\n| + 1 búi kích thước tù 0,5 cm đến 1 cm |  |\n|  | 3 |\n| - Trì ni hoc trĩ hn hp 1 búi nhó dưới 0,5 cm |  |\n|  | 3 |\n| - Trĩ ni, tr ngoi, hoc trĩ hn hp nhiu búi (2 búi trở lên) kích thước |  |\n|  | 4 |\n| tù 0,5 cm đn 1 cm |  |\n| - Trī đã phu thut tôt |  |\n|  | 3 |\n| - Trĩ nhiu búi, có búi to trên 1cm, búi trĩ li ra không t co lên đuc |  |\n|  | 5T |\n| - Tri đã tht, nay có búi trĩ tái phát |  |\n|  | 5T |\n| 87 | bệnh gan: |\n| - Viêm gan cp |  |\n|  | 5T |\n| - Viêm gan cp đã lành trên 12 tháng, sức khỏe hồi phc tt |  |\n|  | 3 |\n| - Viêm gan cp đã lành trên 12 tháng nhưng hi phc chua tt, th |  |\n|  | 5 |\n| HBsAg (+) |  |\n| - Viêm gan virus B hoc C mn tính, giai đon không hot đng |  |\n|  | 3 |\n| - Nguòi có anti-HCV duong tính, đã t khồi hoc Điều tr khôi hoàn |  |\n|  | 2 |\n| toàn, không di chúng |  |\n| - Viêm gan mn tính th tn ti |  |\n|  | 4 |\n| - Viêm gan mn tính th hot đng |  |\n|  | 6 |\n| - Ung thu gan nguyên phát hoc thú phát |  |\n|  | 6 |\n| - Sán lá gan |  |\n| + Sán lá gan Điều tr khi hoàn toàn |  |\n|  | 3 |\n| + Sán lá gan đ li di chng (tùy mức độ) |  |\n| 4-6 |  |\n| - Gan to chua xác định đuc nguyên nhân |  |\n|  | 5T |\n| - Hi chúng vàng da chua rõ nguyên nhân |  |\n|  | 5T |\n| - Xo gan giai đon còn bù |  |\n|  | 5 |\n| - Xo gan giai đon mt bù |  |\n|  | 6 |\n| - Đng gip gan đã đuc Điều tr bo tồn, kt qu tt |  |\n|  | 3 |\n| - Áp xe (abcès) gan đã Điều tr n định |  |\n|  | 4 |\n| - Áp xe gan đã v gây bin chng tuy đã Điều tr khi |  |\n|  | 5 |\n| - Sói trong gan |  |\n| + 01 viên KT ≤ 1cm |  |\n|  | 3 |\n| + Nhiu viên hoc 01 viên KT > 1cm |  |\n| 4-5 |  |\n| - Nang gan |  |\n| + Nang đon đc đuòng kính < 1 cm |  |\n|  | 2 |\n| + Nang đon đc đưòng kính tù 1cm đn dưới 2 cm |  |\n|  | 3 |\n| + Nhiu nang hoc đuòng kính ≥2 cm |  |\n| 4-5 |  |\n| - U máu gan |  |\n| + U máu < 3cm |  |\n|  | 3 |\n| + U máu 3 -5cm |  |\n|  | 4 |",
+          "old_content_sha256": "52e57832fd3186db10f48e88fd5e34ac7a7b55953cc15814b10b1b8948c14e6f",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_table_p42",
+          "page": 42,
+          "tier": "A",
+          "verification_status": "verified_canonical_docx",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p042.md",
+          "old_content_preview": "| Bệnh tật | điểm |  |\n| --- | --- | --- |\n| - Viêm ph qun cp | 3T |  |\n| - Giãn ph qun nh có chn đoán r, chua có bin chúng | 5 |  |\n| - Viêm ph qun mn tính | 5 |  |\n| - bệnh phi tc nghn mn tính | 6 |  |\n| - Tâm ph mn | 6 |  |\n| - Hen ph qun: |  |  |\n| + Hen nhę không có bin chúng | 5 |  |\n| + Hen trung binh và nng, hen có bin chng; hen ph qun kèm theo | 6 |  |\n| viêm xoang hàm mn hoc polip mũi |  |  |\n| - Giãn ph qun: |  |  |\n| + Giãn ph quản lýan ta, chua có bin chng | 5 |  |\n| + Giãn ph qun khu trú, chua có bin chúng | 4 |  |\n| + Giãn ph qun khu trú, có bin chúng | 6 |  |\n| 94 | Các bệnh nhu mô phi: |  |\n| - Viêm phi cp do vi khun, virus, Mycoplasma Pneumoni | 3T |  |\n| - Sán lá phi, amip phôi | 5T |  |\n| - Kén khí phi | 5 |  |\n| - Hi chúng Loffler | 3T |  |\n| - bệnh bui phi | 6 |  |\n| - Xo phi k lan to hoc xo phi: |  |  |\n| + Không nh hưng chc năng hô hp, không bin chng | 4 |  |\n| + Ánh hưng chúc nǎng hô hp | 5 |  |\n| + Có bin chng gin ph qun cnh xo; khí ph thng cnh xơ | 6 |  |\n| 95 | Các bệnh màng phôi: |  |\n| - Ph mục viêm tràn dch to huyt (Sero fibrineuse): |  |  |\n| + Không do lao, không có di chúng dày dính màng phi | 3T |  |\n| + Do lao, có di chúng dày dính màng phi | 5T |  |\n| - Viêm mú màng phi không có di chúng dày dính màng phi nhiu | 6 |  |\n| - Ph mục viêm, tràn dch mn tính (kéo dài trên 2 tháng) ph mục viêm | 6 |  |\n| tràn dch máu (máu hút ra không đông), dung chp lng ngc |  |  |\n| - Vôi hoá màng phi: |  |  |\n| + Ít (không nh hưng đn chc năng hô hp, không gây ri loạn thịông | 3 |  |\n| khí hn ch, FVC > 80%), |  |  |\n| + Nhiu, din rng (nh hưng đn chc nǎng hô hp, gây rôi lon | 5 |  |\n| thông khí hn ch , FVC < 80%), |  |  |\n| - Xơ hoá lng ngc hoc dày dính rng toàn b mt bên màng phi | 6 |  |\n| - Tràn khí màng phi |  |  |\n| + Đã điêu tr khói | 3 |  |\n| + Tái phát nhiu ln | 4 |  |\n| 96 | bệnh u phôi | 5 |\n| 97 | Bênh lao phôi: |  |\n| - Nghi lao phi (có hi chng nhim đc lao, có tin s tip xúc và tin | 4T |  |\n| s lao) |  |  |\n| - Ho ra máu do lao | 5T |  |\n| - Lao phi nh mi mục (lao thâm nhim, lao huyt AFB (-) trong đòm | 5T |  |\n| bng soi trc tip, không có hang lao) |  |  |\n| - Lao phi mói mục nhung có AFB (+) trong đm bng soi trc tip, có | 6 |  |\n| hang lao |  |  |\n| - Lao phi kháng thuốc đon kháng, đa kháng | 6 |  |\n| - Lao phi đã khi hoc hoàn thành Điều tr Thời gian trên 3 năm, nu: |  |  |",
+          "old_content_sha256": "963663a821240cdcddf1bacbf4f621d9a09c6387eec47f3b82b946aaed89a8bd",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L22",
+      "lot": "thông_tư_88-p44-G3-p44",
+      "document_id": "thông_tư_88",
+      "risk_class": "G3",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_table_p44",
+          "page": 44,
+          "tier": "D",
+          "verification_status": "unverified_missing_canonical",
+          "risk_class": "G3",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p044.md",
+          "old_content_preview": "| TT | điểm |\n| --- | --- |\n| 10 |  |\n| TT | Bênh tt |\n| điểm |  |\n| + Hoàn toàn, không có bệnh lý tim mụch thc tn | 3 |\n| + Hoàn toàn, có bệnh lý tim mụch thc tn |  |\n| 4 |  |\n| - Block nhánh trái: |  |\n| + Không hoàn toàn |  |\n| 5 |  |\n| + Hoàn toàn |  |\n| 6 |  |\n| - Block nhánh phai + block nhánh trái | 6 |\n| - Lon nhp ngoi tâm thu tht: |  |\n| + Các NTT mt hoc gim đi sau vn đng | 2 |\n| + NTT tht thua (1 - 9 nhp/gi) | 3 |\n| + NTT tht trung bình (10 - 29 nhp/gi) | 4 |\n| + NTT tht dày (≥ 30 nhp/gio) | 5 |\n| + NTT tht đa | 6 |\n| + NTT tht tùng chùm hoc R/T | 6 |\n| + NTT tht trong các bệnh tim thc th | 6 |\n| - Lon nhp ngoi tâm thu nhī | 5 |\n| - Rung cuồng nhī, lon nhp hoàn toàn | 6 |\n| - Hi chúng nút xoang bệnh lý | 5 |\n| - Con nhip nhanh kch phát | 6 |\n| - Hi chúng Wolff-Parkinson-White | 6 |\n| - Hi chúng Brugada | 6 |\n| 103 | Bênh h thông mụch máu: |\n| - Viêm tc đng mụch các loi | 6 |\n| - Ri lon vn mụch (bệnh Raynaud) | 6 |\n| - Viêm tc tīnh mụch nông hoc sâu chi dưới | 5 |\n| 104 | Bênh tim: |\n| - bệnh tim bm sinh: |  |\n| + Chua gây rôi lon huyêt đng đáng k | 5 |\n| + Có ri lon v huyêt đng | 6 |\n| + Đã đuc can thip hoc phu thut truc 16 tui | 4 |\n| - bệnh van tim | 6 |\n| i | 6 |\n| S tin | 6 |\n| i i | 6 |\n| - Thp tim (thp khóp cp) và bệnh tim do thp | 6 |\n| - Các bệnh màng ngoài tim | 6 |\n| - Các khi u tim |  |\n| 9 |  |\n| C AK |  |\n| TT | Bé t |\n| Điểm |  |\n| 105 | Bênh khóp: |\n| - Các bệnh khóp nhim khun |  |\n| 5T |  |\n| - Lao khóp, lao ct sng |  |\n| 5 |  |\n| - Viêm khóp nhim khun, hi chúng Reiter, viêm khóp Lyme, các bệnh này |  |\n| 5T |  |\n| mói khói chua quá 6 tháng |  |\n| - Các bệnh viêm khóp do thp, viêm khóp dng thp, viêm ct sông |  |\n| dính khóp (Bechterew): |  |\n| + Nu chưa gây teo hoc bin dang khóp, cng khóp, chc năng khóp |  |\n| chua hn ch, sức khỏe toàn thân tt | 4 |\n| khóp, nh hưng tói sức khỏe toàn thân: |  |",
+          "old_content_sha256": "3424d57a2f793a090910bdf86e055947e8b67f9588432f269bade18c3ef63372",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L23",
+      "lot": "thông_tư_88-p45-G3-p45",
+      "document_id": "thông_tư_88",
+      "risk_class": "G3",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_table_p45",
+          "page": 45,
+          "tier": "D",
+          "verification_status": "unverified_missing_canonical",
+          "risk_class": "G3",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p045.md",
+          "old_content_preview": "| TT | Bệnh tật | điểm |\n| --- | --- | --- |\n| • mức độ nhę và vùa |  | 5 |\n| • Múc đ nng |  | 6 |\n| 106 | Bàn chân bęt: |  |\n| - Đi li không gây đau |  | 3 |\n| - Đi li đau, nh hưng mang vác, chy nhy |  | 4 |\n| 107 | Chai chân, mt cá, r chân: |  |\n| - Chai chân (Durillon) dày sùng nhung nn còn mm, đi li không nh huưng |  | 2 |\n| - Chai dày sng gây cm cng, đi li nh hưng |  | 4 |\n| - Mt cá lòng bàn chân (Corpolantaire): |  |  |\n| + Chi có 1 cái, đuòng kính ≤ 1cm, đi li không nh huưng |  | 2 |\n| + Có 2 cái, đuòng kính ≤ 1cm, đi li không nh hưng |  | 3 |\n| + Có ≥ 3 cái, hoc có 1- 2 cái nhung đuòng kính trên 1cm, hoc mt cá |  | 4 |\n| gây nh hưng đn đi li |  |  |\n| - R chân (Porokératose): |  |  |\n| + Có 1- 2 điểm lõm trong 1 cm², đuòng kính các điểm lõm dưới 2 mm, |  | 2 |\n| đi li không nh hưng |  |  |\n| + Có trên 2 điểm lõm trong 1 cm², hoc đuòng kính các điểm lõm trên |  | 3 |\n| 2 mm, đi li không nh hung |  |  |\n| + Có trên 2 điểm lõm trong 1 cm² và đuòng kính các điểm lõm trên 2 |  | 4 |\n| mm, đi li không ánh hưng |  |  |\n| + R chân nh hưng đn đi li |  | 5 |\n| 108 | Dinh ngón tay, ngón chân: |  |\n| - Chua x trí phu thut: |  |  |\n| + Không nh hưng đn chúc năng |  | 2 |\n| + Ít nh hưng đn chc năng |  | 3T |\n| + Ánh hung đn chc năng ca bàn tay, bàn chân |  | 4T |\n| - Đã x trí phu thut: |  |  |\n| + Không hoc rt ít nh hưng đn chc năng |  | 2 |\n| + Co kéo, nh hung đn chúc năng ca bàn tay, bàn chân |  | 4 |\n| 109 | Thùra ngón tay, ngón chân: |  |\n| - Chua ct bó |  | 3T |\n| - Đã ct b, nêu: |  |  |\n| + Không nh hung đn chúc năng ca bàn tay, bàn chân |  | 1 |\n| + Ít nh hung đn chc năng ca bàn tay, bàn chân |  | 2 |\n| + Ánh hung nhiu đến chúc năng ca bàn tay, bàn chân |  | 4 |\n| 110 | Mt ngón tay, ngón chân: |  |\n| - Mt 1 đt: |  |  |\n| + Cúa 1 ngón tay cái |  | 4 |\n| + Ca ngón tr bàn tay thun |  | 5 |\n| + Cúa ngón tró bàn tay không thun |  | 4 |\n| + Ca 1 ngón chân cái |  |  |\n| 4 |  |  |\n| + Ca 1 ngón khác ca bàn tay hoc bàn chân, nh hưng đn chúc năng |  |  |\n| 3 |  |  |\n| + Ca 1 ngón khác ca bàn tay hoc bàn chân, không nh hưng đn |  | 2 |\n| chúc năng |  |  |\n| - Mt 2 đt: |  |  |\n| + Cúa ngón tay tr bàn tay thun |  |  |\n| 6 |  |  |\n| + Ca ngón tr bàn tay không thun |  |  |\n| 5 |  |  |\n| + Cúa 1 ngón khác ca bàn tay hoc bàn chân |  |  |\n| 4 |  |  |\n| + Ca 2 ngón khác ca bàn tay hoc bàn chân |  |  |\n| 5 |  |  |",
+          "old_content_sha256": "3fbf513f580599913fa597db9c679bcbd360c0c6184f6affb20a9d37fb3b1875",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_table_p46",
+          "page": 46,
+          "tier": "D",
+          "verification_status": "unverified_missing_canonical",
+          "risk_class": "G3",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p046.md",
+          "old_content_preview": "| Bênh tt | điểm |\n| --- | --- |\n| - Mt 1 ngón: |  |\n| + Mt 1 ngón cái ca bàn tay thun | 6 |\n| + Mt 1 ngón cái ca bàn tay không thun | 5 |\n| + Mt 1 ngón cái ca bàn chân |  |\n|  | 5 |\n| + Mt 1 ngón tr ca bàn tay thun | 5 |\n| + Mt 1 ngón khác ca bàn tay hoc bàn chân | 4 |\n| - Mt 2 ngón: |  |\n| + Mt 2 ngón trong đó không mt ngón tay cái, ngón chân cái và ngón | 5 |\n| tró bàn tay thun |  |\n| + Mt 2 ngón trong đó có mt ngón tay cái, ngón chân cái, ngón tr bàn | 6 |\n| tay thun |  |\n| - Mt 3 ngón trở lên | 6 |\n| 111 | Co rút ngón tay, ngón chân: |\n| - Co rút tù 1 - 2 ngón tay hoc ngón chân | 5 |\n| - Co rút tù 3 ngón tay hoc ngón chân trở lên | 6 |\n| Lệch vęo ngón chân cái vào trong (Hallux varus) hay ra ngoài (Hallux |  |\n| 112 |  |\n| valgus): |  |\n| - Chua phu thut | 4T |\n| - Đã phu thut kt qu tt | 2 |\n| - Đã phu thut kt qu trung bình | 3 |\n| - Đã phu thut kt qu kém | 4 |\n| 113 | Chn thưong, vêt thuong khóp: |\n| - Khóp vùa và lón: |  |\n| + Chua Điều tri khi | 4T |\n| + Đã Điều tr khi, không đ li di chúng | 3 |\n| + Đã Điều tr, đ li di chng nh hưng vn đng | 4 |\n| - Khóp nhô: |  |\n| + Không nh hưng hoc ít nh hưng đn vn đng | 2 |\n| + Ánh hưng nhiu đn vn đng | 3 |\n| 114 | Sai khóp xuong: |\n| - Sai khóp nhó, vùa: |  |\n| + Chưa Điều tr khi | 3T |\n| + Đã Điều tr khi, không đ li di chúng | 2 |\n| - Sai khóp va đã Điều tr nhưng đ li di chúng thành c tt cn tr đn | 4 |\n| lao đng và sinh hot |  |\n| - Sai khóp lón: |  |\n| + Đã nn chinh khng đ li di chúng | 3 |\n| + Đã nn chinh đ li di chúng | 4-5 |\n| + Đã đuc phu thut nn chinh: |  |\n| • Nu không đ li di chúng, đã đuc theo dõi 1 năm trở lên, lao đng | 3 |\n| sinh hot bình thuòng |  |\n| • Đ li di chng nh | 5 |\n| • Đ li di chúng đau, hn ch vn đng, thoái hoá bin dng hoc cng khóp | 6 |\n| - Sai khóp lón không nn chinh thành c tt cn tr đn lao đng và | 6 |\n| sinh hot |  |\n| - Sai khóp bệnh lý các khóp lón | 6 |\n| - Sai khóp tái phát nhiu ln | 6 |\n| 115 | Gãy xuong: |\n| - Gãy xuong nhó: |  |\n|  | 3T |\n| + Chua lin xuong |  |",
+          "old_content_sha256": "775dcec83e779852414491c4b8b510bac0fbdcad47b0f2e2e9e1412922c15606",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L24",
+      "lot": "thông_tư_88-p48-G3-p48",
+      "document_id": "thông_tư_88",
+      "risk_class": "G3",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_table_p48",
+          "page": 48,
+          "tier": "D",
+          "verification_status": "unverified_missing_canonical",
+          "risk_class": "G3",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p048.md",
+          "old_content_preview": "| Bệnh tật | điểm |  |\n| --- | --- | --- |\n| - Chua m | 5 |  |\n| 125 |  |  |\n| Ô khuyêt xưong xưong dài: |  |  |\n| - Ánh hưng đn đ vng ca xuong | 5 |  |\n| - Không nh hưng đn đ vng ca xưong | 4 |  |\n| 126 | Hoi t vô khun chóm xưong đùi |  |\n|  | 5 |  |\n| 127 |  |  |\n| Viêm vô khun lồi cù trưc xuong chày | 4 |  |\n| 128 | Hoi t vô khun mào xuong chày: |  |\n| - Đã m đc xưong, kt qu tt | 4 |  |\n| - Chua m, đau tái phát nhiu ln | 5T |  |\n| 129 | Hoi t vô khun li cu xuong cánh tay |  |\n|  | 4T |  |\n| 130 | Bàn chân thung: |  |\n| - Không ngn chi hoc có ngn chi tù 1 - 3 cm | 5 |  |\n| - Có ngán chi trên 3 cm |  |  |\n|  | 6 |  |\n| 131 | Đút gân gót (gân Achill) |  |\n| - Chua Điều tr |  |  |\n|  | 5 |  |\n| - Đã khâu ni, gân lin tt, chúc nǎng khóp c chân, bàn chân bình |  |  |\n| thuòng | 2 |  |\n| - Đã khâu ni, gân lin tt, chúc năng khóp c chân, bàn chân hn ch |  |  |\n| nhę | 3 |  |\n| - Đã khâu ni, gân lin tt, chúc năng khóp c chân, bàn chân hn ch |  |  |\n| vùa và nng | 4 |  |\n| - Gân không lin |  |  |\n|  | 5 |  |\n| 132 | D tt bàn chân khèo: |  |\n| - Cá 2 bàn chân |  |  |\n|  | 6 |  |\n| - 1 bàn chân | 5 |  |\n| 133 | Di chúng bi lit, lit mm chi thê: |  |\n| - Múc đ nng | 6 |  |\n| - Múc đ vùra | 5 |  |\n| 134 | Di chúng bi não, lit cúng chi th | 6 |\n| 135 | Bàn tay khèo | 6 |\n| 136 | D tt bm sinh thiếu xuưong chi th (xuong quay, xuong chy...) | 6 |\n| 137 | Sęo bóng và các loi sęo do các nguyên nhân khác: |  |\n| - Nh, đã lành, không nh hưng đn vn đng, sinh hot và lao đng | 1-2 |  |\n| - Nh, đã lành, có nh hưng đn thm m ( mt, c): |  |  |\n| + It | 3 |  |\n| + Nhiu | 4 |  |\n| - Co kéo gây bin dng: |  |  |\n| + Ành hung ít đn chc phn, sinh hot và lao đng | 4 |  |\n| + Ánh hưng nhiu đn thm m, lao đng, sinh hot | 5 |  |\n| 138 | Giãn tīnh mụch chân (Varice): |  |\n| - Chua thành búi | 3 |  |\n| - Đã thành búi, chy nhy đi li nhiu thì căng, tc | 4 |  |\n| - Đã phu thut kt qu tt | 3 |  |\n| 139 | Các loi u: |  |\n| - U lành tính (u m, u xơ, nang nhày, u xưong), không nh hưng tói |  |  |\n| sức khỏe, lao đng, luyn tp, sinh hot: |  |  |\n| + Nu đuòng kính khi u dưới 1 cm: |  |  |\n|  | 1 |  |\n| + Nu đuòng kính khi u tù 1 - 2 cm: |  |  |\n|  | 2 |  |\n| + Nu đuòng kính khi u tù 3 - 4 cm: |  |  |\n|  | 3 |  |",
+          "old_content_sha256": "eec343faf296a46047a7da1397b71f4b58a3c0cd7409ff682ebcd8dcb78f2c28",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L25",
+      "lot": "thông_tư_88-p53-G2-p53",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_table_p53",
+          "page": 53,
+          "tier": "A",
+          "verification_status": "verified_canonical_docx",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p053.md",
+          "old_content_preview": "| Bệnh tật | điểm |  |\n| --- | --- | --- |\n| - Viêm nút quanh đng mụch |  |  |\n|  | 5 |  |\n| - Các hi chúng trùng lp khác |  |  |\n| 173 |  |  |\n| bệnh da có vy: |  |  |\n| - bệnh vy nn các th |  |  |\n| 4-5-6 |  |  |\n| - Á vy nn |  |  |\n|  | 3 |  |\n| - Vy phn hng Gibert |  |  |\n|  | 3T |  |\n| - Lichen phăng |  |  |\n|  | 5 |  |\n| - Vy phn đ nang lông | 3 |  |\n| - bệnh vy cá |  |  |\n|  | 4 |  |\n| 174 | bệnh rői lon sc tô: |  |\n| - bệnh bch bin: |  |  |\n| + Th khu trú, đút đon |  |  |\n|  | 3 |  |\n| + Th lan ta |  |  |\n|  | 4 |  |\n| - Sm da |  |  |\n| + Khu trú vùng má (rám má) | 2 |  |\n| + Ri rác (nguyên nhân ni tit) | 5 |  |\n| - Đã phu thut ghép da | Tính điểm theo mục 137 |  |\n| 175 | Các tt bm sinh da, bt các loi: |  |\n| - Din tích dưới 3 cm², không vùng mt - c | 1 |  |\n| - Din tích tích tù 3 - 9 cm² không vùng mt - c, hoc din tích dưới | 2 |  |\n| 3 cm² vùng mt - c |  |  |\n| - Din tích tù 10 - 20 cm² không vùng mt - c, hoc din tích tù 3 - 4 | 3 |  |\n| cm² vùng mt - c |  |  |\n| - Din tích trên 4 cm² vùng mt - c, hoc din tích trên 20 cm², hoc | 4 |  |\n| có ri rác nhiu noi |  |  |\n| 176 | Bênh phong tât c các thê: | 6 |\n| 177 | bệnh lây theo đuòng tình dc: |  |\n| - Giang mai: |  |  |\n| + Giang mai giai đon 1 và 2 sóm, đã Điều tr đúng, đú phác đồ | 3 |  |\n| + Giang mai giai đon 2 mun, đã Điều tr đúng, đ phác đồ | 4 |  |\n| + Giang mai giai đon 3 | 6 |  |\n| + Giang mai chua Điều tr n định | 5 |  |\n| - Lu: |  |  |\n| + Lu cp đã Điều tr khi | 2 |  |\n| + Lu cp chua Điều tr | 4 |  |\n| + Lu mn có tn thưong b phn tit niu, sinh dc | 5 |  |\n| - bệnh h cam (Chancremou): |  |  |\n| + Đã Điều tr khói | 3 |  |\n| + Chua Điều tr | 4 |  |\n| - Sùi mào gà (Papyloma) | 4 |  |\n| - bệnh ht xoài (Nicolas-Favre) | 5 |  |\n| - Nhim HIV | 6 |  |\n| 178 | Dày sùng lòng bàn chân co đa | 5 |\n| 179 | Trúng cá và mt só bệnh khác: |  |\n| - Trúng cá thuòng (chi tính vùng mt): |  |  |\n| + dưới 100 sn, không có mn mú | 1 |  |\n| + Tù 100 - 200 sn và/hoc < 5 mn mú | 2T |  |\n| + > 200 sn và/hoc ≥ 5 mn mú | 3T |  |\n| - Trúng cá hoi t, trúng cá mụch luon, trúng cá so lồi | 4 |  |",
+          "old_content_sha256": "54d6c9b73370120b9ab9dee34e8ccb1cc7b18eedbd26a0aad96f31f66da2037b",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L26",
+      "lot": "thông_tư_88-p52-G3-p52",
+      "document_id": "thông_tư_88",
+      "risk_class": "G3",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_table_p52",
+          "page": 52,
+          "tier": "D",
+          "verification_status": "unverified_missing_canonical",
+          "risk_class": "G3",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p052.md",
+          "old_content_preview": "| 164 | Bênh tt | điểm |\n| --- | --- | --- |\n| Nám móng: |  |  |\n| - Có tù 1 - 2 móng b nâm |  |  |\n|  |  | 2T |\n| - Có tù 3 - 4 móng b nm |  |  |\n|  |  | 3T |\n| - Có tù 5 móng trở lên b nm |  |  |\n| 165 |  | 4T |\n| Nâm da chân (Nâm ke) |  |  |\n| - Chi bt trng tù 1 - 2 ke |  |  |\n|  |  | 2T |\n| - Chi bt trǎng t 3 - 4 k |  |  |\n|  |  | 3T |\n| - Bt trng tù 5 k trở lên, hoc có mn nưc tù 3 k trở lên |  |  |\n|  |  | 4T |\n| 166 | bệnh Lang ben: |  |\n| - Th khu trú (mt hoc vai hoc lưng...), din tích dưới 1/3 din tích co |  |  |\n|  |  | 2T |\n| th |  |  |\n| - Th lan tóa chim trên 1/3 din tích co th |  |  |\n|  |  | 3T |\n| - Th lan ta chim trên 1/3 din tích co th, nh hưng đn thm m |  |  |\n|  |  | 4T |\n| (b nhiu vùng mt, c, gáy) |  |  |\n| 167 | Nám tóc, rng tóc do các nguyên nhân: |  |\n| - Múc đ nhę |  |  |\n|  |  | 3 |\n| - Múc đ vùra |  |  |\n|  |  | 4 |\n| - Múc đ nng |  |  |\n|  |  | 5 |\n| 168 | B mục tù 2 loi nm nêu trên trở lên (t mục 163-167) |  |\n| Ly điểm ca nhim loi |  |  |\n| nm nng nht |  |  |\n| và tăng lên 1 điểm |  |  |\n| 169 | Ghé: |  |\n| - Th gián đon, khu trú, chua có bin chúng: Viêm da nhim khun, |  | 2T |\n| chàm hoá... |  |  |\n| - Th có bin chng: Viêm da nhim khun, chàm hoá... nhung còn khu |  | 3T |\n| trú |  |  |\n| - Ghé ri rác toàn thân và có bin chng: Viêm da nhim khun, chàm |  | 4T |\n| hoá... |  |  |\n| 170 | Viêm da |  |\n| - Viêm da tip xúc d ng/kích úng |  |  |\n|  |  | 3 |\n| - Viêm nang lông |  |  |\n|  |  | 3T |\n| - Chàm vi khun |  |  |\n|  |  | 3T |\n| - Chàm hóa do bệnh da khác (nm, tip xúc...) |  |  |\n|  |  | 4 |\n| - Á sng (viêm da cơ đa lòng bàn tay, ban chân), á sng vùng đu |  | 2 |\n| (chàm không r nguyên nhân) |  |  |\n| - Viêm da co đa |  | 6 |\n| - Viêm da du |  | 4 |\n| - T đia |  |  |\n|  |  | 5 |\n| - Viêm da thn kinh (Niken đon dng mn tính) |  |  |\n| + Khu trú |  | 4 |\n| + Lan ta (nhiu noi) |  | 5 |\n| 171 | Bênh da bong nuóc (Pemphigus, Pemphigoid, Duhring Brocq) | 6 |\n| 172 | bệnh tổ chức liên kêt: |  |\n| - Lupus ban đ: |  |  |\n| + Lupus ban đ mn (dng đia) |  | 5 |\n| + Lupus ban đ h thng |  |  |\n|  |  | 6 |\n| - Xo cúng bì: |  |  |\n| + Khu trú |  |  |\n|  |  | 4 |\n| + Toàn th |  |  |\n|  |  | 6 |\n| - Viêm da co |  |  |\n|  |  | 6 |",
+          "old_content_sha256": "6c5ed324f1f14e753187aebbe2f9d02ac73881e484f346d0afb6764aae1b39cd",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L27",
+      "lot": "thông_tư_88-p56-G2-1151",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1151",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "*Só 1: thị lực: thị lực là tiêu chuẩn co bn đ đánh giá súc nhìn ca tng mt, mun đo",
+          "old_content_sha256": "a4e16c763b8032779ec2bf18027a6e48054a9e4bf712dfb939033039bbe08083",
+          "new_content": "Số 1: Thị lực: Thị lực là tiêu chuẩn cơ bản để đánh giá sức nhìn của từng mắt, muốn đo",
+          "new_content_sha256": "c07199e44e87bdd813a955c23774c2caecbe8411a70020a21516d784ecddacd0",
+          "repair_confidence": 0.925,
+          "repair_note": "token-level repair, 11/21 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1157",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "+ Ch đen, nn trng, hàng 7/10 đn 8/10 phi treo ngang tm mt nhìn.",
+          "old_content_sha256": "6b4db6aab7dc88366141b4a7631b85d582aea4a2726c0626621ae858a807bfae",
+          "new_content": "+ Chữ đen, nền trắng, hàng 7/10 đến 8/10 phải treo ngang tầm mắt nhìn.",
+          "new_content_sha256": "9a601f0ba8e7e4c8a2f3cfc82e71ff1d4560bb89f02db799bf859c6da525d63a",
+          "repair_confidence": 0.97,
+          "repair_note": "token-level repair, 7/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1159",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "mt, quá sáng hoc sáng di vào mt ngui đc hoc ti quá nh hưng tói súc nhìn ca ngưi",
+          "old_content_sha256": "103a5b727376123f3b7e8431d9c5a75e067ecc69c0c4791579727f466b25c1fb",
+          "new_content": "mắt, quá sáng hoặc sáng dọi vào mắt người đọc hoặc tối quá ảnh hưởng tới sức nhìn của người",
+          "new_content_sha256": "4876a4c9d74eaed37939aa725f4e04a323a4f01d42ded3298c508d7f7a8a5584",
+          "repair_confidence": 0.861,
+          "repair_note": "token-level repair, 14/20 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1161",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "+ Ngui đc phi che mt 1 bên bng 1 ming bìa cng (không che bng tay) và khi đc",
+          "old_content_sha256": "bebee12842ea055f382ef99d49904a6e800623c8322e18e1c586ea3da0981312",
+          "new_content": "+ Ngui đc phải che mắt 1 bên bằng 1 miếng bìa cứng (không che bằng tay) và khi đọc",
+          "new_content_sha256": "b374e50c1008f37bdfc53ba7992f3e131f3114ac5540051c93c1e1137d64114a",
+          "repair_confidence": 0.9,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1162",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "c 2 mt đu m (1 mt m sau bìa che).",
+          "old_content_sha256": "e49a4b310e77db79e12cbb5b41fc6c23d793d12f7b664abb721f7b318d371a0c",
+          "new_content": "cả 2 mắt đều mở (1 mắt mở sau bìa che).",
+          "new_content_sha256": "95639eaf87f86dc9fc6ff702fd351e2018b49715b960acbff9f99c4b4e66ba56",
+          "repair_confidence": 0.814,
+          "repair_note": "token-level repair, 6/11 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L28",
+      "lot": "thông_tư_88-p56-G2-1166",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1166",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "- Cách tính tng thị lực 2 mt: Nu thị lực cao hn 10/10 vn chi tính là 10/10.",
+          "old_content_sha256": "ebd1a9f3ad409d89f65f5d2f7c275c754a053cbc7cdff2144c8d27baac1b178d",
+          "new_content": "- Cách tính tổng thị lực 2 mắt: Nếu thị lực cao hơn 10/10 vẫn chỉ tính là 10/10.",
+          "new_content_sha256": "8fd10d8aadc5f5ad203deb53a1d1390d794495615c1898285bbded3c04c22127",
+          "repair_confidence": 0.981,
+          "repair_note": "token-level repair, 6/19 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1167",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "Ví d: Mt phi 12/10, mt trái 5/10 thì tng thị lực 2 mt là 15/10.",
+          "old_content_sha256": "34020e591adcfdc335e4272e541f875d135e5dc123fd631dafdd742843adc669",
+          "new_content": "Ví d: Mắt phải 12/10, mắt trái 5/10 thì tổng thị lực 2 mắt là 15/10.",
+          "new_content_sha256": "3583233fddd5a1a84ee0f76600c4c57120e388a94a45566614e8e8470aa33b6e",
+          "repair_confidence": 0.974,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1168",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "- Khi tính tng thị lực đ phân loại thì chú thị lực ca mt phi. thị lực ca mt trái",
+          "old_content_sha256": "2e08c9a2daa6a2b064e98da6c8839e6c69ea64cdf81bc29baa8a36299a8eb846",
+          "new_content": "- Khi tính tổng thị lực để phân loại thì chú ý thị lực của mắt phải. Thị lực của mắt trái",
+          "new_content_sha256": "a0e7758262c861d2309b4bac8f74f956394ff611daa653c79338e7dd581d9701",
+          "repair_confidence": 0.858,
+          "repair_note": "token-level repair, 9/21 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1169",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "không th bù cho mt phi đuc mà thị lực ca mt phi vn phi nhu tiêu chuẩn đã quy định.",
+          "old_content_sha256": "43670b8ffcf28e7ead1ee7a343c167f46f234020a4f4ec3c8594d26e840e0759",
+          "new_content": "không thể bù cho mắt phải được mà thị lực của mắt phải vẫn phải như tiêu chuẩn đã quy định.",
+          "new_content_sha256": "08cadd91ee516d106cadb0d2dee0595a0ee7e0703133f7ecc19fe2c6c63094f5",
+          "repair_confidence": 0.864,
+          "repair_note": "token-level repair, 10/21 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1170",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "- Khi kim tra thị lực không kính, nu thị lực 2 mt không đt 19/10 thì nhân viên chuyên",
+          "old_content_sha256": "49893a2f7074a268b4c308167f61edb5c51e3057c6fa405f98d255c2e807f2b8",
+          "new_content": "- Khi kiểm tra thị lực không kính, nếu thị lực 2 mắt không đạt 19/10 thì nhân viên chuyên",
+          "new_content_sha256": "c8e9e9ba7517d7d25c10131c5215e49b04413f2b303f3903318e7b9c53a9fbcf",
+          "repair_confidence": 0.806,
+          "repair_note": "token-level repair, 4/20 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L29",
+      "lot": "thông_tư_88-p56-G2-1171",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1171",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "môn phi tip tc kim tra thị lực sau chinh kính. Thông thưng, thị lực 2 mt chinh kính ti đa",
+          "old_content_sha256": "78eac637b69c4211f46d4b53b3d75c89c1d2d3109bcc0f198d0dfc8d7338032b",
+          "new_content": "môn phải tiếp tục kiểm tra thị lực sau chỉnh kính. Thông thường, thị lực 2 mắt chỉnh kính tối đa",
+          "new_content_sha256": "91aeec2cfed203531c5904b83df00c866134dfbaa904871af29669b15aefaf07",
+          "repair_confidence": 0.81,
+          "repair_note": "token-level repair, 9/21 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1172",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "phi đt 19/10 trở lên. Trưòng hp sau chinh kính ti đa, thị lực 2 mt không đt 19/10, bác sĩ",
+          "old_content_sha256": "5ba11f83cb26ca6a8e327b7fd41661b5ce7c435b1c5af9a1a337bf7ca7496eb5",
+          "new_content": "phải đạt 19/10 trở lên. Trường hợp sau chỉnh kính tối đa, thị lực 2 mắt không đạt 19/10, bác sĩ",
+          "new_content_sha256": "ce0ec200f0d8fba7d37ea6c18f0ec947fc06936f0f4fa0073b98661f9bb7bac2",
+          "repair_confidence": 0.8,
+          "repair_note": "token-level repair, 8/21 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1173",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "chuyên khoa mt phái đánh giá, tìm nguyên nhân bệnh lý gây gim thị lực. Cho điểm thị lực:",
+          "old_content_sha256": "fa55543a5f4f00d2ed13c1a2b9dbc69138cd66cc8d728415a8d0c9fe190f4707",
+          "new_content": "chuyên khoa mắt phải đánh giá, tìm nguyên nhân bệnh lý gây giảm thị lực. Cho điểm thị lực:",
+          "new_content_sha256": "1e7f61def42781fc09924132d3aa0b5643785d125d7bf6b131d4e9d0d255ec49",
+          "repair_confidence": 0.809,
+          "repair_note": "token-level repair, 3/19 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1174",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "+ Nu thị lực không kính 2 mt đt 19/10 trở lên: Cho điểm theo thị lực không kính.",
+          "old_content_sha256": "8c4e8daebd856fe758dc63c9a9b2f1ea4f909ac4a3ebb5a6fa519608f9a6a912",
+          "new_content": "+ Nếu thị lực không kính 2 mắt đạt 19/10 trở lên: Cho điểm theo thị lực không kính",
+          "new_content_sha256": "78024d670a4bb2217eddd66a3683d3471f02fdeff37cdfa5f7e0cc8d46196226",
+          "repair_confidence": 0.988,
+          "repair_note": "token-level repair, 4/19 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1175",
+          "page": 56,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p056.md",
+          "old_content_preview": "+ Nu thị lực không kính 2 mt không đt 19/10: Cho điểm theo thị lực sau chnh kính ti đa.",
+          "old_content_sha256": "e9f8eea857e5656c68a9459b58b8da95f0358c51d50861c0ca531eaaf6d60566",
+          "new_content": "+ Nếu thị lực không kính 2 mắt không đạt 19/10: Cho điểm theo thị lực sau chỉnh kính tối đa.",
+          "new_content_sha256": "2f071134ba3eb3f06c56c04957f9d26f9d85664aac945b0fc8e564f2781c1aef",
+          "repair_confidence": 0.983,
+          "repair_note": "token-level repair, 5/21 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L30",
+      "lot": "thông_tư_88-p58-G2-1190",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1190",
+          "page": 58,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p058.md",
+          "old_content_preview": "- Răng b viêm túy hoc ty b hoi t chi coi nhu là mt súc nhai tm thi.",
+          "old_content_sha256": "3da20323b184ad6c49eaf863697da5811601f9a49d3d442058b044ed1ed89e9e",
+          "new_content": "- Răng b viêm tủy hoặc ty b hoi t chỉ coi như là mất sức nhai tạm thời.",
+          "new_content_sha256": "df10012357796793e306b0a55d9b8a2ddbfe4839dbc2dd9fa8a1144e2242257b",
+          "repair_confidence": 0.966,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1191",
+          "page": 58,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p058.md",
+          "old_content_preview": "- Răng b lung lay đn mức độ không Điều tr đuc cn phi nh; hoc mt ht thân răng còn chân thì",
+          "old_content_sha256": "d5bac600d67d580bdd0cfb67f604b82cf03bf8efdcf6e9db2c52fd76b611fc87",
+          "new_content": "- Răng b lung lay đến mức độ không điều tr đuc cn phi nh; hoặc mất hết thân răng còn chân thì",
+          "new_content_sha256": "c13e1781aef0af87bd13b4163c55fa6291a2643f5b55a831c29cf7d6ca218b17",
+          "repair_confidence": 0.939,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1192",
+          "page": 58,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p058.md",
+          "old_content_preview": "coi nhu mt răng.",
+          "old_content_sha256": "ebaf350b77d0ff47d308d6d3de833a72ead2ea38add25e66361b8a0eaf0f63e7",
+          "new_content": "coi như mất cả răng",
+          "new_content_sha256": "475b7605fb05f72d6f013185d063f9d8fd6bac4cf7feb6ca0bc2152a984a6d86",
+          "repair_confidence": 0.804,
+          "repair_note": "token-level repair, 3/4 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1193",
+          "page": 58,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p058.md",
+          "old_content_preview": "- Nu mt 1 răng thì coi nhu mt c răng cùng s đi din vi mt nhai.",
+          "old_content_sha256": "a6aa188a292d81d5dac45a59e11a67364435cfd4ccbb3cd44ae9408fb3cb0209",
+          "new_content": "- Nếu mất 1 răng thì coi như mất cả răng cùng s đi din vi mặt nhai.",
+          "new_content_sha256": "fc5a613da8f3fc0fb7b2de2e52ab5d7f4bae1a65accaeaaf5fc84bdf9426dc42",
+          "repair_confidence": 0.964,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1194",
+          "page": 58,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p058.md",
+          "old_content_preview": "Ví d: Mt răng 16 thì coi nhu mt sc nhai c răng 46 và tính mt 10% sc nhai.",
+          "old_content_sha256": "60826d65a1088f877df708f2ffc83f984fadeebf780354e321c1bede06dd8a48",
+          "new_content": "Ví dụ: Mất răng 16 thì coi như mất sức nhai cả răng 46 và tính mất 10% sức nhai.",
+          "new_content_sha256": "4a2639f8efbfa0c227c58a2e2fb1ab1886f2342027d50eeda9425c0bf4e46406",
+          "repair_confidence": 0.974,
+          "repair_note": "token-level repair, 8/20 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L31",
+      "lot": "thông_tư_88-p58-G2-1195",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1195",
+          "page": 58,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p058.md",
+          "old_content_preview": "- Nu mt 4 răng khôn hàm trên và dưới thì không tính là mt sc nhai (vì có nhiu ngui không",
+          "old_content_sha256": "bef3a8236e280c8d8f866b5a4c3ad2766beffbfdee84809c3f8c046dbafc1dd0",
+          "new_content": "- Nếu mất 4 răng khôn hàm trên và dưới thì không tính là mất sức nhai (vì có nhiều người không",
+          "new_content_sha256": "9c92e21ee9025387e4f5a54cecd3965037d9c3f708840e1727036588f7a22d9b",
+          "repair_confidence": 0.952,
+          "repair_note": "token-level repair, 6/22 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1238",
+          "page": 59,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p059.md",
+          "old_content_preview": "hoc trái. Khóp cn di Lệch là khi tu th trên mà hai hàm b h hoc Lệch sang mt bên.",
+          "old_content_sha256": "1835c7de7fb4b6a0c4473aff7218f54a2f703bc221a2a78d7e51de347c8d3980",
+          "new_content": "hoặc trái. Khớp cắn di lệch là khi ở tư thế trên mà hai hàm b h hoặc lệch sang một bên.",
+          "new_content_sha256": "aa203a13eb86786013ff45d6d67c004c4a9aa6a185a6f9b7afc8f040b9415ea6",
+          "repair_confidence": 0.804,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1245",
+          "page": 59,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p059.md",
+          "old_content_preview": "Chn đoán xác định ≥ 5 điểm",
+          "old_content_sha256": "3d4be16093d4b08b421f47011f2db3bccba4088ae47c256f78446ff5229070ce",
+          "new_content": "Chấn đoán xác định ≥ 5 điểm",
+          "new_content_sha256": "1204cfd6c7adab8d3280cee743312a1644f5dc6ce34d079c924297d5ed7c2e2d",
+          "repair_confidence": 0.99,
+          "repair_note": "token-level repair, 1/7 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1249",
+          "page": 59,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p059.md",
+          "old_content_preview": "Chn đoán xác định ≥ 5 điểm.",
+          "old_content_sha256": "c1b49f16fe3b8de94f218eec4e009f3f657c164d88d465075b8f0236a6a4438b",
+          "new_content": "Chấn đoán xác định ≥ 5 điểm",
+          "new_content_sha256": "1204cfd6c7adab8d3280cee743312a1644f5dc6ce34d079c924297d5ed7c2e2d",
+          "repair_confidence": 0.99,
+          "repair_note": "token-level repair, 2/7 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1252",
+          "page": 59,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p059.md",
+          "old_content_preview": "Đánh giá kt qu: Bình thưng 0 điểm; Chn đoán xác định ≥ 1 điểm.",
+          "old_content_sha256": "f9fb77bf89750d9f59abd17805fa367ae57232f7ad92986df50ceb585e87a22b",
+          "new_content": "Đánh giá kết quả: Bình thường 0 điểm; Chấn đoán xác định ≥ 1 điểm.",
+          "new_content_sha256": "a3b1e94c2f0a0e16ffe01b2f059241b8c8162b03d851b75831ced72f2f4c1c24",
+          "repair_confidence": 0.98,
+          "repair_note": "token-level repair, 4/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L32",
+      "lot": "thông_tư_88-p61-G2-1304",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1304",
+          "page": 61,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p061.md",
+          "old_content_preview": "Korotkoff) và huyt áp tâm trưong tưong ng vi khi mt hn ting đp (pha V ca Korotkoff).",
+          "old_content_sha256": "d881347c060330072f652fdba32e55ab1555141835ddc0bbc694c98e2054265d",
+          "new_content": "Korotkoff) và huyết áp tâm trương tương ứng với khi mất hẳn tiếng đập (pha V của Korotkoff).",
+          "new_content_sha256": "573cb81421387ce7568fdeeebd1068c0f49629483797968b5056a2bfaa67ab81",
+          "repair_confidence": 0.975,
+          "repair_note": "token-level repair, 10/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1315",
+          "page": 61,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p061.md",
+          "old_content_preview": "- Thng nht cách phân loại: Nu huyt áp tm thu và huyt áp tâm truong không cùng mt",
+          "old_content_sha256": "bb45bf0a5496bae4f14492da42df13faac4f4ebdff62b9d33f7b1825890118d3",
+          "new_content": "- Thống nhất cách phân loại: Nếu huyết áp tâm thu và huyết áp tâm trương không cùng một",
+          "new_content_sha256": "6f9ad42f400d5748fa228be547747479061180afd87f75afa136ed4f170716a2",
+          "repair_confidence": 0.838,
+          "repair_note": "token-level repair, 8/19 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1349",
+          "page": 61,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p061.md",
+          "old_content_preview": "chân ti ch trong 5 phút). Nu ngoi tâm thu gim hoc mt đi thì ghi nhn là ngoi tm thu co năng,",
+          "old_content_sha256": "0002130e861c077b8dbe0277e808cd9ab80b1763b9a5b4b20878b68177231e2c",
+          "new_content": "chân tại chỗ trong 5 phút). Nếu ngoại tâm thu giảm hoặc mất đi thì ghi nhận là ngoại tâm thu cơ năng,",
+          "new_content_sha256": "f97ac3176816ffa0bce503f69b8a07034b330d2486947ef5e4720b2e61176448",
+          "repair_confidence": 0.808,
+          "repair_note": "token-level repair, 11/23 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1376",
+          "page": 62,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p062.md",
+          "old_content_preview": "ngn và không thô ráp, mt đi khi vn đng hoc thay đi tu th. Ting th nht và th hai phân đôi",
+          "old_content_sha256": "c90038d38d6cd1fe5f2f64b8a4e74394039841fa65bb33eef85591f193208643",
+          "new_content": "ngắn và không thô ráp, mất đi khi vận động hoặc thay đổi tư th. Tiếng thứ nhất và thứ hai phân đôi",
+          "new_content_sha256": "562db0dcee8a218ac7a6e60b915d1ea819884d8e84eb3b4aef3f2f5317ac2d2c",
+          "repair_confidence": 0.797,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1380",
+          "page": 62,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p062.md",
+          "old_content_preview": "khun và không sinh m. V lâm sàng có viêm r rt mt vài khóp va và nh nhu: gi, c chân,",
+          "old_content_sha256": "94d502adedfa652c49f6364c35db97f2c2e68bf125ac29a33c9c848ae323b88f",
+          "new_content": "khuẩn và không sinh m. V lâm sàng có viêm rõ rệt một vài khớp vừa và nhỏ như: gối, cổ chân,",
+          "new_content_sha256": "9c451b9256a326d271130ac3b399004664b9331ae838d1aba2ec040e3919ab17",
+          "repair_confidence": 0.815,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L33",
+      "lot": "thông_tư_88-p62-G2-1381",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1381",
+          "page": 62,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p062.md",
+          "old_content_preview": "ngón chân, khuu tay, ngón tay... thưng viêm không đi xúng, khng di chuyn, không gây teo co",
+          "old_content_sha256": "62b3c96fc4cc9f0f679b704998d4316f17749904796fef372d1e2c28a2363516",
+          "new_content": "ngón chân, khuỷu tay, ngón tay... thường viêm không đối xứng, không di chuyển, không gây teo cơ",
+          "new_content_sha256": "3c0464da69157706a0b57d403fd1db95ea3d9beb25070659bb24c3fd2eb28c7c",
+          "repair_confidence": 0.818,
+          "repair_note": "token-level repair, 7/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1383",
+          "page": 62,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p062.md",
+          "old_content_preview": "- Hi chng Reiter: Là mt loi viêm khóp phn ng xut hin sau khi bệnh nhân b mt hi",
+          "old_content_sha256": "75518a7d70fb1498e7245586b957e6d58ff207276876a8bd76490e23c93c8f55",
+          "new_content": "- Hội chứng Reiter: Là một loại viêm khớp phản ứng xuất hiện sau khi bệnh nhân b một hi",
+          "new_content_sha256": "560f44f24ec8ae81ff34a39561185053eb7ff25a26485433b8f8c43caea23c03",
+          "repair_confidence": 0.814,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1385",
+          "page": 62,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p062.md",
+          "old_content_preview": "viêm kt mục và viêm niu đo. Tuy các triu chng có mt và niu đo có th chi mức độ nh và",
+          "old_content_sha256": "07a0a58f7a604d15cf223a435030bbfcd69690827bfc50804ab36b1834a785b6",
+          "new_content": "viêm kết mạc và viêm niệu đạo. Tuy các triệu chứng có ở mắt và niệu đạo có thể chỉ ở mức độ nhẹ và",
+          "new_content_sha256": "4087464a16dab14e35987e35a319c6b3fe4e9f96ec97f575c6e5bdf0bd5a5884",
+          "repair_confidence": 0.811,
+          "repair_note": "token-level repair, 12/23 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1392",
+          "page": 62,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p062.md",
+          "old_content_preview": "- Hay ri lon tiêu hoá, ngưi luôn mt mi.",
+          "old_content_sha256": "32d72f4788c5d6406e86f1ac465865ceca837c6b9bb57816c71b9856ef7defbc",
+          "new_content": "- Hay rối loạn tiêu hoá, người luôn mệt mỏi.",
+          "new_content_sha256": "987a0cceb7b31c01f479494a2357f8995265762815f0e63f1e45b99d85b7740c",
+          "repair_confidence": 0.963,
+          "repair_note": "token-level repair, 5/10 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1425",
+          "page": 63,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p063.md",
+          "old_content_preview": "- Th khu trú: Thưòng ni mt thành đám đ, ranh giói r, có vy sng gn cht, xen k so,",
+          "old_content_sha256": "d4bbeb96d99d741cfdc79cc6c5a9ea97745add8cc20d3b4824a359fadd9c8475",
+          "new_content": "- Thể khu trú: Thường nổi ở mặt thành đám đỏ, ranh giới r, có vy sng gn cht, xen k so,",
+          "new_content_sha256": "0db60381942daa2d60ea2a230ee452c060f8dc73620d440faffcbd0717b08d84",
+          "repair_confidence": 0.917,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L34",
+      "lot": "thông_tư_88-p64-G2-1452",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1452",
+          "page": 64,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p064.md",
+          "old_content_preview": "- Cách khám: Khám tng ngưi mt noi đ ánh sáng, ngui đưc khám chng mông, t banh",
+          "old_content_sha256": "ace2ee102f97cae8d1cfed9c22a4865f367372e3a335e6856a3ce86164e23616",
+          "new_content": "- Cách khám: Khám từng người một ở nơi đ ánh sáng, người được khám chồng mông, tự banh",
+          "new_content_sha256": "81129f0e5921647b2f4c7d0712cea7b2561bad8bf490a62c2b26a1760bf5897f",
+          "repair_confidence": 0.917,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L35",
+      "lot": "thông_tư_88-p66-G2-1518",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1518",
+          "page": 66,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p066.md",
+          "old_content_preview": "dng giá, thanh toán chi phí khám bệnh, chữa bệnh trong mt s trưng hp.",
+          "old_content_sha256": "2722f96007bf95287d65069555f9497c30671a2dbb0929b60762e0bd67dc52fe",
+          "new_content": "dụng giá, thanh toán chi phí khám bệnh, chữa bệnh trong một s trưng hp.",
+          "new_content_sha256": "1b60860fb345353233ba968f538bbd4f5ef36788805d2881e69118295aa55d27",
+          "repair_confidence": 0.787,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1520",
+          "page": 66,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p066.md",
+          "old_content_preview": "1. Kinh phí bi dung cho mt ngày làm vic ca mi thành viên trong",
+          "old_content_sha256": "8ec07eebbd36bd81308fa0eae87586247284488ce019c92809d0bc75d8762943",
+          "new_content": "1. Kinh phí bồi dưỡng cho một ngày làm việc của mỗi thành viên trong",
+          "new_content_sha256": "f2f9c5d4ca98e8004aa0b72f2a40fbe7a2a7dabbe4427e64642878568b9aa932",
+          "repair_confidence": 0.845,
+          "repair_note": "token-level repair, 6/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1523",
+          "page": 66,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p066.md",
+          "old_content_preview": "a) Đuc tính bng mt ngày công tác phí trong tinh ca cán b công nhân",
+          "old_content_sha256": "00958b2379fe8e7f247961ac9ab7ce4bf93b9919c117883eb45768d1aa305c5f",
+          "new_content": "a) Được tính bằng một ngày công tác phí trong tỉnh của cán bộ công nhân",
+          "new_content_sha256": "4cae7c8c2498d809849a58c314fb058ad76e814fa517f86001533474c7dfa09f",
+          "repair_confidence": 0.888,
+          "repair_note": "token-level repair, 6/16 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1531",
+          "page": 67,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p067.md",
+          "old_content_preview": "PHIÉU CHÃN DOÁN NHANH BĘNH TÂM THÀN THUÒNG GP",
+          "old_content_sha256": "c971ea8db1ebdc4198dc6b1fd86dd3c41889c56198575d918e7b6e051fc946ed",
+          "new_content": "PHIẾU CHẨN ĐOÁN NHANH BỆNH TÂM THẦN THƯỜNG GẶP",
+          "new_content_sha256": "1e11262709389e9d70979edd96b4c3cf1cdb78ec53a0ebce008b5084083cdc12",
+          "repair_confidence": 0.825,
+          "repair_note": "token-level repair, 7/9 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1550",
+          "page": 68,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p068.md",
+          "old_content_preview": "trong đu (khi đang mt mình) không?",
+          "old_content_sha256": "0e86586742d59cedb5e0c8a792c63c3ed16b36a12eadfaedfb319d61c3945121",
+          "new_content": "trong đu (khi đang mt mình) không?",
+          "new_content_sha256": "0e86586742d59cedb5e0c8a792c63c3ed16b36a12eadfaedfb319d61c3945121",
+          "repair_confidence": 0.526,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L36",
+      "lot": "thông_tư_88-p68-G2-1554",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_1554",
+          "page": 68,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p068.md",
+          "old_content_preview": "- Trm cm: Chn đoán xác định",
+          "old_content_sha256": "7e586f981eeb7231103d436e25287242025c146b5b4f19dbd9bea5f285fb6456",
+          "new_content": "- Trm cm: Chẩn đoán xác định",
+          "new_content_sha256": "ac8e6e713d11303c5fd7347722ba76d5eef74b654c0c4c42fd9f2534aff657e6",
+          "repair_confidence": 0.917,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1557",
+          "page": 68,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p068.md",
+          "old_content_preview": "- Hung cm: Chn đoán xác định",
+          "old_content_sha256": "1157d2fbcc89b12787e2a2677c866a272d64a5ab3704d1fe754d600626816dd6",
+          "new_content": "- Hưng cảm: Chẩn đoán xác định",
+          "new_content_sha256": "659e74be33ce9bae269f4373b754acfbf3280a6fa11a39acebdea7a9661572b5",
+          "repair_confidence": 0.919,
+          "repair_note": "token-level repair, 3/7 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_1560",
+          "page": 68,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p068.md",
+          "old_content_preview": "- Tâm thn phân lit: Chn đoán xác định",
+          "old_content_sha256": "4bf99d8d5c2516d69ee1e59476e48036a29138f2d57bd9aa463d3ce4b26838c0",
+          "new_content": "- Tâm thần phân liệt: Chắn đoán xác định",
+          "new_content_sha256": "ce85ccca6927173d28717969aadfd4c82a01b6712aec9ad6c35e00929be3070e",
+          "repair_confidence": 0.98,
+          "repair_note": "token-level repair, 3/9 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_table_p69",
+          "page": 69,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p069.md",
+          "old_content_preview": "| TT | Tên trang b, dng c | Đon v! tính | Só luơng |\n| --- | --- | --- | --- |\n| 1 | Cân có thuóc đo chiu cao | cái | 01 |\n| 2 | Thuóc dây | cái | 01 |\n| 3 | Ông nghe hai tai | cái | 03 |\n| 4 | Huyt áp k | cái | 03 |\n| 5 | Nhit k nách | cái | 02 |\n| 6 | Búa phn x | cái | 01 |\n| 7 | Đèn soi đáy mt | cái | 01 |\n| 8 | Hp kính th thị lực | b | 01 |\n| 9 | Bng kim tra thị lực | cái | 01 |\n| 10 | Bng thị lực màu | cái | 01 |\n| 11 | Máy đo tật khúc xạ | cái | 01 |\n| 12 | B khám răng hàm mt | b | 01 |\n| 13 | B khám tai mũi hong | b | 01 |\n| 14 | B dng c, bàn khám ph khoa (nu có n) | b | 01 |\n| 15 | Máy Siêu âm | cái | 01 |\n| 16 | Máy ghi điện tim |  |  |\n| cái | 01 |  |  |\n| 17 | Máy chp X-quang |  |  |\n| cái | 01 |  |  |\n| 18 | Máy xét nghim huyt hc |  |  |\n| cái | 01 |  |  |\n| 19 | Máy xét nghim sinh hóa |  |  |\n| cái | 01 |  |  |\n| 20 | Máy xét nghim nuóc tiu |  |  |\n| cái | 01 |  |  |\n| 21 | Ni luc kh trùng dng c y t |  |  |\n| cái | 01 |  |  |\n| 22 | T sy dng c |  |  |\n| cái | 01 |  |  |\n| 23 | Tú đng h so sức khỏe |  |  |\n| cái | 01 |  |  |\n| 24 | Bàn gh ti các phòng khám (1 bàn + 2 gh) |  |  |\n| b | 05 |  |  |\n| 25 | Giuòng khám bệnh |  |  |\n| 26 | cái | 04 |  |\n| Gh chò khám ti mi phòng khám |  |  |  |\n| 27 | tủ thuốc có đủ thuốc cấp cứu | cái | 03 |\n| cái | 01 |  |  |\n| Tng cng: 27 (hai muoi by) Khoản. |  |  |  |",
+          "old_content_sha256": "af30d964e362d6ddcd379cc24aeb5de1c164ab2beebb40a34926ff4c90b31cbd",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L37",
+      "lot": "thông_tư_88-p98-G2-2140",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_2140",
+          "page": 98,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p098.md",
+          "old_content_preview": "Răng - hàm - mt",
+          "old_content_sha256": "cd262c366126d4b49c0783562adcb9ac52235100ccec37c0d5cf1aaa1277d8fe",
+          "new_content": "Răng - hàm - mt",
+          "new_content_sha256": "cd262c366126d4b49c0783562adcb9ac52235100ccec37c0d5cf1aaa1277d8fe",
+          "repair_confidence": 0.516,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L38",
+      "lot": "thông_tư_88-p101-G2-2211",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_2211",
+          "page": 101,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p101.md",
+          "old_content_preview": "Răng - hàm - mt",
+          "old_content_sha256": "cd262c366126d4b49c0783562adcb9ac52235100ccec37c0d5cf1aaa1277d8fe",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_2258",
+          "page": 103,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p103.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.575,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L39",
+      "lot": "thông_tư_88-p113-G2-2432",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_2432",
+          "page": 113,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p113.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.519,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L40",
+      "lot": "thông_tư_88-p115-G2-2466",
+      "document_id": "thông_tư_88",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_88_text_2466",
+          "page": 115,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p115.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.53,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_2502",
+          "page": 117,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p117.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.519,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_88_text_2532",
+          "page": 119,
+          "tier": "A",
+          "verification_status": "verified_consolidated",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_88\\p119.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.53,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L41",
+      "lot": "thông_tư_105-p7-G1-226",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_point_226",
+          "page": 7,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p007.md",
+          "old_content_preview": "Phó Chú tch Hi đng thay th Chủ tịch Hi đng khi vng mt; tham",
+          "old_content_sha256": "16532cd6a4eca97a61177de84996f5a08303cb089c3f9d0edb11399d4b7828e4",
+          "new_content": "Phó Chú tch Hi đng thay th Chủ tịch Hi đng khi vng mt; tham",
+          "new_content_sha256": "16532cd6a4eca97a61177de84996f5a08303cb089c3f9d0edb11399d4b7828e4",
+          "repair_confidence": 0.682,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_248",
+          "page": 7,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p007.md",
+          "old_content_preview": "răng hàm mt, ni khoa, thn kinh, tâm thn, ngoi khoa, da liu, sn ph khoa",
+          "old_content_sha256": "139542998c23de57523919c89f77e9d7f0e49809d0a9e8e259f5b185f885f102",
+          "new_content": "răng hàm mặt, nội khoa, thần kinh, tâm thần, ngoại khoa, da liễu, sản phụ khoa",
+          "new_content_sha256": "0c7d864d4eea7f1f0e5bf0b1a98807510073d6b37727d5a24985d937358dbeff",
+          "repair_confidence": 0.857,
+          "repair_note": "token-level repair, 8/16 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_point_277",
+          "page": 8,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p008.md",
+          "old_content_preview": "Vic b trí các phòng khám phi theo nguyên tc mt chiu, khép kín,",
+          "old_content_sha256": "b87b2274683d6ba75adb73b2928294c00b99566c9d9bfd4938f07049263ecd48",
+          "new_content": "Việc bố trí các phòng khám phải theo nguyên tắc một chiều, khép kín,",
+          "new_content_sha256": "ac78ab6c4c949bab83f3c60f7ec1f1adec5dd7c19e36d4f30aa2b581443f72ab",
+          "repair_confidence": 0.786,
+          "repair_note": "token-level repair, 6/14 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_279",
+          "page": 8,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p008.md",
+          "old_content_preview": "tùng chuyên khoa: thị lực, mt, tai mūi hng, răng hàm mt, ni khoa, thn",
+          "old_content_sha256": "ea2d2c56a2e77d20028ab50628c42755e011e4c499d9d8e0bd9cd89407f62bbd",
+          "new_content": "từng chuyên khoa: Thể lực, mắt, tai mũi họng, răng hàm mặt, nội khoa, thần",
+          "new_content_sha256": "ed8de79d85491fc1915e2e14724a7bbbd0216c824d5aa95de6f033d75b90847f",
+          "repair_confidence": 0.775,
+          "repair_note": "token-level repair, 8/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_281",
+          "page": 8,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p008.md",
+          "old_content_preview": "b trí ít nht mt phòng. Các phòng khám sàng lc tâm thn, ngoi khoa, da liu,",
+          "old_content_sha256": "066dfdb72d4d7f17aeb01613e0fe050e8088d3387ddfc326f7238efe117dbc56",
+          "new_content": "bố trí ít nhất một phòng. Các phòng khám sàng lọc tâm thần, ngoại khoa, da liễu,",
+          "new_content_sha256": "41e6938d309bc66bcb709c3bf4dd05c721d719c744e87553b2459c1c9e554b05",
+          "repair_confidence": 0.791,
+          "repair_note": "token-level repair, 7/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L42",
+      "lot": "thông_tư_105-p8-G1-284",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_284",
+          "page": 8,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p008.md",
+          "old_content_preview": "thị lực; đo mụch, huyt áp; điện tim; siu âm; ngoi khoa; da liu; mt; tai mi",
+          "old_content_sha256": "2bc989ea3f30a15c1a475fab314c4ccd76e5f01bc1bd341051116491cdc00dbe",
+          "new_content": "thể lực; đo mạch, huyết áp; điện tim; siêu âm; ngoại khoa; da liễu; mắt; tai mũi",
+          "new_content_sha256": "9a2c0368fb2a7a03ca5ef782a3cb8e36e11c157d8b6a2756bb8d56a62d0eaeba",
+          "repair_confidence": 0.788,
+          "repair_note": "token-level repair, 8/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_285",
+          "page": 8,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p008.md",
+          "old_content_preview": "hng; răng hàm mt; ni khoa; thn kinh; tâm thn; sn ph khoa (nu có n);",
+          "old_content_sha256": "9309b85b1520b42fb0ee0069a0ebbe3301cd4e7b9fb9ff25e94b41fbc75362b7",
+          "new_content": "họng; răng hàm mặt; nội khoa; thần kinh; tâm thần; sản phụ khoa (nếu có nữ);",
+          "new_content_sha256": "381d4512d65c77bcdef27364f1492f991b451c80701f25a46647c710700c2a2f",
+          "repair_confidence": 0.795,
+          "repair_note": "token-level repair, 9/16 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L43",
+      "lot": "thông_tư_105-p7-G2-263",
+      "document_id": "thông_tư_105",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_263",
+          "page": 7,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p007.md",
+          "old_content_preview": "mt trong các tiu chuẩn sức khỏe quy định ti Khoản 1 Điều 4 Thông tư này thì",
+          "old_content_sha256": "a86373a428509bc3e9ddf7c09c4b966e45f7f21fb8790cd26f5bd3f331200e96",
+          "new_content": "một trong các tiêu chuẩn sức khỏe quy định tại khoản 1 Điều 4 Thông tư này thì",
+          "new_content_sha256": "c78320fc57aaa691c0af16d42d58eb1c99d2d8fc2f6708fa53d911e3d8304377",
+          "repair_confidence": 0.802,
+          "repair_note": "token-level repair, 4/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_304",
+          "page": 9,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p009.md",
+          "old_content_preview": "lên sau mt Thời gian hoc sau Điều tri, thì điểm đó phi kèm theo ch \"T\" bên",
+          "old_content_sha256": "5e39ed7d1f65b53b123707473dc54a3be4a195b0f9b8b14a6d928b621fe4b9ee",
+          "new_content": "lên sau một thời gian hoặc sau điều trị, thì điểm đó phải kèm theo chữ “T” bên",
+          "new_content_sha256": "ad807a3cb46200128f4214393f854a1af3cb1959e976fa342f5ccb69c7e2db60",
+          "repair_confidence": 0.797,
+          "repair_note": "token-level repair, 8/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L44",
+      "lot": "thông_tư_105-p10-G1-373",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_point_373",
+          "page": 10,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p010.md",
+          "old_content_preview": "Phó Chú tch Hi đng thay th Chủ tịch Hi đng khi vng mt; tham",
+          "old_content_sha256": "16532cd6a4eca97a61177de84996f5a08303cb089c3f9d0edb11399d4b7828e4",
+          "new_content": "Phó Chú tch Hi đng thay th Chủ tịch Hi đng khi vng mt; tham",
+          "new_content_sha256": "16532cd6a4eca97a61177de84996f5a08303cb089c3f9d0edb11399d4b7828e4",
+          "repair_confidence": 0.53,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L45",
+      "lot": "thông_tư_105-p14-G2-527",
+      "document_id": "thông_tư_105",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_527",
+          "page": 14,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p014.md",
+          "old_content_preview": "Khoản 5, 6 và 8 Điều 8 Thông tư này; hoàn thin phiu so tuyn sức khỏe tuyn",
+          "old_content_sha256": "82b34beab33b0f05e3e3139a6d1c4a3231416ab92b42498ae8c9ab3edbc2abe8",
+          "new_content": "khoản 5, 6 và 8 Điều 8 Thông tư này; hoàn thiện phiếu sơ tuyển sức khỏe tuyển",
+          "new_content_sha256": "1d5a866907859e51a16a49fe9a8ff6177e2a03e2692409ed94b7cc1a43a6780a",
+          "repair_confidence": 0.829,
+          "repair_note": "token-level repair, 6/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L46",
+      "lot": "thông_tư_105-p15-G1-560",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_point_560",
+          "page": 15,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p015.md",
+          "old_content_preview": "Phó Chú tch thung trc thay th Chủ tịch Hi đng khi vng mt;",
+          "old_content_sha256": "d452bd3f4fae1d86dbc80cbb24426691b9e5707622cd5bd5598b755cc1c6cba6",
+          "new_content": "Phó Chủ tịch thường trực thay thế Chủ tịch Hội đồng khi vắng mặt;",
+          "new_content_sha256": "395bafce84b33814c2de022991fc89af95e911328167344ec7d47e14ea685345",
+          "repair_confidence": 0.849,
+          "repair_note": "token-level repair, 9/14 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_626",
+          "page": 17,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p017.md",
+          "old_content_preview": "DĘNG VÀO ĐQI NGŪ CÁN BĘ; ĐÀO TAO SÎ QUAN DÚ BI GQI VÀO",
+          "old_content_sha256": "d8d722537b7a65d04a59ed08619e31492f21d6f10155bb12d228afb8abfdd9f1",
+          "new_content": "DĘNG VÀO ĐQI ngũ cán bộ; đào tạo sĩ quan dự bị gọi vào",
+          "new_content_sha256": "92ceb1d2bb1f930540940bab130f26519ce934d95f8be6fdc6a775866e6c5555",
+          "repair_confidence": 0.779,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L47",
+      "lot": "thông_tư_105-p16-G2-579",
+      "document_id": "thông_tư_105",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_579",
+          "page": 16,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p016.md",
+          "old_content_preview": "Điều 8 Thông tư này; hoàn thin phiu sức khỏe tuyển sinh quân sự theo Mu 6",
+          "old_content_sha256": "aef54dd8a9c4aafcd29ae8fd8ddd761d288d460bf58cbfc527ced249d82f394b",
+          "new_content": "Điều 8 Thông tư này; hoàn thiện phiếu sức khỏe tuyển sinh quân sự theo Mẫu 6",
+          "new_content_sha256": "26c6c364f844d41e869ece20367a23f3ca943522e1abecaa399337b0e11f5656",
+          "repair_confidence": 0.805,
+          "repair_note": "token-level repair, 3/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L48",
+      "lot": "thông_tư_105-p23-G1-824",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_824",
+          "page": 23,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "",
+          "old_content_preview": "PHÂN loại sức khỏe THEO THÉ LUC, BĘNH, TT",
+          "old_content_sha256": "09d9b38dff5ee0ccecdd77f9ad659dc5b238ddfd8dd7c44f6fff5f78c4ed8689",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL-1.8 page for this document/page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L49",
+      "lot": "thông_tư_105-p50-G1-1081",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1081",
+          "page": 50,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p050.md",
+          "old_content_preview": "buông thng t nhiên, mt nhìn ngang, tm nhìn là 1 đuòng thng nm ngang song song vói mt đt.",
+          "old_content_sha256": "1af95168a04f1e200dec58d83a1e066dbc71c8f208d7c1e2cac8c692d04f7014",
+          "new_content": "buông thống tự nhiên, mất nhìn ngang, tầm nhìn là 1 đường thẳng năm ngang song song với mặt đất.",
+          "new_content_sha256": "6b7a525a1fc326f4777b4134f5a68ce5cb520cf1d3f0633342c92cd033cd23c4",
+          "repair_confidence": 0.87,
+          "repair_note": "token-level repair, 10/20 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1099",
+          "page": 50,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p050.md",
+          "old_content_preview": "*Só 1: thị lực: thị lực là tiêu chuẩn cơ bn đ đánh giá sc nhìn ca tmg mt, mun đo thị lực",
+          "old_content_sha256": "c645f7f5722ee23e789b20a7e5b36aaf2be736a6fad7938b5e76b0c6ecf34500",
+          "new_content": "Số 1: Thị lực: Thị lực là tiêu chuẩn cơ bản để đánh giá sức nhìn của từng mắt, muốn đo thị lực",
+          "new_content_sha256": "3bce4f313f2c6d3a650a1e4b4c3d41bed71d5560f2651e0980985e455a5ae2d3",
+          "repair_confidence": 0.93,
+          "repair_note": "token-level repair, 10/23 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1105",
+          "page": 50,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p050.md",
+          "old_content_preview": "+ Ch đen, nn trng, hàng 7/10 đn 8/10 phi treo ngang tm mt nhìn.",
+          "old_content_sha256": "6b4db6aab7dc88366141b4a7631b85d582aea4a2726c0626621ae858a807bfae",
+          "new_content": "+ Chữ đen, nền trắng, hàng 7/10 đến 8/10 phải treo ngang tầm mắt nhìn.",
+          "new_content_sha256": "9a601f0ba8e7e4c8a2f3cfc82e71ff1d4560bb89f02db799bf859c6da525d63a",
+          "repair_confidence": 0.97,
+          "repair_note": "token-level repair, 7/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1107",
+          "page": 50,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p050.md",
+          "old_content_preview": "quá sáng hoc sáng di vào mt ngui đc hoc ti quá ánh hưng ti súc nhìn ca ngưi đc.",
+          "old_content_sha256": "93c4c5a6c208e8ea92b998ae77d71a8ad53b8aaee1630d774ba589eb4c99ea8b",
+          "new_content": "quá sáng hoặc sáng dọi vào mắt người đọc hoặc tối quá ảnh hưởng tới sức nhìn ca ngưi đc.",
+          "new_content_sha256": "6b3fcfece2e2cc0b558a6b7b30e0c563a81c51ee907753e7f26b000b74e80fac",
+          "repair_confidence": 0.861,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1109",
+          "page": 51,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p051.md",
+          "old_content_preview": "+ Ngưi đc phài che mt 1 bên bng 1 ming bìa cng (không che bng tay) và khi đc cà 2",
+          "old_content_sha256": "7ee6d488dd6dd891da4b9aedd7416ee4970e370e31903b913f06cdc2018bcdbc",
+          "new_content": "+ Ngưi đc phải che mắt 1 bên bằng 1 miếng bìa cứng (không che bằng tay) và khi đọc cả 2",
+          "new_content_sha256": "efad7abf68445152be2b8b9f490fe5a2816c7cf0391b0c094c2260367e876781",
+          "repair_confidence": 0.913,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L50",
+      "lot": "thông_tư_105-p51-G1-1110",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1110",
+          "page": 51,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p051.md",
+          "old_content_preview": "mt đu m (1 mt m sau bìa che).",
+          "old_content_sha256": "995a8042c98bc029d59ee8f0d2aee4f573695743076ac0dde4c6a03e7c03f857",
+          "new_content": "mt đu m (1 mắt mở sau bìa che).",
+          "new_content_sha256": "1f7a236c8930695480a7996ffba15be0ac8322ab6a52c053b681f86a03e5757c",
+          "repair_confidence": 0.712,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1113",
+          "page": 51,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p051.md",
+          "old_content_preview": "- Cách tính tng thị lực 2 mt: nu thị lực cao hon 10/10 vn chi tính là 10/10",
+          "old_content_sha256": "18e479434d0831de550fa43b80b150104fed571d1048be8ec8eaf5ed6beb62c1",
+          "new_content": "- Cách tính tổng thị lực 2 mất: nếu thị lực cao hơn 10/10 vẫn chỉ tính là 10/10",
+          "new_content_sha256": "0d7d8a2095e44f30fc31a5e74bc53ac24d771c3e07052445e81155bacf80f6b9",
+          "repair_confidence": 0.987,
+          "repair_note": "token-level repair, 6/19 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1114",
+          "page": 51,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p051.md",
+          "old_content_preview": "Ví d: Mt phài 12/10, mt trái 5/10 thì tng thị lực 2 mt là 15/10.",
+          "old_content_sha256": "dd50eeeba718103491ae993089a8d1bf7d2b6cf81fb5fc1d608c7e8d8b2ade99",
+          "new_content": "Ví dụ: Mất phải 12/10, mất trái 5/10 thì tổng thị lực 2 mất là 15/10.",
+          "new_content_sha256": "ed02aa13e92cdf2b644962efe558f301d306f209beea0b1afceeee96f73c3a4c",
+          "repair_confidence": 0.978,
+          "repair_note": "token-level repair, 6/16 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1115",
+          "page": 51,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p051.md",
+          "old_content_preview": "- Khi tính tng thị lực đ phân loại thì chú thị lực ca mt phi. thị lực ca mt trái không",
+          "old_content_sha256": "97e0149ed6765466e7117511681de42e514aaa0484fc4da23d5858afb8a43683",
+          "new_content": "- Khi tính tổng thị lực để phân loại thì chú ý thị lực của mắt phải. Thị lực của mắt trái không",
+          "new_content_sha256": "2d1feebd4ae4ebdab98a26630703d5dad7a4fe84ce3008b35844657d85adf33f",
+          "repair_confidence": 0.867,
+          "repair_note": "token-level repair, 9/22 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1116",
+          "page": 51,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p051.md",
+          "old_content_preview": "th bù cho mt phái đuc mà thị lực ca mt phài vn phǎi như tiêu chuẩn đã quy định.",
+          "old_content_sha256": "27de3ede7b16aca6bcec50373c7b32d433865b43fbb09c2367b39e956f46205a",
+          "new_content": "thể bù cho mắt phải được mà thị lực của mắt phải vẫn phải như tiêu chuẩn đã quy định.",
+          "new_content_sha256": "9cdfa8ba3aac3fba6d51e0fdf8f8d5c8d7f32c58bd576b3fdce6b38a78e75a08",
+          "repair_confidence": 0.86,
+          "repair_note": "token-level repair, 9/20 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L51",
+      "lot": "thông_tư_105-p51-G1-1123",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1123",
+          "page": 51,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p051.md",
+          "old_content_preview": "* Só 12: Nhng bệnh mi mt và hc mát",
+          "old_content_sha256": "b3371034206122a2b343d52ab9d05c3fb58367e0ad0f5afd076f90cfb030b605",
+          "new_content": "* Số 12: Những bệnh ở mi mắt và hốc mắt",
+          "new_content_sha256": "2d3252ff8019471ad17120269b1f264b172c2fca973780fac3c6351bf31a8b27",
+          "repair_confidence": 0.965,
+          "repair_note": "token-level repair, 6/10 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1177",
+          "page": 53,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p053.md",
+          "old_content_preview": "hoc trái. Khóp cn di Lệch là khi tu th trên mà hai hàm b h hoc Lệch sang mt bên.",
+          "old_content_sha256": "1835c7de7fb4b6a0c4473aff7218f54a2f703bc221a2a78d7e51de347c8d3980",
+          "new_content": "hoặc trái. Khớp cắn di lệch là khi ở tư thế trên mà hai hàm b h hoặc lệch sang một bên.",
+          "new_content_sha256": "aa203a13eb86786013ff45d6d67c004c4a9aa6a185a6f9b7afc8f040b9415ea6",
+          "repair_confidence": 0.804,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L52",
+      "lot": "thông_tư_105-p50-G2-1106",
+      "document_id": "thông_tư_105",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1106",
+          "page": 50,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p050.md",
+          "old_content_preview": "+ Đú đ ánh sáng cần thiết đ đc (không 400 - 700 lux) tránh mi hin tưng gây loá mt,",
+          "old_content_sha256": "ee50c34c32b6de2eb195c9c861ef1bcbd7bb557d12f57dc5a94a16edebefc01a",
+          "new_content": "+ Đú đ ánh sáng cần thiết đ đc (không 400 - 700 lux) tránh mọi hiện tượng gây loá mắt,",
+          "new_content_sha256": "2051f97ce702d0db8e60f26857c9df826741a7397092d7e1bf600c9107343064",
+          "repair_confidence": 0.857,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1182",
+          "page": 53,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p053.md",
+          "old_content_preview": "Đánh giá kt quà: Binh thung 0-2 điểm; Nghi ng 3-4 điểm; Chn đoán xác định ≥ 5 điểm",
+          "old_content_sha256": "8c73bb3c66b1a0909a32f1c21e07890c03669b7a1798be3d00f76bfa69ae7cd0",
+          "new_content": "Đánh giá kết quả: Bình thường 0-2 điểm; Nghi ngờ 3-4 điểm; Chấn đoán xác định ≥ 5 điểm",
+          "new_content_sha256": "491e73411d4ac3f324ff8064134ee6d6eb66d554883ce600e23a8f5f2b87d84d",
+          "repair_confidence": 0.988,
+          "repair_note": "token-level repair, 6/19 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1185",
+          "page": 53,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p053.md",
+          "old_content_preview": "Đánh giá kt qu: Binh thưng 0-2 điểm; Nghi ng 3-4 điểm; Chn đoán xác định ≥ 5 điểm",
+          "old_content_sha256": "397ad89df8db17df9494f468da14b30ff137120271e1f481c7a3e219308628e7",
+          "new_content": "Đánh giá kết quả: Bình thường 0-2 điểm; Nghi ngờ 3-4 điểm; Chấn đoán xác định ≥ 5 điểm",
+          "new_content_sha256": "491e73411d4ac3f324ff8064134ee6d6eb66d554883ce600e23a8f5f2b87d84d",
+          "repair_confidence": 0.985,
+          "repair_note": "token-level repair, 6/19 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1188",
+          "page": 53,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p053.md",
+          "old_content_preview": "Đánh giá kt quà: Binh thung 0 điểm; Chn đoán xác định ≥ 1 điểm",
+          "old_content_sha256": "36f5812b2598b509004483a2ec5ba6dbb16a5c6088fe50c2739eb1906910886e",
+          "new_content": "Đánh giá kết quả: Bình thường 0 điểm; Chấn đoán xác định ≥ 1 điểm",
+          "new_content_sha256": "2c8e74e53ddf3981138d0cfca2b8cff28e8aa56d789c90b02baab5cecc99794c",
+          "repair_confidence": 0.988,
+          "repair_note": "token-level repair, 5/15 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L53",
+      "lot": "thông_tư_105-p52-G3-p52",
+      "document_id": "thông_tư_105",
+      "risk_class": "G3",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_table_p52",
+          "page": 52,
+          "tier": "D",
+          "verification_status": "unverified_missing_canonical",
+          "risk_class": "G3",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p052.md",
+          "old_content_preview": "| 30 |  |  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Phía |  |  |  |  |  |  |  |\n| Phǎi |  |  |  |  |  |  |  |\n| Trái |  |  |  |  |  |  |  |\n| Trên | 1 |  |  |  |  |  |  |\n| 2 |  |  |  |  |  |  |  |\n| dưới | 4 |  |  |  |  |  |  |\n| 3 |  |  |  |  |  |  |  |\n| + Nhng răng hàm trên bên phi có ký hiu s 1. |  |  |  |  |  |  |  |\n| + Nhng răng hàm trên bên trái có ký hiu s 2. |  |  |  |  |  |  |  |\n| + Nhng răng hàm dưới bên trái có ký hiu s 3. |  |  |  |  |  |  |  |\n| + Nhng răng hàm dưi bên phǎi có ký hiu s 4. |  |  |  |  |  |  |  |\n| - Ch s th hai ký hiu ca tng răng: |  |  |  |  |  |  |  |\n| + Răng ca gia: S 1 |  |  |  |  |  |  |  |\n| + Rǎng khôn trong cùng: Só 8 |  |  |  |  |  |  |  |\n| Ví d: |  |  |  |  |  |  |  |\n| + Răng nanh hàm trên trái ký hiu 23 |  |  |  |  |  |  |  |\n| + Răng hàm s 5 dưi phi ký hiu 45 |  |  |  |  |  |  |  |\n| - Răng hàm có: |  |  |  |  |  |  |  |\n| + Răng hàm nhó (răng ci nh): gồm răng s 4 và 5; |  |  |  |  |  |  |  |\n| + Răng hàm lón (răng ci lón): gồm răng s 6, 7 và 8 (răng khôn). |  |  |  |  |  |  |  |\n| b) Cách tính sc nhai: |  |  |  |  |  |  |  |\n| - Răng b viêm tùy hoc ty b hoi t chi coi nhu là mt súc nhai tm thi. |  |  |  |  |  |  |  |\n| - Răng b lung lay đn mức độ không Điều tr đuc cn phi nh; hoc mt ht thân rǎng còn chân |  |  |  |  |  |  |  |\n| thì coi nhu mt răng. |  |  |  |  |  |  |  |\n| - Nu mt 1 răng thì coi nhu mt cà răng cùng s đi din vi mt nhai. |  |  |  |  |  |  |  |\n| Vi d: Mt răng 16 thì coi nhu mt sc nhai c răng 46 và tính mt 10% sc nhai. |  |  |  |  |  |  |  |\n| - Nu mt 4 răng khôn hàm trên và dưới thì không tính là mt súc nhai (vì có nhiu nguòi không |  |  |  |  |  |  |  |\n| có rǎng khôn). |  |  |  |  |  |  |  |\n| Cách tinh súc nhai: |  |  |  |  |  |  |  |\n| % sc |  |  |  |  |  |  |  |\n| 2 | 5 3 3 4 1 2 2 1 4 3 | 5 | 2 |  |  |  |  |\n| nhai |  |  |  |  |  |  |  |\n| Hàm |  |  |  |  |  |  |  |\n| trên | 1 | 12 | 2 | 2 | 2 | 2 | 2 |\n| Răng |  |  |  |  |  |  |  |\n| 8 | 6 5 4 3 | 45 | 7 | 8 |  |  |  |\n| % súc |  |  |  |  |  |  |  |\n| 5 | 3 |  |  |  |  |  |  |\n| nhai |  |  |  |  |  |  |  |\n| Hàm |  |  |  |  |  |  |  |\n| 4 4 4 4 4 4 4 4 3 | 3 | 33 3 | 3 | 3 |  |  |  |\n| dưới |  |  |  |  |  |  |  |\n| Răng |  |  |  |  |  |  |  |\n| 8 | 8 |  |  |  |  |  |  |\n| Răng gi: Mt răng đã làm răng già tt đưc tính 50% sc nhai ca răng. |  |  |  |  |  |  |  |\n| 1 |  |  |  |  |  |  |  |",
+          "old_content_sha256": "3c14010801d6809459804ed639fd0432dcd79186ccf10fe46a62e544037a1ac3",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L54",
+      "lot": "thông_tư_105-p55-G1-1235",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1235",
+          "page": 55,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p055.md",
+          "old_content_preview": "Korotkof) và huyt áp tâm trưong tuong úng vi khi mt hn ting đp (pha V ca Korotkoff).",
+          "old_content_sha256": "6d582e990a667179c5091ce5af877ad7c1072a5729abe97c17f208b767bab055",
+          "new_content": "Korotkoff) và huyết áp tâm trương tương ứng với khi mất hẳn tiếng đập (pha V của Korotkoff).",
+          "new_content_sha256": "573cb81421387ce7568fdeeebd1068c0f49629483797968b5056a2bfaa67ab81",
+          "repair_confidence": 0.807,
+          "repair_note": "token-level repair, 11/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1246",
+          "page": 55,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p055.md",
+          "old_content_preview": "- Thng nht cách phân loại: Nu huyt áp tâm thu và huyt áp tâm trưong không cùng mt",
+          "old_content_sha256": "670b05dd734090ac9909e9c0691f03a424cee0c4c0b5583831db5fece5f07504",
+          "new_content": "- Thống nhất cách phân loại: Nếu huyết áp tâm thu và huyết áp tâm trương không cùng một",
+          "new_content_sha256": "6f9ad42f400d5748fa228be547747479061180afd87f75afa136ed4f170716a2",
+          "repair_confidence": 0.839,
+          "repair_note": "token-level repair, 7/19 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1280",
+          "page": 55,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p055.md",
+          "old_content_preview": "chân ti ch trong 5 phút). Nu ngoi tâm thu gim hoc mt đi thì ghi nhn là ngoi tâm thu c năng,",
+          "old_content_sha256": "9e299f09710161bb948e2995ed3678d065f56a4d54d1d21dae51e76078ad48f0",
+          "new_content": "chân tại chỗ trong 5 phút). Nếu ngoại tâm thu giảm hoặc mất đi thì ghi nhận là ngoại tâm thu cơ năng,",
+          "new_content_sha256": "f97ac3176816ffa0bce503f69b8a07034b330d2486947ef5e4720b2e61176448",
+          "repair_confidence": 0.808,
+          "repair_note": "token-level repair, 10/23 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1306",
+          "page": 56,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p056.md",
+          "old_content_preview": "ngăn và không thô ráp, mt đi khi vn đng hoc thay đi tu th. Ting th nht và th hai phân đôi",
+          "old_content_sha256": "3c2a975d452e179adc6918d5f2dd46fa5e6dd27b22299d787b18c4aa9f00a972",
+          "new_content": "ngắn và không thô ráp, mất đi khi vận động hoặc thay đổi tư th. Tiếng thứ nhất và thứ hai phân đôi",
+          "new_content_sha256": "562db0dcee8a218ac7a6e60b915d1ea819884d8e84eb3b4aef3f2f5317ac2d2c",
+          "repair_confidence": 0.797,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1310",
+          "page": 56,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p056.md",
+          "old_content_preview": "khun và không sinh m. V lâm sàng có viêm r rt mt vài khóp va và nhò nhu: gi, c chân,",
+          "old_content_sha256": "3d8dc2c1511b8a2b0fda6314aa72d622216756a884faaaf9bcc2fd44ca8338f7",
+          "new_content": "khuẩn và không sinh m. V lâm sàng có viêm rõ rệt một vài khớp vừa và nhỏ như: gối, cổ chân,",
+          "new_content_sha256": "9c451b9256a326d271130ac3b399004664b9331ae838d1aba2ec040e3919ab17",
+          "repair_confidence": 0.815,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L55",
+      "lot": "thông_tư_105-p56-G1-1311",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1311",
+          "page": 56,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p056.md",
+          "old_content_preview": "ngón chân, khuu tay, ngón tay... thuòng viêm không đi xúng, khng di chuyn, không gây teo co",
+          "old_content_sha256": "0862b189b9079c3bfa6f9ce2f00d2dacf1612401c71e0f457a5393e475b354da",
+          "new_content": "ngón chân, khuỷu tay, ngón tay... thường viêm không đối xứng, không di chuyển, không gây teo cơ",
+          "new_content_sha256": "3c0464da69157706a0b57d403fd1db95ea3d9beb25070659bb24c3fd2eb28c7c",
+          "repair_confidence": 0.819,
+          "repair_note": "token-level repair, 7/18 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1313",
+          "page": 56,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p056.md",
+          "old_content_preview": "- Hi chng Reiter: Là mt loi viêm khóp phn ng xut hin sau khi bệnh nhân b mt hi",
+          "old_content_sha256": "75518a7d70fb1498e7245586b957e6d58ff207276876a8bd76490e23c93c8f55",
+          "new_content": "- Hội chứng Reiter: Là một loại viêm khớp phản ứng xuất hiện sau khi bệnh nhân b một hi",
+          "new_content_sha256": "560f44f24ec8ae81ff34a39561185053eb7ff25a26485433b8f8c43caea23c03",
+          "repair_confidence": 0.814,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1315",
+          "page": 56,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p056.md",
+          "old_content_preview": "viêm kt mục và viêm niu đo. Tuy các triu chúmg có mt và niu đo có th chi mức độ nh",
+          "old_content_sha256": "37dfd1a50a6a348c9957f2636aa5c17ea856132d107028508c776e536aa8a371",
+          "new_content": "viêm kết mạc và viêm niệu đạo. Tuy các triệu chứng có ở mắt và niệu đạo có thể chỉ ở mức độ nhẹ",
+          "new_content_sha256": "40a69fa29639675c79d8b9ff4b1e95e4b93556c7a791981f7d56988e18bd1d5a",
+          "repair_confidence": 0.799,
+          "repair_note": "token-level repair, 12/22 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1322",
+          "page": 56,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p056.md",
+          "old_content_preview": "- Hay ri lon tiu hoá, ngưi luôn mt mi.",
+          "old_content_sha256": "422f73bd1b872d1cfd60b7b29a248772f20046b816c840c69e10f595f44cc10d",
+          "new_content": "- Hay rối loạn tiêu hoá, người luôn mệt mỏi.",
+          "new_content_sha256": "987a0cceb7b31c01f479494a2357f8995265762815f0e63f1e45b99d85b7740c",
+          "repair_confidence": 0.957,
+          "repair_note": "token-level repair, 6/10 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1355",
+          "page": 57,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p057.md",
+          "old_content_preview": "- Th khu trú: Thưng ni mt thành đám đ, ranh giói r, có váy sùmg gn cht, xen k so,",
+          "old_content_sha256": "396d064bf9b24aea164ed84b634f119f5ac7a3e0e6bf90f231554d92729cae3e",
+          "new_content": "- Thể khu trú: Thường nổi ở mặt thành đám đỏ, ranh giới rõ, có vảy sùmg gn cht, xen k so,",
+          "new_content_sha256": "fe0b3f6fd874aaa933bc342b594b8e7baf213272adbc35a93ccf7f055d2a1b30",
+          "repair_confidence": 0.907,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L56",
+      "lot": "thông_tư_105-p58-G1-1377",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1377",
+          "page": 58,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p058.md",
+          "old_content_preview": "- Cách khám: Khám tùng ngui mt noi đù ánh sáng, ngưi đuc khám chng mông, t",
+          "old_content_sha256": "7f8ae5762421c4cb5946203e7bb2abb42c0da6302de76f7bf10c8702623465c5",
+          "new_content": "- Cách khám: Khám từng người một ở nơi đủ ánh sáng, người được khám chồng mông, tự",
+          "new_content_sha256": "ae5aabf4f8be5e708bb011d6ec06cd9663bea03221de32d3b4f3c9963f58f2ab",
+          "repair_confidence": 0.91,
+          "repair_note": "token-level repair, 9/17 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L57",
+      "lot": "thông_tư_105-p60-G1-1422",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1422",
+          "page": 60,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p060.md",
+          "old_content_preview": "dng giá, thanh toán chi phí khám bệnh, chữa bệnh trong mt s trưòng hp.",
+          "old_content_sha256": "a42b4d7c5f7dffa9f42146397bc04deb0ac243c562027015751a5ac89dace534",
+          "new_content": "dụng giá, thanh toán chi phí khám bệnh, chữa bệnh trong một s trưòng hp.",
+          "new_content_sha256": "122a9f5f3487443a9fc7181237bb60c81727cc17686cc4d6d66e0b1fce3a3e6f",
+          "repair_confidence": 0.788,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1424",
+          "page": 60,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p060.md",
+          "old_content_preview": "1. Kinh phí bi dng cho mt ngày là vic ca mi thành viên trong đoàn",
+          "old_content_sha256": "027bfa9e488ce0409becb5675cb3469ee78c516e02c0df30d98f2908921a36d4",
+          "new_content": "1. Kinh phí bồi dưỡng cho một ngày là vic ca mi thành viên trong đoàn",
+          "new_content_sha256": "5adbd97fe3f93c8da791589c9d43a0c2416c4b847fdac763bfd704f94c573cfa",
+          "repair_confidence": 0.85,
+          "repair_note": "provenance not literal in the VL page",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1427",
+          "page": 60,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p060.md",
+          "old_content_preview": "a) Đuc tính bng mt ngày công tác phí trong tinh ca cán b công nhân",
+          "old_content_sha256": "00958b2379fe8e7f247961ac9ab7ce4bf93b9919c117883eb45768d1aa305c5f",
+          "new_content": "a) Được tính bằng một ngày công tác phí trong tỉnh của cán bộ công nhân",
+          "new_content_sha256": "4cae7c8c2498d809849a58c314fb058ad76e814fa517f86001533474c7dfa09f",
+          "repair_confidence": 0.888,
+          "repair_note": "token-level repair, 6/16 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1455",
+          "page": 62,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p062.md",
+          "old_content_preview": "trong đu (khi đang mt mình) không?",
+          "old_content_sha256": "0e86586742d59cedb5e0c8a792c63c3ed16b36a12eadfaedfb319d61c3945121",
+          "new_content": "trong đu (khi đang mt mình) không?",
+          "new_content_sha256": "0e86586742d59cedb5e0c8a792c63c3ed16b36a12eadfaedfb319d61c3945121",
+          "repair_confidence": 0.526,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1459",
+          "page": 62,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p062.md",
+          "old_content_preview": "- Trm cám: Chn đoán xác định",
+          "old_content_sha256": "6d8b76dedf81c1aaea4c986eb0ccca152e0027e8414aa91ddc24d83b2aa7f94f",
+          "new_content": "- Trầm cảm: Chẩn đoán xác định",
+          "new_content_sha256": "31c8468f8f3cdee5389beca3a18edc9aea41a1ca92a4d5c506457a7df3a2ba86",
+          "repair_confidence": 0.919,
+          "repair_note": "token-level repair, 3/7 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L58",
+      "lot": "thông_tư_105-p62-G1-1462",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1462",
+          "page": 62,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p062.md",
+          "old_content_preview": "- Hung cm: Chn đoán xác định",
+          "old_content_sha256": "1157d2fbcc89b12787e2a2677c866a272d64a5ab3704d1fe754d600626816dd6",
+          "new_content": "- Hưng cảm: Chẩn đoán xác định",
+          "new_content_sha256": "659e74be33ce9bae269f4373b754acfbf3280a6fa11a39acebdea7a9661572b5",
+          "repair_confidence": 0.919,
+          "repair_note": "token-level repair, 3/7 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1465",
+          "page": 62,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p062.md",
+          "old_content_preview": "- Tâm thn phân lit: Chn đoán xác định",
+          "old_content_sha256": "4bf99d8d5c2516d69ee1e59476e48036a29138f2d57bd9aa463d3ce4b26838c0",
+          "new_content": "- Tâm thần phân liệt: Chắn đoán xác định",
+          "new_content_sha256": "ce85ccca6927173d28717969aadfd4c82a01b6712aec9ad6c35e00929be3070e",
+          "repair_confidence": 0.98,
+          "repair_note": "token-level repair, 3/9 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L59",
+      "lot": "thông_tư_105-p61-G2-p61",
+      "document_id": "thông_tư_105",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_table_p61",
+          "page": 61,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p061.md",
+          "old_content_preview": "| TT | Câu hói: Trong vòng 2 tun nay, bn có ..... | Không |\n| --- | --- | --- |\n| thoǎng | xuyên |  |\n| 1 | Luôn buồn bã, bi quan, chán nǎn, tuyt vng? |  |\n| 2 | Giám hng thú hoc s thích vói hu ht mi thú? |  |\n| 3 | Căm giác mt mói và kit súc? |  |\n| 4 | Mt ngù? |  |\n| T ti, cho rǎng mình là ngui vô dng, là gánh nng cho |  |  |\n| 5 |  |  |\n| gia đinh? |  |  |\n| 6 | Chán ăn và sút cân? |  |\n| 7 | Hot đng nói năng chm chp hon? |  |\n| 8 | Chú và trí nh kém, làm vic không tp trung? |  |\n| 9 | Có nghī mun cht hoc có hành vi t sát? |  |\n| 2. Hung cám |  |  |\n| Thinh | Thuòng |  |\n| TT | Câu hi: Trong vòng 1 tun nay, bn có .... | Không |\n| thoǎng | xuyên |  |\n| 1 | Ngù rt it nhung không thy mt? |  |\n| 2 | Thy ngui rt khóe mnh? |  |\n| 3 | Áp lc phǎi nói liên tc? |  |\n| 4 | Suy nghī rt nhanh? |  |\n| 5 | Vui vé quá múc? |  |\n| 6 | Hot đng rt nhiu, can thip vào mi vic không bit mt? |  |\n| 7 | Nghī rǎng mình có nhiu tài nǎng hon ngui, nhiêu tin, |  |\n| giàu sang? |  |  |\n| 8 | Tiêu quá nhiu tin, đu tu ba bãi? |  |\n| 1 |  |  |",
+          "old_content_sha256": "ad5a1ba38d322c5dd493006774ab6338435f2886fc591629ee3a69fbafb903c9",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L60",
+      "lot": "thông_tư_105-p70-G1-1584",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1584",
+          "page": 70,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p070.md",
+          "old_content_preview": "Răng hàm mt",
+          "old_content_sha256": "e2bc2e0677451eaa09b25608060733ce8b0bf33e80dca26fb30c023d7d057f40",
+          "new_content": "Răng hàm mt",
+          "new_content_sha256": "e2bc2e0677451eaa09b25608060733ce8b0bf33e80dca26fb30c023d7d057f40",
+          "repair_confidence": 0.542,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1671",
+          "page": 72,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p072.md",
+          "old_content_preview": "Răng hàm mt",
+          "old_content_sha256": "e2bc2e0677451eaa09b25608060733ce8b0bf33e80dca26fb30c023d7d057f40",
+          "new_content": "Răng hàm mt",
+          "new_content_sha256": "e2bc2e0677451eaa09b25608060733ce8b0bf33e80dca26fb30c023d7d057f40",
+          "repair_confidence": 0.542,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_1760",
+          "page": 74,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p074.md",
+          "old_content_preview": "Răng hàm mt",
+          "old_content_sha256": "e2bc2e0677451eaa09b25608060733ce8b0bf33e80dca26fb30c023d7d057f40",
+          "new_content": "Răng hàm mt",
+          "new_content_sha256": "e2bc2e0677451eaa09b25608060733ce8b0bf33e80dca26fb30c023d7d057f40",
+          "repair_confidence": 0.542,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L61",
+      "lot": "thông_tư_105-p76-G1-1849",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_1849",
+          "page": 76,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p076.md",
+          "old_content_preview": "Răng hàm mt",
+          "old_content_sha256": "e2bc2e0677451eaa09b25608060733ce8b0bf33e80dca26fb30c023d7d057f40",
+          "new_content": "Răng hàm mt",
+          "new_content_sha256": "e2bc2e0677451eaa09b25608060733ce8b0bf33e80dca26fb30c023d7d057f40",
+          "repair_confidence": 0.542,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L62",
+      "lot": "thông_tư_105-p88-G1-2101",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_2101",
+          "page": 88,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p088.md",
+          "old_content_preview": "Răng - hàm - mt",
+          "old_content_sha256": "cd262c366126d4b49c0783562adcb9ac52235100ccec37c0d5cf1aaa1277d8fe",
+          "new_content": "Răng - hàm - mt",
+          "new_content_sha256": "cd262c366126d4b49c0783562adcb9ac52235100ccec37c0d5cf1aaa1277d8fe",
+          "repair_confidence": 0.516,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L63",
+      "lot": "thông_tư_105-p95-G1-2314",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_2314",
+          "page": 95,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p095.md",
+          "old_content_preview": "THÜ TRUONG BĘNH VI乖N",
+          "old_content_sha256": "3be8d42287d7501132e89ea578c1fa9c4aa53e00f841cef7f7799477e0474274",
+          "new_content": "THỦ TRƯỞNG BỆNH VIÊN",
+          "new_content_sha256": "c108ba912983b178df698a6bb6cfc89eda14c0a5ad029b3d3a28bb4da45ed15c",
+          "repair_confidence": 0.95,
+          "repair_note": "token-level repair, 4/4 tokens changed",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        },
+        {
+          "node_id": "thông_tư_105_text_2328",
+          "page": 97,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p097.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.488,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L64",
+      "lot": "thông_tư_105-p98-G2-p98",
+      "document_id": "thông_tư_105",
+      "risk_class": "G2",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_table_p98",
+          "page": 98,
+          "tier": "A",
+          "verification_status": "owner_manual_verified",
+          "risk_class": "G2",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p098.md",
+          "old_content_preview": "| TT | Ni dung | Só lung | Ghi chú |\n| --- | --- | --- | --- |\n| 1 | Sô lung thí sinh khám |  |  |\n| Súc khòe loại 1 |  |  |  |\n| sức khỏe loại 2 |  |  |  |\n| Súc khòe loại 3 |  |  |  |\n| 2 | Kt quà khám, phân loại sức khỏe |  |  |\n| sức khỏe loại 1 |  |  |  |\n| Súc khòe loại 2 |  |  |  |\n| Súc khòe loại 3 |  |  |  |\n| sức khỏe loi 4 |  |  |  |\n| sức khỏe loi 5 |  |  |  |\n| sức khỏe loi 6 |  |  |  |\n| 3 | Đt tiêu chuẩn súc khòe |  |  |\n| sức khỏe loại 1 |  |  |  |\n| Súc khòe loại 2 |  |  |  |\n| sức khỏe loại 3 |  |  |  |\n| 4 | Không đt tiêu chuẩn sc khòe |  |  |\n| Sc khòe loại 1 |  |  |  |\n| Súc khòe loại 2 |  |  |  |\n| sức khỏe loại 3 |  |  |  |\n| Sc khòe loi 4 |  |  |  |\n| Súc khòe loi 5 |  |  |  |\n| sức khỏe loi 6 |  |  |  |\n| 5 | Lý do không đt tiêu chuẩn súc khòe |  |  |\n| + thị lực |  |  |  |\n| + Mǎt (trù tt khúc xa) |  |  |  |\n| + tật khúc xạ |  |  |  |\n| + Tai mũi hong |  |  |  |\n| + Răng hàm mt |  |  |  |\n| + Ni khoa |  |  |  |",
+          "old_content_sha256": "527a991a1836795bb4e8ef813809fa6d24765a9be743a3f2d05068eac078fbb2",
+          "new_content": "",
+          "new_content_sha256": "",
+          "repair_confidence": 0.0,
+          "repair_note": "no VL line matches the node",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L65",
+      "lot": "thông_tư_105-p101-G1-2375",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_2375",
+          "page": 101,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p101.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.519,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P69-L66",
+      "lot": "thông_tư_105-p105-G1-2430",
+      "document_id": "thông_tư_105",
+      "risk_class": "G1",
+      "status": "pending",
+      "owner_ruling_ref": "",
+      "signed_by": "",
+      "signed_at": "",
+      "entries": [
+        {
+          "node_id": "thông_tư_105_text_2430",
+          "page": 105,
+          "tier": "B",
+          "verification_status": "pending_signoff",
+          "risk_class": "G1",
+          "vl_source": "data\\vl18_evidence\\thông_tư_105\\p105.md",
+          "old_content_preview": "+ Răng hàm mt",
+          "old_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "new_content": "+ Răng hàm mt",
+          "new_content_sha256": "a7cfa06d9ef15c50f1523300415ed2905a14cfca2e97f8af9a209199d4ca030e",
+          "repair_confidence": 0.519,
+          "repair_note": "candidate still contains a mojibake marker",
+          "expect_in_layers": {
+            "runtime": true,
+            "experiment": true,
+            "clean": true
+          }
+        }
+      ]
+    }
+  ]
+}
