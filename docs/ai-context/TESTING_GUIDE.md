@@ -6,8 +6,8 @@
 
 | Metric | Measured Value |
 |---|---|
-| Collected pytest items | 808 |
-| Backend test files | 68 |
+| Collected pytest items | 836 |
+| Backend test files | 70 |
 | Frontend Vitest items | 36 |
 | Frontend test files | 5 |
 | Lines in test_vlm_rectifier.py | 59 (non-empty) |
@@ -27,8 +27,8 @@ node scripts/verify.mjs            # full gate set — use before claiming done
 
 ### CI vs local gates
 
-GitHub Actions (`.github/workflows/ci.yml`) chạy 5 gate không cần artifact tạo ở máy local:
-`doc-truth`, `backend-lint`, `frontend-tests`, `security-audit`, `test-truth`.
+GitHub Actions (`.github/workflows/ci.yml`) chạy 6 gate không cần artifact tạo ở máy local:
+`doc-truth`, `backend-lint`, `python311-compat`, `frontend-tests`, `security-audit`, `test-truth`.
 
 10 gate bị skip trên CI vì cần artifact bị gitignore (`data/raw/*.pdf`, `data/processed/*.json`, `data/bm25_index.json`, `data/canonical/*.json`, `data/exports/acceptance_*.json`, `data/_backup/p29_vl_texts`):
 
@@ -41,9 +41,9 @@ GitHub Actions (`.github/workflows/ci.yml`) chạy 5 gate không cần artifact 
 - `index-consistency`
 - `benchmark-truth`
 - `domain-behavior`
-- `backend-tests` — chạy **đủ** 808 item ở local (suite đọc PDF/corpus thật: `test_document_endpoints`, `test_ocr_endpoints`, `test_security`, `test_backend_audit_hardening`, `test_semantic_chunker`) nên CI skip và **không** được suy ra "xanh" từ CI.
+- `backend-tests` — chạy **đủ** 836 item ở local (suite đọc PDF/corpus thật: `test_document_endpoints`, `test_ocr_endpoints`, `test_security`, `test_backend_audit_hardening`, `test_semantic_chunker`) nên CI skip và **không** được suy ra "xanh" từ CI.
 
-Chạy đủ **15 gate** trên máy có artifact — đây là gate bắt buộc trước khi tuyên bố hoàn thành milestone:
+Chạy đủ **16 gate** trên máy có artifact — đây là gate bắt buộc trước khi tuyên bố hoàn thành milestone:
 
 ```bash
 node scripts/verify.mjs
