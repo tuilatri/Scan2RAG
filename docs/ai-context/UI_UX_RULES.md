@@ -7,4 +7,12 @@
 ## Component Library
 - **Family convention (React web projects):** use **shadcn/ui** (Radix primitives + Tailwind CSS v3.4.19) as the component system — the owner's preferred stack. Copy components into the repo (one component per file) rather than wrapping a third-party library; record the actual set in FRONTEND_MAP §2. This is a family convention, not a rule for non-React projects.
 ## Patterns
+
+- **Read-only comparison panel (P68):** a secondary evidence layer (e.g. clean OCR transcription) is shown as a *reference beside* the primary citation, never as a replacement. Rules: (1) the panel is opt-in via an explicit toggle, off by default; (2) it is labelled with its provenance and scope ("chỉ để đối chiếu, không thay trích dẫn gốc"); (3) it must not block or replace the primary viewer — the PDF stays visible; (4) raw markup is rendered as plain text with tags stripped, never injected as HTML.
+- **Quiet disclosure chrome:** secondary panels use `border-b bg-muted/20`, `text-xs` typography and `max-h-* overflow-y-auto` scrolling — no gradients, glow, pulsing or large headings competing with the main document.
+
 ## Anti-patterns (forbidden)
+
+- Rendering OCR/evidence HTML directly into the DOM (untrusted markup → injection risk). Strip to text first.
+- Letting a comparison/reference layer feed the answer prompt or retrieval candidates — that changes answer behaviour and must be treated as a retrieval change (full acceptance gate), not a UI change.
+- Hiding the primary source while the comparison layer is open.

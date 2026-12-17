@@ -128,7 +128,25 @@ Fail closed when:
 
 ---
 
-## 7. Verification entry point
+## 7. Comparison layer invariants (VL-1.8 panel, P68)
+
+A secondary transcription source may be shown for human cross-checking, but it must remain **outside** the answering path.
+
+Required invariants:
+
+- the comparison endpoint is read-only and never contributes candidates to retrieval or the answer prompt
+- the comparison panel is opt-in (toggle off by default) and states that it does not replace the original citation
+- the answer, its citations and the frozen 78-question metrics are byte-identical with the comparison layer present
+- missing comparison content degrades to “no comparison available”, never to an answer change
+
+Rejected patterns:
+
+- injecting comparison text into the prompt without a full acceptance run (P67 measured 4/28 answers changed and one wrong inference when the evidence flag was on)
+- rendering raw OCR markup as HTML in the browser
+
+---
+
+## 8. Verification entry point
 
 Run:
 
