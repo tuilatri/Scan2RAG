@@ -350,12 +350,27 @@ def classify_node(content: str, page: PageIndex | None, vocabulary: set[str]) ->
 
 
 def manifest_node_ids() -> set[str]:
-    """The node ids the owner can sign in the P69 manifest."""
+    """The node ids the owner can sign in the P69 manifest.
+
+    P71.2 regenerated the proposals of the repairable marker-set nodes and
+    moved the ones that cannot be repaired safely into ``deferred_entries`` /
+    ``deferred_lots``. Those nodes are still **covered** by the manifest (the
+    owner knows about them and can decide later), so they count as covered.
+    """
     if not MANIFEST.is_file():
         return set()
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     ids: set[str] = set()
     for lot in manifest.get("lots", []):
+        for entry in lot.get("entries", []):
+            node_id = str(entry.get("node_id") or "")
+            if node_id:
+                ids.add(node_id)
+    for entry in manifest.get("deferred_entries", []):
+        node_id = str(entry.get("node_id") or "")
+        if node_id:
+            ids.add(node_id)
+    for lot in manifest.get("deferred_lots", []):
         for entry in lot.get("entries", []):
             node_id = str(entry.get("node_id") or "")
             if node_id:
