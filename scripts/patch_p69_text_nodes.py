@@ -521,7 +521,12 @@ def lot_updates(lot: dict[str, Any]) -> dict[str, str]:
 # apply
 # --------------------------------------------------------------------------- #
 
-def apply_lot(lot: dict[str, Any], manifest_path: Path, allow_table: bool = False) -> dict[str, Any]:
+def apply_lot(
+    lot: dict[str, Any],
+    manifest_path: Path,
+    allow_table: bool = False,
+    report_prefix: str = "p69",
+) -> dict[str, Any]:
     document_id = str(lot["document_id"])
     updates = lot_updates(lot)
 
@@ -589,7 +594,7 @@ def apply_lot(lot: dict[str, Any], manifest_path: Path, allow_table: bool = Fals
         "already_applied_node_ids": sorted(already_applied),
     }
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    report_path = REPORT_DIR / f"p69_patch_{lot['id']}.json"
+    report_path = REPORT_DIR / f"{report_prefix}_patch_{lot['id']}.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     report["report_path"] = str(report_path)
     return report
@@ -608,6 +613,133 @@ def _display_path(path: Path) -> str:
         return str(path.relative_to(ROOT))
     except ValueError:
         return str(path)
+
+
+# --------------------------------------------------------------------------- #
+# batch apply (P71)
+# --------------------------------------------------------------------------- #
+
+DOCUMENT_SLUGS = {
+    "thông_tư_106": "TT106",
+    "thông_tư_88": "TT88",
+    "thông_tư_105": "TT105",
+    "thông_tư_68": "TT68",
+    "hướng_dẫn_cục_quân_y": "HDCQY",
+}
+
+
+def document_slug(document_id: str) -> str:
+    """An ASCII file-name fragment for a document id."""
+    if document_id in DOCUMENT_SLUGS:
+        return DOCUMENT_SLUGS[document_id]
+    ascii_only = "".join(char for char in document_id if char.isascii() and (char.isalnum() or char in "_-"))
+    return ascii_only or "doc"
+
+
+def lot_fully_applied(lot: dict[str, Any]) -> bool:
+    """True when every entry of the lot already carries its new content."""
+    document_id = str(lot.get("document_id") or "")
+    updates = lot_updates(lot)
+    if not updates:
+        return False
+    nodes = read_layer_nodes("runtime", document_id)
+    for node_id, content in updates.items():
+        node = nodes.get(node_id)
+        if node is None or str(node.get("content") or "") != content:
+            return False
+    return True
+
+
+def next_batch_number(document_id: str, report_prefix: str) -> int:
+    """The next batch index for one document (one report per batch)."""
+    pattern = f"{report_prefix}_patch_{document_slug(document_id)}_batch*.json"
+    return len(list(REPORT_DIR.glob(pattern))) + 1
+
+
+def apply_batch(
+    manifest: dict[str, Any],
+    manifest_path: Path,
+    document_id: str,
+    allow_table: bool = False,
+    resume: bool = False,
+    apply: bool = False,
+    report_prefix: str = "p71",
+) -> dict[str, Any]:
+    """Apply every **signed** lot of one document, one transaction per lot.
+
+    A refused lot stops the batch: the lots after it are not touched, so the
+    owner can inspect the failure and resume with ``--resume`` later.
+    """
+    lots = sorted(
+        (lot for lot in manifest.get("lots", []) if str(lot.get("document_id") or "") == document_id),
+        key=lambda lot: str(lot.get("id")),
+    )
+    results: list[dict[str, Any]] = []
+    for lot in lots:
+        lot_id = str(lot.get("id"))
+        if not lot_is_signed(lot):
+            status = str(lot.get("status") or "")
+            if status == "approved":
+                # an inconsistent state: the owner marked the lot approved but
+                # left the ruling reference empty - never apply it silently
+                results.append(
+                    {
+                        "lot": lot_id,
+                        "status": "refused",
+                        "problems": ["status=approved but owner_ruling_ref is empty"],
+                    }
+                )
+                break
+            results.append(
+                {
+                    "lot": lot_id,
+                    "status": "skipped",
+                    "reason": f"status={status or 'missing'} (owner has not signed this lot)",
+                }
+            )
+            continue
+        problems = validate_lot(lot, allow_table=allow_table)
+        if problems:
+            results.append({"lot": lot_id, "status": "refused", "problems": problems})
+            break
+        if resume and lot_fully_applied(lot):
+            results.append({"lot": lot_id, "status": "already-applied"})
+            continue
+        if not apply:
+            results.append({"lot": lot_id, "status": "dry-run", "entries": len(lot.get("entries", []))})
+            continue
+        report = apply_lot(lot, manifest_path, allow_table=allow_table, report_prefix=report_prefix)
+        results.append(
+            {
+                "lot": lot_id,
+                "status": "applied",
+                "report_path": report.get("report_path"),
+                "backup_dir": report.get("backup_dir"),
+                "patched_node_ids": report.get("patched_node_ids"),
+                "already_applied_node_ids": report.get("already_applied_node_ids"),
+            }
+        )
+
+    batch = {
+        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "document_id": document_id,
+        "manifest": str(manifest_path),
+        "dry_run": not apply,
+        "resume": resume,
+        "lots_total": len(lots),
+        "applied": [item["lot"] for item in results if item["status"] == "applied"],
+        "already_applied": [item["lot"] for item in results if item["status"] == "already-applied"],
+        "skipped": [item["lot"] for item in results if item["status"] == "skipped"],
+        "refused": [item["lot"] for item in results if item["status"] == "refused"],
+        "results": results,
+    }
+    if apply:
+        REPORT_DIR.mkdir(parents=True, exist_ok=True)
+        number = next_batch_number(document_id, report_prefix)
+        report_path = REPORT_DIR / f"{report_prefix}_patch_{document_slug(document_id)}_batch{number}.json"
+        report_path.write_text(json.dumps(batch, ensure_ascii=False, indent=2), encoding="utf-8")
+        batch["report_path"] = str(report_path)
+    return batch
 
 
 # --------------------------------------------------------------------------- #
@@ -668,6 +800,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
     parser.add_argument("--lot", help="lot id, e.g. P69-L01")
+    parser.add_argument(
+        "--batch",
+        help="apply every signed lot of one document, e.g. thông_tư_106",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="with --batch: skip the lots whose content is already applied",
+    )
     parser.add_argument("--apply", action="store_true", help="write the lot (default is a dry run)")
     parser.add_argument("--ruling-sheet", action="store_true", help="write the owner ruling sheet")
     parser.add_argument("--out", help="output path for the ruling sheet")
@@ -687,8 +828,45 @@ def main(argv: list[str] | None = None) -> int:
             )
         return 0
 
-    if not args.lot:
-        parser.error("--lot is required (or use --list-lots)")
+    if not args.lot and not args.batch:
+        parser.error("--lot or --batch is required (or use --list-lots)")
+
+    if args.batch:
+        prefix = "p69" if Path(args.manifest) == DEFAULT_MANIFEST else "p71"
+        batch = apply_batch(
+            manifest,
+            manifest_path,
+            args.batch,
+            allow_table=args.allow_table,
+            resume=args.resume,
+            apply=args.apply,
+            report_prefix=prefix,
+        )
+        if args.apply:
+            print(f"APPLIED BATCH {args.batch}: {len(batch['applied'])} lot(s) written")
+            for item in batch["results"]:
+                if item["status"] == "applied":
+                    print(f"  {item['lot']}: {item['report_path']}")
+                elif item["status"] == "refused":
+                    print(f"  {item['lot']}: REFUSED ({len(item['problems'])} problem(s))")
+                    for problem in item["problems"]:
+                        print(f"    - {problem}")
+                else:
+                    print(f"  {item['lot']}: {item['status']}")
+            print(f"batch report -> {batch.get('report_path')}")
+            return 2 if batch["refused"] else 0
+        print(
+            f"DRY-RUN BATCH {args.batch}: {len(batch['applied']) + len(batch['already_applied'])} "
+            f"lot(s) would be applied ({batch['lots_total']} lot(s) in the manifest)"
+        )
+        for item in batch["results"]:
+            if item["status"] == "refused":
+                print(f"  {item['lot']}: REFUSED ({len(item['problems'])} problem(s))")
+                for problem in item["problems"]:
+                    print(f"    - {problem}")
+            elif item["status"] != "skipped":
+                print(f"  {item['lot']}: {item['status']}")
+        return 1 if batch["refused"] else 0
 
     lot = find_lot(manifest, args.lot)
     document_id = str(lot["document_id"])

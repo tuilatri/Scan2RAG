@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-18T13:24:23+00:00",
+  "description": "Frozen acceptance baselines used by scripts/p71_acceptance_gate.py. The sha256 of every file is checked before a run; a mismatch aborts the gate.",
+  "files": {
+    "p68_acceptance1.json": {
+      "sha256": "F20E6EAB4E1D830D3C26868E4FE638353E97F18DEEABEB7EC32861D6548856E7",
+      "questions": 78,
+      "mode": "local",
+      "source": "P68 baseline acceptance run (2026-12-18), copied byte-identical from %TEMP%\\opencode\\p68_acceptance1.json",
+      "summary": {
+        "answer_hit": "78/78",
+        "semantic_hit": "29/29",
+        "citation_doc_hit": "68/68",
+        "citation_page_hit": "43/43",
+        "refusal_marker": "12/78",
+        "secondary_cloud_count": 0,
+        "local_fallback_count": 0,
+        "avg_latency_ms": 1905.7,
+        "providers": [
+          "deterministic_offline",
+          "lm_studio_local",
+          "scope_guard"
+        ]
+      }
+    }
+  }
+}
