@@ -1,0 +1,23 @@
+{
+  "ruling_id": "P71.D2",
+  "decision": "approve_tt88_tier_a_batch",
+  "summary": "Owner approves signing and applying the TT88 tier-A garble lots (154 lots, 767 entries, all tier A) as the next batch after TT106, under the signed acceptance budget measured against the post-TT106 baseline (b13146_tt106patched_acceptance1.json).",
+  "owner_decision": "Owner turn 2026-12-19, approving the agent proposal 'TT88 tier A (154 lots pure tier A in the manifest) as P71.D2', replied: 'ok, tôi duyệt rồi, bạn làm tiếp đi'.",
+  "decided_by": "owner tuilatri",
+  "recorded_by": "agent (transcription of the owner decision into the manifest signature fields)",
+  "recorded_at": "2026-12-19T13:46:37+00:00",
+  "scope": {
+    "document_id": "thông_tư_88",
+    "lots": 154,
+    "entries": 767,
+    "tiers": ["A"],
+    "manifest": "docs/quality/p71_garble_patch_manifest.json"
+  },
+  "conditions": [
+    "Patch via scripts/patch_p69_text_nodes.py --batch thông_tư_88 --apply (signed lots only; number-lock and marker-lock enforced by the tool).",
+    "Rebuild BM25, re-ingest Qdrant and rebuild critical-rule anchors; verify point count against the chunk count produced by the same chunker.",
+    "Shadow gate must show no metric_breaking (rule-answer) change; any metric_breaking attributable to a lot triggers surgical rollback of that lot and re-measurement.",
+    "Acceptance gate 3 runs against b13146_tt106patched_acceptance1.json under docs/quality/p71_acceptance_budget.json is the referee. A FAIL caused only by bounded/forbidden drift still needs a new owner ruling; the agent must not widen the budget on its own.",
+    "Byte-exact rollback for this batch uses the pre-TT88 snapshot of the post-TT106 operating point (created before applying), not the pre-TT106 snapshot."
+  ]
+}
