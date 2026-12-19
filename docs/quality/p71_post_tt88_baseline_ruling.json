@@ -1,0 +1,22 @@
+{
+  "ruling_id": "P71-post-TT88-baseline",
+  "decision": "promote_post_tt88_baseline",
+  "summary": "The acceptance reference moves from b13146_tt106patched_acceptance1.json to b13146_tt88patched_acceptance1.json (corpus with accepted TT106 + TT88 tier-A batches, minus 6 surgically rolled-back TT88 lots). The TT88 batch consumed the bounded budget against the previous reference (AC-31 + AC-45 = 2/2), so the TT105 batch must be measured against the new operating point. Backend pin (llama.cpp b13146) and all signed budget numbers are unchanged; the previous baseline stays in the index as archived history.",
+  "owner_decision": "Owner turn 2026-12-19 approved the recommended next direction (post-TT88 baseline capture, then the TT105 tier-B batch P71.D3/P71.4.2) with 'ok, bạn tiến hành đi'.",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-19T16:46:27+00:00",
+  "evidence": [
+    "Fresh gate 3 runs on the current corpus vs b13146_tt106patched_acceptance1.json: verdict PASS (bounded AC-31/AC-45 = 2/2, no metric-breaking), all runs agree, .env restored byte-exact, corpus guard unchanged.",
+    "The three capture runs are byte-identical in answers, citations and metrics (acceptance_diff run1 vs run2/run3: all_diffs_empty=true), deterministic on the pinned b13146 backend.",
+    "Metrics equal the previous operating point: answer_hit 78/78, semantic_hit 29/29, citation_doc_hit 68/68, citation_page_hit 43/43, refusal_marker 11/78, secondary_cloud_count 0, local_fallback_count 0 (avg latency 1132.4 ms on run 1).",
+    "Bounded budget against the previous reference is exhausted by the accepted TT88 batch (AC-31 + AC-45 = 2/2, docs/quality/p71_tt88_qa_self_audit.json); without a new reference the TT105 batch cannot be measured cumulatively.",
+    "The pinned binary remains preserved outside Temp at data/tools/llama-b13146/ (exe/impl sha256 match the pin); the server for these runs executes from that preserved copy."
+  ],
+  "baseline": {
+    "file": "docs/quality/acceptance_baselines/b13146_tt88patched_acceptance1.json",
+    "sha256": "9276BB18246F2B4D7E312B3D6B568BA1228EB14F9343A2B22BE46C09F8358D33",
+    "bytes": 153257,
+    "supersedes_as_active": "docs/quality/acceptance_baselines/b13146_tt106patched_acceptance1.json (kept in index as archived)"
+  },
+  "scope": "Only the active baseline reference changes. Budget numbers (2/2), protected metrics, forbidden list ([]) and the AC-39 known-drift exception are unchanged. Corpus, index and acceptance_questions.json are untouched by the promotion itself. The TT105 batch still needs its D3 signature recorded in the manifest before any lot is applied."
+}
