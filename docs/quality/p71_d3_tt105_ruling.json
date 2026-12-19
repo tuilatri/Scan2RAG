@@ -1,0 +1,24 @@
+{
+  "ruling_id": "P71.D3",
+  "decision": "approve_tt105_batch",
+  "summary": "Owner approves signing and applying the TT105 garble lots as the next batch after TT88, under the signed acceptance budget measured against the post-TT88 baseline (b13146_tt88patched_acceptance1.json).",
+  "owner_decision": "Owner turn 2026-12-19, approving the recommended next direction (post-TT88 baseline capture, then the TT105 tier-B batch), replied: 'ok, bạn tiến hành đi'.",
+  "decided_by": "owner tuilatri",
+  "recorded_by": "agent (transcription of the owner decision into the manifest signature fields)",
+  "recorded_at": "2026-12-19T16:46:27+00:00",
+  "scope": {
+    "document_id": "thông_tư_105",
+    "lots": 151,
+    "entries": 754,
+    "composition": "103 pure tier-B lots (514 entries), 47 mixed A+B lots (235 entries), 1 pure tier-A lot (5 entries); 677 tier-B and 77 tier-A entries total",
+    "note": "The patch tool applies whole lots, so the batch is signed at lot granularity (TT106 precedent: whole-document signing). Tier-A entries inside mixed lots underwent the same verification as the approved TT88 tier-A batch. Tier D (medical point tables) remains excluded by construction.",
+    "manifest": "docs/quality/p71_garble_patch_manifest.json"
+  },
+  "conditions": [
+    "Patch via scripts/patch_p69_text_nodes.py --batch thông_tư_105 --apply (signed lots only; number-lock and marker-lock enforced by the tool).",
+    "Rebuild BM25, re-ingest Qdrant and rebuild critical-rule anchors; verify point count against the chunk count produced by the same chunker.",
+    "Shadow gate must show no metric_breaking (rule-answer) change; any metric_breaking attributable to a lot triggers surgical rollback of that lot and re-measurement.",
+    "Acceptance gate 3 runs against b13146_tt88patched_acceptance1.json under docs/quality/p71_acceptance_budget.json is the referee. A FAIL caused only by bounded drift still needs a new owner ruling; the agent must not widen the budget on its own. A semantically wrong answer (like AC-39 under the TT88 first attempt) must never be excepted.",
+    "Byte-exact rollback for this batch uses the pre-TT105 snapshot of the post-TT88 operating point (created before applying), not earlier snapshots."
+  ]
+}
