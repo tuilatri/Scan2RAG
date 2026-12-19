@@ -28,6 +28,8 @@
 > `python scripts/p71_acceptance_gate.py --runs 3 --budget docs/quality/p71_acceptance_budget.json`
 > (nền đo đã được track tại `docs/quality/acceptance_baselines/` — sha `F20E6EAB…`).
 > **Agent không được tự sửa file ngân sách để batch nào pass** (trap §102).
+>
+> **Cập nhật 2026-12-19 (tái nghiệm thu hoàn tất — ĐÃ GIỮ batch):** nền P68 không tái lập được bằng backend nào còn truy cập được (binary standalone thời P68 đã mất sau restart; LM Studio làm AC-65/AC-27 sai; standalone b13146 ≡ b13368) ⇒ owner đã chọn **re-baseline pin b13146** (`p71_rebaseline_b13146_ruling.json`, nền mới sha `B328EABB…`, gate PASS trực tiếp 3 lượt). Batch TT106 áp lại (73 lô/362 node, BM25 7173, Qdrant 7173+anchors=7176): shadow chỉ flagged AC-26/AC-27/AC-69 (0 `metric_breaking`); acceptance 3 lượt **metrics xanh toàn bộ** (78/78·29/29·68/68·43/43, cloud 0), bounded đúng 2/2 (AC-26, AC-27), vi phạm duy nhất `forbidden_question` AC-27 ⇒ owner đã chọn **except AC-27 cho batch này** (`p71_tt106_batch_ruling.json`: bỏ AC-27 khỏi `forbidden_question_ids`, AC-27 vẫn bị FAIL nếu suy giảm metric protected/vượt bounded) ⇒ rescore **PASS 3/3**. ⇒ **corpus hiện tại ĐÃ VÁ TT106** (362 node); rollback byte-exact vẫn qua snapshot `p71_pre_20261218_012735`. Batch TT88/TT105/TT68 (327 lô) vẫn `pending` chờ P71.D2/D3/D4 — bounded budget lũy tiến so với nền b13146 đã dùng 2/2 ⇒ mỗi batch sau cần ruling + (khả năng cao) nền mới riêng. Agent không tự sửa ngân sách ngoài các amendment có ruling ở trên.
 
 ## Phạm vi
 

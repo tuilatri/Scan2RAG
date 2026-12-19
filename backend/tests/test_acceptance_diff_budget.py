@@ -141,7 +141,8 @@ def test_repo_budget_is_signed_and_valid():
     assert budget["accepted_option"] == "a"
     assert budget["max_changed_questions"] >= 0
     assert budget["max_citation_delta_per_question"] >= 0
-    assert "AC-27" in budget["forbidden_question_ids"]
+    # TT106 batch ruling 2026-12-19: AC-27 excepted (metrics intact, bounded).
+    assert budget["forbidden_question_ids"] == []
 
 
 # --------------------------------------------------------------------------- #
@@ -351,4 +352,47 @@ def test_repo_budget_carries_only_the_signed_ac39_exception():
     # The P72.D1 amendment must not widen any signed number.
     assert budget["max_changed_questions"] == 2
     assert budget["max_citation_delta_per_question"] == 2
-    assert budget["forbidden_question_ids"] == ["AC-27"]
+    assert budget["forbidden_question_ids"] == []
+
+
+def test_repo_baseline_is_the_pinned_b13146_reference():
+    """Re-baseline ruling 2026-12-19: pin the backend, not the wording."""
+    import hashlib
+
+    baseline_dir = REPO_ROOT / "docs" / "quality" / "acceptance_baselines"
+    index = json.loads((baseline_dir / "index.json").read_text(encoding="utf-8"))
+    payload = json.loads(BUDGET_FILE.read_text(encoding="utf-8"))
+    assert index["active_baseline"] == "b13146_acceptance1.json"
+    assert payload["baseline_ref"].endswith("/b13146_acceptance1.json")
+    entry = index["files"]["b13146_acceptance1.json"]
+    actual = hashlib.sha256(
+        (baseline_dir / "b13146_acceptance1.json").read_bytes()
+    ).hexdigest().upper()
+    assert actual == entry["sha256"]
+    assert "b13146" in entry["backend_pin"]["engine"]
+    assert entry["summary"]["answer_hit"] == "78/78"
+    assert entry["summary"]["citation_doc_hit"] == "68/68"
+
+
+def test_gate_selects_the_active_baseline_not_the_first_file(tmp_path):
+    import p71_acceptance_gate as gate
+
+    for name in ("aaa.json", "zzz.json"):
+        (tmp_path / name).write_text("{}", encoding="utf-8")
+    index = {
+        "active_baseline": "zzz.json",
+        "files": {"aaa.json": {"sha256": ""}, "zzz.json": {"sha256": ""}},
+    }
+    (tmp_path / "index.json").write_text(json.dumps(index), encoding="utf-8")
+    path, meta = gate.baseline_entry(tmp_path)
+    assert path.name == "zzz.json"
+    assert meta["name"] == "zzz.json"
+
+
+def test_gate_rejects_an_active_baseline_missing_from_the_index(tmp_path):
+    import p71_acceptance_gate as gate
+
+    index = {"active_baseline": "nope.json", "files": {"aaa.json": {"sha256": ""}}}
+    (tmp_path / "index.json").write_text(json.dumps(index), encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        gate.baseline_entry(tmp_path)

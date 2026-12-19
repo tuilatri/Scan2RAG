@@ -1,0 +1,32 @@
+{
+  "ruling_id": "P71.X4-rebaseline-b13146",
+  "decision": "rebaseline_pin_b13146",
+  "summary": "The frozen P68 acceptance baseline is retired as the active reference and replaced by b13146_acceptance1.json, captured under the pinned standalone llama.cpp b13146 backend. acceptance_questions.json expectations are unchanged; no signed budget number is widened. The P68 file stays in the index as an archived reference.",
+  "owner_decision": "Owner turn 2026-12-19 was asked to choose between (1) re-baseline pinned to b13146 (recommended), (2) widen max_changed_questions 2->10, or (3) hunt the lost P24 build. The owner chose option (1).",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-19T09:32:47+00:00",
+  "evidence": [
+    "The P68 baseline cannot be reproduced by any accessible backend: LM Studio (lms, engine 2.87.0) breaks AC-65 answer_hit and degrades AC-27; standalone llama.cpp b13368 and b13146 produce identical results to each other (all protected metrics green, 10 wording-bounded questions vs P68). Re-running on a warmed server gave identical results, refuting the KV-cache-state hypothesis.",
+    "The original standalone binary used around the P68 capture (Temp p24_llamacpp_new) was lost in a session restart; b13146 (published 2026-12-10) is the standalone build this project already used historically for acceptance measurement (ACCEPTANCE_TIMELINE).",
+    "Under b13146 all frozen expectations still pass: answer_hit 78/78, semantic_hit 29/29, citation_doc_hit 68/68, citation_page_hit 43/43, refusal_marker 11/78, secondary_cloud_count 0, local_fallback_count 0. Re-baselining therefore enshrines no quality regression; it only resets the wording reference to the pinned backend.",
+    "The three capture runs are byte-identical in answers, citations and metrics (acceptance_diff run1 vs run2/run3: all_diffs_empty=true), so the new baseline is deterministic on this backend.",
+    "Corpus and index were untouched during the whole investigation (gate guards corpus_unchanged=true; 12/12 corpus files sha256-match the P71 pre-change snapshot)."
+  ],
+  "backend_pin": {
+    "engine": "llama.cpp standalone (ggml-org release b13146, 1.1.1-dev, commit ade310008)",
+    "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
+    "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
+    "llama_server_exe_sha256": "122D8CB015BF735AB2E6B620209A3F1F154A123B52BA615ECFE4B20FA950C15B",
+    "llama_server_impl_dll_sha256": "824F090D9788052FEEE6CC103A29A84D7E357C31F7C4658C8D3459633B183854",
+    "model": "Qwen3.5-2B-Q4_K_M.gguf (lmstudio-community)",
+    "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
+    "note": "Changing the inference backend/build again requires a new re-baseline ruling; wording drift alone is not a corpus regression."
+  },
+  "baseline": {
+    "file": "docs/quality/acceptance_baselines/b13146_acceptance1.json",
+    "sha256": "B328EABB007738AE5AD6379A1B248D53A5472C883A3BFB684CE1ABD461AD3783",
+    "bytes": 153606,
+    "supersedes": "docs/quality/acceptance_baselines/p68_acceptance1.json (kept in index as archived)"
+  },
+  "scope": "Only the active baseline reference changes. Budget numbers (2/2, protected metrics, forbidden AC-27) and the AC-39 known-drift exception are unchanged. Corpus, index and acceptance_questions.json are untouched."
+}
