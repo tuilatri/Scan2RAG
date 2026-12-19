@@ -32,6 +32,20 @@ Usage:
     python scripts/p71_shadow_retrieval_gate.py capture --out <file> [--snapshot <dir>]
     python scripts/p71_shadow_retrieval_gate.py compare --baseline <file> --out <file>
         [--provider-map <acceptance.json>]
+        [--budget <budget.json>]
+
+With ``--budget`` the comparison is scored against the owner-signed drift
+budget (``docs/quality/p71_acceptance_budget.json``) using the same
+classification as ``scripts/acceptance_diff.py``:
+
+* ``metric_breaking`` - the deterministic rule answer changed, so the answer
+  can break a protected metric: the lot must be rolled back;
+* ``bounded`` - only the LLM context changed: the answer may drift, the
+  acceptance run remains the referee;
+* ``no_op`` - nothing changed.
+
+The budget file must be signed by the owner; an unsigned or malformed budget
+is rejected before the comparison is scored.
 """
 
 from __future__ import annotations
@@ -47,6 +61,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import acceptance_diff  # noqa: E402
 
 from app.grounding.answer_evidence_selector import (  # noqa: E402
     apply_document_page_guard,
@@ -59,6 +76,7 @@ from app.grounding.authoritative_answer_selector import (  # noqa: E402
 from qdrant_client.models import FieldCondition, Filter, MatchValue  # noqa: E402
 
 from app.embeddings.embedder import LegalEmbedder  # noqa: E402
+from app.grounding.context_packer import context_budget_from_env, pack_context  # noqa: E402
 from app.retrieval.bm25_searcher import LegalBM25Searcher  # noqa: E402
 from app.retrieval.hybrid_searcher import LegalHybridSearcher  # noqa: E402
 from app.retrieval.qdrant_client import LegalVectorStore  # noqa: E402
@@ -124,6 +142,7 @@ def chunk_fingerprint(item: dict[str, Any]) -> dict[str, Any]:
         "breadcrumb": str(item.get("breadcrumb") or ""),
         "page_number": int(item.get("page_number") or 0),
         "document_id": str(item.get("document_id") or ""),
+        "prompt_chars": int(item.get("packed_chars") or 0),
     }
 
 
@@ -220,7 +239,20 @@ def capture_questions(
         top_chunks = reranker.rerank(
             query=query, candidates=candidates, top_k=TOP_K_RERANK
         )
-        context = augment_with_normalized_query(query, top_chunks, searcher, reranker)
+        raw_context = augment_with_normalized_query(query, top_chunks, searcher, reranker)
+        raw_chars = sum(len(str(item.get("content") or "")) for item in raw_context)
+        # the prompt the model receives is the packed context (P72): the gate
+        # must capture exactly what production sends, otherwise it compares a
+        # context that no longer exists.
+        budget = context_budget_from_env()
+        context = pack_context(
+            raw_context,
+            max_total_chars=budget["max_total_chars"],
+            max_chunk_chars=budget["max_chunk_chars"],
+            max_table_chars=budget["max_table_chars"],
+            query=query,
+            protect_tier_d=GroundedQAService._has_score_intent(query),
+        )
 
         # the deterministic answer, computed with the production code path
         deterministic: dict[str, Any] = {}
@@ -251,6 +283,10 @@ def capture_questions(
             "dense": capture_dense(searcher, query, max(TOP_K_RETRIEVAL * 4, 50)),
             "pool": [chunk_fingerprint(item) for item in candidates],
             "context": [chunk_fingerprint(item) for item in context],
+            "context_chars_raw": raw_chars,
+            "context_chars_prompt": sum(
+                len(str(item.get("content") or "")) for item in context
+            ),
             "deterministic": deterministic,
         }
     return captured
@@ -351,6 +387,39 @@ def compare(
     }
 
 
+def classify_changed(
+    changed: list[dict[str, Any]],
+    budget: dict[str, Any],
+    questions_compared: int,
+) -> dict[str, Any]:
+    """Score the flagged questions against the owner-signed drift budget.
+
+    The classification is the one of ``scripts/acceptance_diff.py``:
+
+    * ``metric_breaking`` - the deterministic rule answer changed, so a
+      protected metric can break: the lot must be rolled back;
+    * ``bounded`` - only the LLM context changed, so the answer may drift
+      within the signed budget;
+    * ``no_op`` - nothing changed (the questions that were not flagged).
+    """
+    questions: dict[str, dict[str, Any]] = {}
+    for item in changed:
+        qid = str(item.get("question_id"))
+        rule_changed = bool(item.get("rule_changed")) or item.get("scope") == "rule_answer"
+        questions[qid] = {
+            "classification": "metric_breaking" if rule_changed else "bounded",
+            "reasons": ["rule_answer_changed"] if rule_changed else ["context_changed"],
+            "citation_abs_count_delta": 0,
+        }
+    applied = acceptance_diff.apply_budget(questions, budget)
+    applied["no_op_count"] = max(0, questions_compared - len(questions))
+    applied["note"] = (
+        "The acceptance run stays the referee: a bounded context change can "
+        "still change an answer. metric_breaking means the lot must be rolled back."
+    )
+    return applied
+
+
 def load_provider_map(path: str | None) -> dict[str, str]:
     if not path:
         return {}
@@ -379,8 +448,23 @@ def main(argv: list[str] | None = None) -> int:
         "--current",
         help="current capture (compare mode); when set, the capture is not replayed again",
     )
+    parser.add_argument(
+        "--budget",
+        help="owner-signed budget json (compare mode); scores the flagged questions",
+    )
     parser.add_argument("--out", required=True, help="output json path")
     args = parser.parse_args(argv)
+
+    budget = None
+    if args.budget:
+        try:
+            budget = acceptance_diff.load_budget(Path(args.budget))
+        except acceptance_diff.BudgetError as exc:
+            print(
+                json.dumps({"verdict": "FAIL", "error": str(exc)}, ensure_ascii=True),
+                file=sys.stderr,
+            )
+            return 2
 
     bm25_path = ROOT / "data" / "bm25_index.json"
     qdrant_path = ROOT / "data" / "qdrant_db"
@@ -428,21 +512,40 @@ def main(argv: list[str] | None = None) -> int:
         "baseline": args.baseline,
         **result,
     }
+    summary = {
+        "mode": "compare",
+        "questions_compared": result["questions_compared"],
+        "questions_changed": result["questions_changed"],
+        "changed_question_ids": [item["question_id"] for item in result["changed"]],
+        "out": args.out,
+    }
+
+    if budget is not None:
+        scored = classify_changed(result["changed"], budget, result["questions_compared"])
+        payload["budget"] = {
+            "owner_ruling_ref": budget["owner_ruling_ref"],
+            "signed_by": budget["signed_by"],
+            "accepted_option": budget["accepted_option"],
+            "max_changed_questions": budget["max_changed_questions"],
+            "max_citation_delta_per_question": budget["max_citation_delta_per_question"],
+            "forbidden_question_ids": budget["forbidden_question_ids"],
+            "source": budget["source"],
+        }
+        payload["budget_verdict"] = scored["verdict"]
+        payload["budget_classification"] = scored["classification"]
+        payload["budget_usage"] = scored["budget_usage"]
+        payload["budget_violations"] = scored["violations"]
+        payload["budget_note"] = scored["note"]
+        summary["budget_verdict"] = scored["verdict"]
+        summary["budget_classification"] = scored["classification"]
+        summary["budget_violations"] = scored["violations"]
+
     Path(args.out).write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(
-        json.dumps(
-            {
-                "mode": "compare",
-                "questions_compared": result["questions_compared"],
-                "questions_changed": result["questions_changed"],
-                "changed_question_ids": [item["question_id"] for item in result["changed"]],
-                "out": args.out,
-            },
-            ensure_ascii=True,
-        )
-    )
+    print(json.dumps(summary, ensure_ascii=True, indent=1))
+    if budget is not None:
+        return 0 if payload["budget_verdict"] == "PASS" else 1
     return 1 if result["questions_changed"] else 0
 
 

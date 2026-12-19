@@ -1,0 +1,24 @@
+{
+  "ruling_id": "P72.D1",
+  "decision": "a",
+  "summary": "The AC-39 citation_doc_hit regression against the frozen P68 baseline is accepted as known baseline drift (a narrow exception for exactly this question/metric pair), not as a P72 regression. The frozen baseline file itself is NOT edited and no budget number is widened.",
+  "owner_delegation": "Owner turn 2026-12-19 was asked to choose between (a) sign the AC-39 drift as baseline drift, (b) capture a new signed baseline, or (c) keep the P68 baseline and record AC-39 as environmental debt. The owner replied: 'bạn chọn cái nào theo bạn là tốt nhất' (delegating the choice to the agent).",
+  "decided_by": "agent, delegated by owner tuilatri in the same turn",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-19T04:24:51+00:00",
+  "exceptions": [
+    {
+      "question_id": "AC-39",
+      "metric": "citation_doc_hit"
+    }
+  ],
+  "evidence": [
+    "Acceptance gate 3 runs on the final P72 code (data/exports/analysis/p71_acceptance_gate.json): answer_hit 78/78, semantic_hit 29/29, citation_page_hit 43/43, refusal_marker 12/78, cloud 0, local_fallback 0; the only protected-metric regression is AC-39 citation_doc_hit (68/68 -> 67/68), deterministic in 3/3 runs.",
+    "Root-cause measurement: the AC-39 prompt under P72 is byte-identical to the baseline prompt (packing is a no-op on the current corpus: 0/78 contexts changed, packed=False for its 5 chunks, no truncation label, prompt length 2174 chars) and the LLM payload is unchanged (same model qwen3.5-2b, temperature 0.0, reasoning_effort none).",
+    "Decisive check: the HEAD code (without P72) run against the same corpus/index/env reproduces the identical AC-39 answer and citation_doc_hit=false, so the drift cannot be attributed to P72 (files swapped, measured, restored byte-exact; git diff unchanged).",
+    "The context packer overhead was measured at 0.101 ms/question, which cannot explain the latency change; the llama-server process had run continuously since 2026-12-18 10:37 (no restart), so the borderline answer depends on server cache/numeric state (KNOWN_TRAPS #108).",
+    "AC-39 still passes answer_hit: only the second citation (Thong tu 88, page 23) is gone; the cited document set shrinks from 2 to 1."
+  ],
+  "scope": "Exactly one (question, metric) pair: AC-39 / citation_doc_hit. A refusal-marker flip, a cloud fallback, a provider change, or a regression on any other protected metric of AC-39 still FAILs the gate. forbidden_question_ids is unchanged (AC-27 still hard-fails).",
+  "review_trigger": "Revisit this exception at the next signed baseline capture, or immediately if AC-39 regresses on a different protected metric or the local inference server/model changes."
+}

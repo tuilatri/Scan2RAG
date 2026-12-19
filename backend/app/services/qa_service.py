@@ -63,6 +63,11 @@ from app.grounding.authority_gate import (
     tier_of,
 )
 from app.grounding.claim_verifier import verify_evidence_claims
+from app.grounding.context_packer import (
+    context_budget_from_env,
+    pack_compact_context,
+    pack_context,
+)
 from app.grounding.medical_rows import find_medical_row  # kept for narrow fallback
 from app.grounding.row_index import display_condition, find_canonical_row
 from app.grounding.text_format import to_plain_text
@@ -262,7 +267,7 @@ class GroundedQAService:
                 "is_table": chunk.get("is_table", False),
                 "rerank_score": chunk.get("rerank_score"),
                 "snippet": GroundedQAService._repair_answer(
-                    str(chunk.get("content", ""))[:250]
+                    str(chunk.get("original_content") or chunk.get("content", ""))[:250]
                 ),
             })
         return result
@@ -1096,15 +1101,135 @@ class GroundedQAService:
         return None
 
     @staticmethod
-    def _sanitize_chunks(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """Repair only recurring OCR damage on retrieved text before prompting."""
+    def _sanitize_chunks(
+        chunks: list[dict[str, Any]], query: str = ""
+    ) -> list[dict[str, Any]]:
+        """Repair recurring OCR damage on retrieved text, then bound the prompt.
+
+        The repair fixes the OCR damage; the context packer only bounds what is
+        sent to the model (a medical score table window can add thousands of
+        characters and make the local model time out - P72).  The verbatim text
+        stays in ``original_content`` so the citation is always the source.
+        """
         cleaned: list[dict[str, Any]] = []
         for chunk in chunks:
             item = dict(chunk)
             for key in ("content", "breadcrumb"):
                 item[key] = GroundedQAService._repair_answer(str(chunk.get(key, "")))
             cleaned.append(item)
-        return cleaned
+        budget = context_budget_from_env()
+        return pack_context(
+            cleaned,
+            max_total_chars=budget["max_total_chars"],
+            max_chunk_chars=budget["max_chunk_chars"],
+            max_table_chars=budget["max_table_chars"],
+            query=query,
+            protect_tier_d=GroundedQAService._has_score_intent(query),
+        )
+
+    def _compact_prompt(self, query: str, top_chunks: list[dict[str, Any]]) -> str:
+        """Smaller prompt used for the single timeout retry.
+
+        The retry keeps the same evidence but halves the room it may use, so
+        the local model can answer inside ``LLM_LOCAL_TIMEOUT``.
+        """
+        compact_chunks = pack_compact_context(
+            top_chunks,
+            query=query,
+            protect_tier_d=GroundedQAService._has_score_intent(query),
+        )
+        return self._with_chain_summary(
+            self._append_version_notes(
+                GroundedPromptBuilder.build_qa_prompt(query, compact_chunks), compact_chunks
+            ),
+            query,
+        )
+
+    def _timeout_rule_answer(
+        self, query: str, top_chunks: list[dict[str, Any]]
+    ) -> tuple[str, dict[str, Any]] | None:
+        """Grounded deterministic answer used when the local LLM timed out.
+
+        The rule paths that run before the LLM work on the pre-rerank candidate
+        list.  On a timeout we look again at the evidence that was actually sent
+        to the model (the reranked chunks with the verbatim text restored), so a
+        table row that only became unique after the rerank can still answer.
+        The resolver order and the citation shape (breadcrumb, ``is_table``,
+        ``source_tier``) mirror the cascade so a timeout does not change the
+        taxonomy of the answer.
+        """
+        evidence: list[dict[str, Any]] = []
+        for chunk in top_chunks:
+            item = dict(chunk)
+            item["content"] = str(chunk.get("original_content") or chunk.get("content") or "")
+            evidence.append(item)
+
+        for resolver, is_table, default_tier in (
+            (self._table_rule_answer, True, "B"),
+            (self._document_rule_answer, False, "A"),
+            (self._legal_fact_answer, False, "A"),
+            (self._candidate_score_answer, True, "B"),
+            (self._section_answer, True, "B"),
+        ):
+            result = resolver(query, evidence)
+            if result is None:
+                continue
+            answer, doc_id, doc_name, page = result[0], result[1], result[2], result[3]
+            source_tier = result[4] if len(result) > 4 else default_tier
+            citation = {
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "page_number": page,
+                "breadcrumb": (
+                    f"{doc_name} > Bảng phụ lục (trang {page})"
+                    if is_table
+                    else f"{doc_name} > Văn bản"
+                ),
+                "is_table": is_table,
+                "source_tier": source_tier,
+                "rerank_score": 0.0,
+            }
+            return answer, citation
+        return None
+
+    def _timeout_rule_result(
+        self,
+        query: str,
+        top_chunks: list[dict[str, Any]],
+        llm_result: dict[str, Any],
+        *,
+        latency_retrieval_ms: float,
+        latency_rerank_ms: float,
+        latency_total_ms: float,
+        complexity: str = "simple",
+    ) -> dict[str, Any] | None:
+        """Grounded rule answer for a local timeout (P72.2.3).
+
+        Returns ``None`` when the LLM did not time out or when no rule path can
+        answer, so the caller keeps the router's refusal template.
+        """
+        if llm_result.get("fallback_reason") != "local_timeout":
+            return None
+        if llm_result.get("provider") != "deterministic_offline":
+            return None
+        rule = self._timeout_rule_answer(query, top_chunks)
+        if rule is None:
+            return None
+        answer, citation = rule
+        return {
+            "query": query,
+            "answer": answer,
+            "citations": [citation],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "complexity": complexity,
+            "latency_retrieval_ms": round(latency_retrieval_ms, 1),
+            "latency_rerank_ms": round(latency_rerank_ms, 1),
+            "latency_total_ms": round(latency_total_ms, 1),
+            "claim_verification": {"passed": True, "checked": 0, "missing": []},
+            "fidelity_gate": {"passed": True, "reason": "", "usable": 1, "total": 1},
+            "fallback_reason": "local_timeout",
+        }
 
     @staticmethod
     def _append_version_notes(prompt: str, chunks: list[dict[str, Any]]) -> str:
@@ -1726,7 +1851,7 @@ class GroundedQAService:
         top_chunks = self._augment_with_normalized_query(
             query, normalized_query, top_chunks, top_k_retrieval, top_k_rerank
         )
-        top_chunks = self._sanitize_chunks(top_chunks)
+        top_chunks = self._sanitize_chunks(top_chunks, query)
         context_gate = gate_context(query, top_chunks)
         if context_gate["passed"] is False:
             return {
@@ -1751,22 +1876,37 @@ class GroundedQAService:
             ),
             query,
         )
+        compact_prompt = self._compact_prompt(query, top_chunks)
         llm_result = self.model_router.generate(
             prompt=user_prompt,
             system_prompt=STRICT_LEGAL_SYSTEM_PROMPT,
             complexity=complexity,
             temperature=0.0,
+            compact_prompt=compact_prompt,
         )
-        if needs_grounded_retry(llm_result.get("content", ""), top_chunks):
-            retry_prompt = user_prompt + (
+        timeout_result = self._timeout_rule_result(
+            query,
+            top_chunks,
+            llm_result,
+            latency_retrieval_ms=latency_retrieval_ms,
+            latency_rerank_ms=latency_rerank_ms,
+            latency_total_ms=round((time.time() - t_start) * 1000, 1),
+            complexity=complexity,
+        )
+        if timeout_result is not None:
+            return timeout_result
+        timed_out = llm_result.get("fallback_reason") == "local_timeout"
+        if not timed_out and needs_grounded_retry(llm_result.get("content", ""), top_chunks):
+            retry_suffix = (
                 "\n\nCác đoạn trên có chứa dữ liệu liên quan. Hãy nêu giá trị cụ thể "
                 "từ bảng hoặc điều khoản và trích dẫn; nếu vẫn thiếu, nêu rõ phần nào thiếu."
             )
             llm_result = self.model_router.generate(
-                prompt=retry_prompt,
+                prompt=user_prompt + retry_suffix,
                 system_prompt=STRICT_LEGAL_SYSTEM_PROMPT,
                 complexity=complexity,
                 temperature=0.0,
+                compact_prompt=compact_prompt + retry_suffix,
             )
 
         latency_total_ms = (time.time() - t_start) * 1000
@@ -1824,7 +1964,25 @@ class GroundedQAService:
             if graph_result is not None:
                 yield f"data: {json.dumps({'event': 'citations', 'citations': graph_result.get('citations') or [], 'latency_retrieval_ms': graph_result.get('latency_retrieval_ms', 0.0), 'latency_rerank_ms': graph_result.get('latency_rerank_ms', 0.0)}, ensure_ascii=False)}\n\n"
                 yield f"data: {json.dumps({'event': 'token', 'token': graph_result['answer']}, ensure_ascii=False)}\n\n"
-                yield f"data: {json.dumps({'event': 'done', 'answer': graph_result['answer'], 'provider': graph_result.get('provider', 'unknown'), 'model': graph_result.get('model', 'unknown'), 'complexity': graph_result.get('complexity', 'simple'), 'latency_total_ms': graph_result.get('latency_total_ms', round((time.time() - t_start) * 1000, 1)), 'claim_verification': graph_result.get('claim_verification', {'passed': True, 'checked': 0, 'missing': []}), 'fidelity_gate': graph_result.get('fidelity_gate', {'passed': True, 'reason': '', 'usable': 1, 'total': 1})}, ensure_ascii=False)}\n\n"
+                done_payload = {
+                    "event": "done",
+                    "answer": graph_result["answer"],
+                    "provider": graph_result.get("provider", "unknown"),
+                    "model": graph_result.get("model", "unknown"),
+                    "complexity": graph_result.get("complexity", "simple"),
+                    "latency_total_ms": graph_result.get(
+                        "latency_total_ms", round((time.time() - t_start) * 1000, 1)
+                    ),
+                    "claim_verification": graph_result.get(
+                        "claim_verification", {"passed": True, "checked": 0, "missing": []}
+                    ),
+                    "fidelity_gate": graph_result.get(
+                        "fidelity_gate", {"passed": True, "reason": "", "usable": 1, "total": 1}
+                    ),
+                }
+                if graph_result.get("fallback_reason"):
+                    done_payload["fallback_reason"] = graph_result["fallback_reason"]
+                yield f"data: {json.dumps(done_payload, ensure_ascii=False)}\n\n"
                 return
 
         refusal = scope_refusal_message(query)
@@ -2040,7 +2198,7 @@ class GroundedQAService:
         top_chunks = self._augment_with_normalized_query(
             query, normalized_query, top_chunks, top_k_retrieval, top_k_rerank
         )
-        top_chunks = self._sanitize_chunks(top_chunks)
+        top_chunks = self._sanitize_chunks(top_chunks, query)
         context_gate = gate_context(query, top_chunks)
         if context_gate["passed"] is False:
             yield f"data: {json.dumps({'event': 'status', 'status': 'fidelity_gate'}, ensure_ascii=False)}\n\n"
@@ -2060,12 +2218,14 @@ class GroundedQAService:
         last_meta = {}
         emitted_stages: set[str] = set()
         emitted_tokens: list[str] = []
+        offline_tokens: list[str] = []
         try:
             for tok, meta in self.model_router.generate_stream(
                 prompt=user_prompt,
                 system_prompt=STRICT_LEGAL_SYSTEM_PROMPT,
                 complexity=complexity,
                 temperature=0.0,
+                compact_prompt=self._compact_prompt(query, top_chunks),
             ):
                 last_meta = meta
                 stage = meta.get("stage")
@@ -2073,11 +2233,25 @@ class GroundedQAService:
                     emitted_stages.add(stage)
                     yield f"data: {json.dumps({'event': 'status', 'status': stage}, ensure_ascii=False)}\n\n"
                 tok = self._repair_answer(tok)
+                if stage == "offline" and meta.get("fallback_reason") == "local_timeout":
+                    # Hold the refusal template: a rule path may still answer.
+                    offline_tokens.append(tok)
+                    continue
                 emitted_tokens.append(tok)
                 yield f"data: {json.dumps({'event': 'token', 'token': tok}, ensure_ascii=False)}\n\n"
         except Exception:
             yield f"data: {json.dumps({'event': 'error', 'message': 'Đã xảy ra lỗi khi sinh câu trả lời.'}, ensure_ascii=False)}\n\n"
             return
+
+        rule_fallback = None
+        if offline_tokens:
+            rule_fallback = self._timeout_rule_answer(query, top_chunks)
+            if rule_fallback is not None:
+                emitted_tokens = [rule_fallback[0]]
+                yield f"data: {json.dumps({'event': 'token', 'token': rule_fallback[0]}, ensure_ascii=False)}\n\n"
+            else:
+                for tok in offline_tokens:
+                    yield f"data: {json.dumps({'event': 'token', 'token': tok}, ensure_ascii=False)}\n\n"
 
         latency_total_ms = (time.time() - t_start) * 1000
 
@@ -2085,16 +2259,22 @@ class GroundedQAService:
         answer = strip_embedded_scope_refusal(
             to_plain_text(self._repair_answer("".join(emitted_tokens)))
         )
-        answer_gate = gate_answer(answer, top_chunks)
-        if answer_gate["passed"] is False:
-            caveat = "\n\n" + FIDELITY_CAVEAT_MESSAGE
-            answer += caveat
-            yield f"data: {json.dumps({'event': 'status', 'status': 'fidelity_gate'}, ensure_ascii=False)}\n\n"
-            yield f"data: {json.dumps({'event': 'token', 'token': caveat}, ensure_ascii=False)}\n\n"
-        citations = self._build_citations(
-            select_cited_evidence(answer, top_chunks)
-            or self._cited_chunks(answer, top_chunks)
-        )
+        if rule_fallback is not None:
+            answer_gate = {"passed": True, "reason": "", "usable": 1, "total": 1}
+            citations = [rule_fallback[1]]
+            claim_verification = {"passed": True, "checked": 0, "missing": []}
+        else:
+            answer_gate = gate_answer(answer, top_chunks)
+            if answer_gate["passed"] is False:
+                caveat = "\n\n" + FIDELITY_CAVEAT_MESSAGE
+                answer += caveat
+                yield f"data: {json.dumps({'event': 'status', 'status': 'fidelity_gate'}, ensure_ascii=False)}\n\n"
+                yield f"data: {json.dumps({'event': 'token', 'token': caveat}, ensure_ascii=False)}\n\n"
+            citations = self._build_citations(
+                select_cited_evidence(answer, top_chunks)
+                or self._cited_chunks(answer, top_chunks)
+            )
+            claim_verification = verify_evidence_claims(answer, top_chunks)
         yield f"data: {json.dumps({'event': 'citations', 'citations': citations, 'latency_retrieval_ms': round(latency_retrieval_ms, 1), 'latency_rerank_ms': round(latency_rerank_ms, 1)}, ensure_ascii=False)}\n\n"
         done_payload = {
             "event": "done",
@@ -2103,7 +2283,9 @@ class GroundedQAService:
             "model": last_meta.get("model", "unknown"),
             "complexity": complexity,
             "latency_total_ms": round(latency_total_ms, 1),
-            "claim_verification": verify_evidence_claims(answer, top_chunks),
+            "claim_verification": claim_verification,
             "fidelity_gate": answer_gate,
         }
+        if rule_fallback is not None:
+            done_payload["fallback_reason"] = "local_timeout"
         yield f"data: {json.dumps(done_payload, ensure_ascii=False)}\n\n"

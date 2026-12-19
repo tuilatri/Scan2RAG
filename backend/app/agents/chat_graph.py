@@ -313,7 +313,7 @@ def build_chat_graph(service: Any):
         top_chunks = service._augment_with_normalized_query(
             query, normalized_query, top_chunks, state["top_k_retrieval"], state["top_k_rerank"]
         )
-        top_chunks = service._sanitize_chunks(top_chunks)
+        top_chunks = service._sanitize_chunks(top_chunks, query)
         context_gate = gate_context(query, top_chunks)
         result = None
         if context_gate["passed"] is False:
@@ -346,22 +346,36 @@ def build_chat_graph(service: Any):
             ),
             query,
         )
+        compact_prompt = service._compact_prompt(query, top_chunks)
         llm_result = service.model_router.generate(
             prompt=user_prompt,
             system_prompt=STRICT_LEGAL_SYSTEM_PROMPT,
             complexity=complexity,
             temperature=0.0,
+            compact_prompt=compact_prompt,
         )
+        timeout_result = service._timeout_rule_result(
+            query,
+            top_chunks,
+            llm_result,
+            latency_retrieval_ms=round(state.get("latency_retrieval_ms", 0.0), 1),
+            latency_rerank_ms=round(state.get("latency_rerank_ms", 0.0), 1),
+            latency_total_ms=_total_ms(state),
+            complexity=complexity,
+        )
+        if timeout_result is not None:
+            return {"result": timeout_result}
         if needs_grounded_retry(llm_result.get("content", ""), top_chunks):
-            retry_prompt = user_prompt + (
+            retry_suffix = (
                 "\n\nCác đoạn trên có chứa dữ liệu liên quan. Hãy nêu giá trị cụ thể "
                 "từ bảng hoặc điều khoản và trích dẫn; nếu vẫn thiếu, nêu rõ phần nào thiếu."
             )
             llm_result = service.model_router.generate(
-                prompt=retry_prompt,
+                prompt=user_prompt + retry_suffix,
                 system_prompt=STRICT_LEGAL_SYSTEM_PROMPT,
                 complexity=complexity,
                 temperature=0.0,
+                compact_prompt=compact_prompt + retry_suffix,
             )
         return {"complexity": complexity, "llm_result": llm_result}
 
@@ -417,6 +431,6 @@ def build_chat_graph(service: Any):
         "deterministic_late", _route_done_or_next("rerank_gate")
     )
     graph.add_conditional_edges("rerank_gate", _route_done_or_next("generate"))
-    graph.add_edge("generate", "verify")
+    graph.add_conditional_edges("generate", _route_done_or_next("verify"))
     graph.add_edge("verify", END)
     return graph.compile()

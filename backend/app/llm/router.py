@@ -9,12 +9,13 @@ Adheres to:
 """
 
 import os
+import time
 from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import APITimeoutError, OpenAI
 
 # Automatically load .env if present
 env_path = Path(__file__).resolve().parent.parent.parent.parent / ".env"
@@ -25,6 +26,10 @@ else:
 
 
 CLOUD_TIMEOUT_DEFAULT = 5.0
+# The local client runs with ``max_retries=0``: the SDK default (2 hidden
+# retries) tripled every timeout and the router called local twice, which is
+# what produced the 105 s stalls measured in P72.2.1.
+LOCAL_TIMEOUT_DEFAULT = 15.0
 
 
 class ModelRouter:
@@ -44,10 +49,17 @@ class ModelRouter:
         local_base_url: str | None = None,
         local_model: str | None = None,
         default_cloud_provider: str | None = None,
-        timeout: float = 15.0,
+        timeout: float = LOCAL_TIMEOUT_DEFAULT,
         **kwargs: Any,
     ):
         self.timeout = timeout
+        try:
+            self.local_timeout = max(
+                0.1, float(os.getenv("LLM_LOCAL_TIMEOUT", str(timeout)))
+            )
+        except (TypeError, ValueError):
+            self.local_timeout = LOCAL_TIMEOUT_DEFAULT
+        self.total_deadline_ms = self._resolve_total_deadline_ms()
         try:
             self.cloud_timeout = max(0.1, float(os.getenv("LLM_CLOUD_TIMEOUT", CLOUD_TIMEOUT_DEFAULT)))
         except ValueError:
@@ -82,10 +94,13 @@ class ModelRouter:
         }
 
         # Initialize Local Client
+        # ``max_retries=0`` keeps ``LLM_LOCAL_TIMEOUT`` a real per-call
+        # deadline: the router owns the retry policy (one compacted retry).
         self.local_client = OpenAI(
             base_url=self.local_base_url,
             api_key=os.getenv("LM_STUDIO_API_KEY", "lm-studio"),
-            timeout=self.timeout,
+            timeout=self.local_timeout,
+            max_retries=0,
         )
 
         # Initialize Cloud Clients
@@ -100,6 +115,140 @@ class ModelRouter:
                     )
                 except Exception:
                     pass
+
+    def _resolve_total_deadline_ms(self) -> int:
+        """Total budget for one routing call.
+
+        Default: one full attempt plus one compacted retry, both bounded by
+        ``LLM_LOCAL_TIMEOUT`` (``LLM_TOTAL_DEADLINE_MS`` overrides it).
+        """
+        raw = os.getenv("LLM_TOTAL_DEADLINE_MS", "")
+        try:
+            value = int(raw)
+        except (TypeError, ValueError):
+            value = 0
+        if value > 0:
+            return value
+        return int(self.local_timeout * 2 * 1000)
+
+    @staticmethod
+    def _is_timeout_error(exc: BaseException) -> bool:
+        """True for the SDK / httpx timeout errors."""
+        return isinstance(exc, (APITimeoutError, httpx.TimeoutException))
+
+    def _deadline_exceeded(self, started: float) -> bool:
+        """True when the total routing budget is exhausted."""
+        if self.total_deadline_ms <= 0:
+            return False
+        return (time.monotonic() - started) * 1000 >= self.total_deadline_ms
+
+    @staticmethod
+    def _local_attempts(
+        messages: list[dict[str, str]],
+        system_prompt: str,
+        compact_prompt: str | None,
+        first_stage: str = "",
+    ) -> list[tuple[list[dict[str, str]], str]]:
+        """Local attempts: full context first, then one compacted retry."""
+        attempts: list[tuple[list[dict[str, str]], str]] = [(messages, first_stage)]
+        if compact_prompt and compact_prompt != messages[-1]["content"]:
+            attempts.append(
+                (
+                    [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": compact_prompt},
+                    ],
+                    "local_retry_compact",
+                )
+            )
+        return attempts
+
+    def _call_local(
+        self,
+        messages: list[dict[str, str]],
+        system_prompt: str,
+        compact_prompt: str | None,
+        temperature: float,
+        started: float,
+        state: dict[str, Any],
+        first_stage: str = "",
+    ) -> tuple[str | None, dict[str, Any]]:
+        """Call the local provider; retry once with the compacted prompt.
+
+        ``state`` records ``fallback_reason`` / ``timed_out`` for the caller.
+        """
+        for attempt_messages, stage in self._local_attempts(
+            messages, system_prompt, compact_prompt, first_stage
+        ):
+            if self._deadline_exceeded(started):
+                state["fallback_reason"] = state.get("fallback_reason") or "deadline_exceeded"
+                return None, {}
+            try:
+                content = self._call_provider(
+                    self.local_client,
+                    self.local_model,
+                    attempt_messages,
+                    temperature,
+                    reasoning_effort="none",
+                )
+            except Exception as exc:
+                if self._is_timeout_error(exc):
+                    state["fallback_reason"] = "local_timeout"
+                    state["timed_out"] = True
+                    continue
+                break
+            if content:
+                extra: dict[str, Any] = {}
+                if stage == "local_retry_compact":
+                    extra["stage"] = stage
+                    extra["fallback_reason"] = state.get("fallback_reason", "")
+                return content, extra
+        return None, {}
+
+    def _stream_local(
+        self,
+        messages: list[dict[str, str]],
+        system_prompt: str,
+        compact_prompt: str | None,
+        temperature: float,
+        complexity: str,
+        started: float,
+        state: dict[str, Any],
+        first_stage: str = "",
+    ) -> Any:
+        """Yield local tokens; record the outcome in ``state``."""
+        for attempt_messages, stage in self._local_attempts(
+            messages, system_prompt, compact_prompt, first_stage
+        ):
+            if self._deadline_exceeded(started):
+                state["fallback_reason"] = state.get("fallback_reason") or "deadline_exceeded"
+                return
+            meta = {
+                "provider": "lm_studio_local",
+                "model": self.local_model,
+                "complexity": complexity,
+            }
+            if stage:
+                meta["stage"] = stage
+                if stage == "local_retry_compact":
+                    meta["fallback_reason"] = state.get("fallback_reason", "")
+            try:
+                for tok in self._call_provider_stream(
+                    self.local_client,
+                    self.local_model,
+                    attempt_messages,
+                    temperature,
+                    reasoning_effort="none",
+                ):
+                    state["produced"] = True
+                    yield tok, meta
+                return
+            except Exception as exc:
+                if self._is_timeout_error(exc) and not state.get("produced"):
+                    state["fallback_reason"] = "local_timeout"
+                    state["timed_out"] = True
+                    continue
+                return
 
     def is_local_available(self) -> bool:
         """Check if local LM Studio server is actively responding."""
@@ -185,105 +334,99 @@ class ModelRouter:
         system_prompt: str,
         complexity: str = "simple",
         temperature: float = 0.0,
+        compact_prompt: str | None = None,
     ) -> Any:
-        """Stream response yielding (token: str, meta: dict) tuples."""
+        """Stream response yielding (token: str, meta: dict) tuples.
+
+        The local client runs with ``max_retries=0`` so ``LLM_LOCAL_TIMEOUT`` is
+        a real per-call deadline.  A local timeout is retried **once** with the
+        compacted prompt (``stage=local_retry_compact``); the cloud chain is
+        then skipped and ``fallback_reason`` tells the caller to answer with a
+        grounded rule path instead of the refusal template.
+        """
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
         ]
+        started = time.monotonic()
+        state: dict[str, Any] = {"produced": False, "timed_out": False, "fallback_reason": ""}
 
         # 1. Local attempt for simple queries
         if (complexity == "simple" or self.prefer_local) and self.is_local_available():
-            try:
-                meta = {"provider": "lm_studio_local", "model": self.local_model, "complexity": complexity}
-                produced = False
-                for tok in self._call_provider_stream(
-                    self.local_client,
-                    self.local_model,
-                    messages,
-                    temperature,
-                    reasoning_effort="none",
-                ):
-                    produced = True
-                    yield tok, meta
-                if produced:
-                    return
-            except Exception:
-                pass  # Fall through to cloud
+            yield from self._stream_local(
+                messages,
+                system_prompt,
+                compact_prompt,
+                temperature,
+                complexity,
+                started,
+                state,
+            )
+            if state["produced"]:
+                return
 
-        # 2. Cloud Fallback Chain
-        cloud_order = [self.default_cloud_provider]
-        for p in ["groq", "gemini", "openrouter"]:
-            if p not in cloud_order:
-                cloud_order.append(p)
+        # 2. Cloud Fallback Chain - skipped after a local timeout (P72 policy:
+        #    deterministic first, cloud 0).
+        if not state["timed_out"]:
+            cloud_order = [self.default_cloud_provider]
+            for p in ["groq", "gemini", "openrouter"]:
+                if p not in cloud_order:
+                    cloud_order.append(p)
 
-        for index, provider in enumerate(cloud_order):
-            client = self.cloud_clients.get(provider)
-            cfg = self.cloud_configs.get(provider)
-            if client and cfg and cfg["model"]:
-                try:
-                    meta = {
-                        "provider": f"{provider}_cloud",
-                        "model": cfg["model"],
-                        "complexity": complexity,
-                        "stage": "cloud_failed" if index > 0 else None,
-                    }
-                    produced = False
-                    for tok in self._call_provider_stream(
-                        client, cfg["model"], messages, temperature, timeout=self.cloud_timeout
-                    ):
-                        produced = True
-                        yield tok, meta
-                    if produced:
-                        return
-                except Exception:
-                    if index == 0 and self.is_local_available():
-                        try:
-                            meta = {
-                                "provider": "lm_studio_local",
-                                "model": self.local_model,
-                                "complexity": complexity,
-                                "stage": "local_fallback",
-                            }
-                            produced = False
-                            for tok in self._call_provider_stream(
-                                self.local_client,
-                                self.local_model,
+            for index, provider in enumerate(cloud_order):
+                client = self.cloud_clients.get(provider)
+                cfg = self.cloud_configs.get(provider)
+                if client and cfg and cfg["model"]:
+                    if self._deadline_exceeded(started):
+                        state["fallback_reason"] = state["fallback_reason"] or "deadline_exceeded"
+                        break
+                    try:
+                        meta = {
+                            "provider": f"{provider}_cloud",
+                            "model": cfg["model"],
+                            "complexity": complexity,
+                            "stage": "cloud_failed" if index > 0 else None,
+                        }
+                        produced = False
+                        for tok in self._call_provider_stream(
+                            client, cfg["model"], messages, temperature, timeout=self.cloud_timeout
+                        ):
+                            produced = True
+                            yield tok, meta
+                        if produced:
+                            return
+                    except Exception:
+                        if index == 0 and self.is_local_available():
+                            yield from self._stream_local(
                                 messages,
+                                system_prompt,
+                                compact_prompt,
                                 temperature,
-                                reasoning_effort="none",
-                            ):
-                                produced = True
-                                yield tok, meta
-                            if produced:
+                                complexity,
+                                started,
+                                state,
+                                first_stage="local_fallback",
+                            )
+                            if state["produced"]:
                                 return
-                        except Exception:
-                            pass
-                    continue  # Try next cloud provider
+                            if state["timed_out"]:
+                                break
+                        continue  # Try next cloud provider
 
         # 3. If cloud fails but local LM Studio is available
-        if self.is_local_available():
-            try:
-                meta = {
-                    "provider": "lm_studio_local",
-                    "model": self.local_model,
-                    "complexity": complexity,
-                    "stage": "local_fallback",
-                }
-                produced = False
-                for tok in self._call_provider_stream(
-                    self.local_client,
-                    self.local_model,
-                    messages,
-                    temperature,
-                    reasoning_effort="none",
-                ):
-                    produced = True
-                    yield tok, meta
-                if produced:
-                    return
-            except Exception:
-                pass
+        if not state["timed_out"] and self.is_local_available():
+            yield from self._stream_local(
+                messages,
+                system_prompt,
+                compact_prompt,
+                temperature,
+                complexity,
+                started,
+                state,
+                first_stage="local_fallback",
+            )
+            if state["produced"]:
+                return
 
         # 4. Deterministic Offline Fallback if all else fails
         offline_meta = {
@@ -292,6 +435,8 @@ class ModelRouter:
             "complexity": complexity,
             "stage": "offline",
         }
+        if state["fallback_reason"]:
+            offline_meta["fallback_reason"] = state["fallback_reason"]
         fallback_msg = (
             "Hệ thống tạm thời không thể kết nối tới các mô hình ngôn ngữ (Cloud Providers hoặc Local LM Studio) "
             "để phân tích câu trả lời chi tiết. Vui lòng tham khảo các đoạn trích dẫn pháp lý chính thức bên dưới."
@@ -305,84 +450,102 @@ class ModelRouter:
         system_prompt: str,
         complexity: str = "simple",
         temperature: float = 0.0,
+        compact_prompt: str | None = None,
     ) -> dict[str, Any]:
         """Generate response adhering to complexity routing and multi-cloud fallback.
 
         Routing Logic:
         1. If 'simple': Try Local LM Studio first. If offline/error -> fallback to Cloud.
         2. If 'complex': Route directly to Cloud Provider (Gemini / Groq / OpenRouter).
+
+        The local client runs with ``max_retries=0`` so ``LLM_LOCAL_TIMEOUT`` is
+        a real per-call deadline.  A local timeout is retried once with the
+        compacted prompt (``stage=local_retry_compact``); the cloud chain is
+        then skipped and ``fallback_reason`` tells the caller to answer with a
+        grounded rule path instead of the refusal template.
         """
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
         ]
+        started = time.monotonic()
+        state: dict[str, Any] = {"produced": False, "timed_out": False, "fallback_reason": ""}
 
         # 1. Local attempt for simple queries
         if (complexity == "simple" or self.prefer_local) and self.is_local_available():
-            try:
-                content = self._call_provider(
-                    self.local_client,
-                    self.local_model,
-                    messages,
-                    temperature,
-                    reasoning_effort="none",
-                )
-                if content:
-                    return {
-                        "content": content,
-                        "provider": "lm_studio_local",
-                        "model": self.local_model,
-                        "complexity": complexity,
-                    }
-            except Exception:
-                pass  # Fall through to cloud
+            content, extra = self._call_local(
+                messages,
+                system_prompt,
+                compact_prompt,
+                temperature,
+                started,
+                state,
+            )
+            if content:
+                result = {
+                    "content": content,
+                    "provider": "lm_studio_local",
+                    "model": self.local_model,
+                    "complexity": complexity,
+                }
+                result.update(extra)
+                return result
 
-        # 2. Cloud Fallback Chain
-        cloud_order = [self.default_cloud_provider]
-        for p in ["groq", "gemini", "openrouter"]:
-            if p not in cloud_order:
-                cloud_order.append(p)
+        # 2. Cloud Fallback Chain - skipped after a local timeout (P72 policy:
+        #    deterministic first, cloud 0).
+        if not state["timed_out"]:
+            cloud_order = [self.default_cloud_provider]
+            for p in ["groq", "gemini", "openrouter"]:
+                if p not in cloud_order:
+                    cloud_order.append(p)
 
-        for provider in cloud_order:
-            client = self.cloud_clients.get(provider)
-            cfg = self.cloud_configs.get(provider)
-            if client and cfg and cfg["model"]:
-                try:
-                    content = self._call_provider(client, cfg["model"], messages, temperature)
-                    if content:
-                        return {
-                            "content": content,
-                            "provider": f"{provider}_cloud",
-                            "model": cfg["model"],
-                            "complexity": complexity,
-                        }
-                except Exception:
-                    continue  # Try next cloud provider
+            for provider in cloud_order:
+                client = self.cloud_clients.get(provider)
+                cfg = self.cloud_configs.get(provider)
+                if client and cfg and cfg["model"]:
+                    if self._deadline_exceeded(started):
+                        state["fallback_reason"] = state["fallback_reason"] or "deadline_exceeded"
+                        break
+                    try:
+                        content = self._call_provider(client, cfg["model"], messages, temperature)
+                        if content:
+                            return {
+                                "content": content,
+                                "provider": f"{provider}_cloud",
+                                "model": cfg["model"],
+                                "complexity": complexity,
+                            }
+                    except Exception:
+                        continue  # Try next cloud provider
 
         # 3. If cloud fails but local LM Studio is available, try local even for complex queries
-        if self.is_local_available():
-            try:
-                content = self._call_provider(
-                    self.local_client,
-                    self.local_model,
-                    messages,
-                    temperature,
-                    reasoning_effort="none",
-                )
-                if content:
-                    return {
-                        "content": content,
-                        "provider": "lm_studio_local",
-                        "model": self.local_model,
-                        "complexity": complexity,
-                    }
-            except Exception:
-                pass
+        if not state["timed_out"] and self.is_local_available():
+            content, extra = self._call_local(
+                messages,
+                system_prompt,
+                compact_prompt,
+                temperature,
+                started,
+                state,
+                first_stage="local_fallback",
+            )
+            if content:
+                result = {
+                    "content": content,
+                    "provider": "lm_studio_local",
+                    "model": self.local_model,
+                    "complexity": complexity,
+                }
+                result.update(extra)
+                return result
 
         # 4. Deterministic Offline Fallback if all else fails
-        return {
+        offline = {
             "content": "Hệ thống tạm thời không thể kết nối tới các mô hình ngôn ngữ (Cloud Providers hoặc Local LM Studio) để phân tích câu trả lời chi tiết. Vui lòng tham khảo các đoạn trích dẫn pháp lý chính thức bên dưới.",
             "provider": "deterministic_offline",
             "model": "rule-based-fallback",
             "complexity": complexity,
         }
+        if state["fallback_reason"]:
+            offline["fallback_reason"] = state["fallback_reason"]
+        return offline

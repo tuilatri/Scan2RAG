@@ -158,7 +158,7 @@ def test_stream_graph_generative_citations_include_latencies(monkeypatch):
     monkeypatch.setattr(service, "_merge_graph_chunks", lambda top, extra: top)
     monkeypatch.setattr(service, "_graph_candidates", lambda q: [])
     monkeypatch.setattr(service, "_augment_with_normalized_query", lambda q, n, t, a, b: t)
-    monkeypatch.setattr(service, "_sanitize_chunks", lambda t: t)
+    monkeypatch.setattr(service, "_sanitize_chunks", lambda t, q="": t)
     passed_gate = {"passed": True, "reason": "", "usable": 1, "total": 1}
     monkeypatch.setattr("app.agents.chat_graph.gate_context", lambda q, t: passed_gate)
     monkeypatch.setattr("app.agents.chat_graph.gate_answer", lambda a, t: passed_gate)

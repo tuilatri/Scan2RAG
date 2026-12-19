@@ -48,7 +48,8 @@ class GroundedPromptBuilder:
             content = escape_user_query_tag(chunk.get("content", "").strip())
 
             page_suffix = f" (Trang {page})" if page and int(page) > 0 and f"(Trang {page})" not in breadcrumb else ""
-            header = f"--- [TÀI LIỆU {i}] {doc_name} | {breadcrumb}{page_suffix} ---"
+            packed_note = " (trích đoạn rút gọn)" if chunk.get("packed") else ""
+            header = f"--- [TÀI LIỆU {i}] {doc_name} | {breadcrumb}{page_suffix}{packed_note} ---"
             formatted_passages.append(f"{header}\n{content}\n")
 
         context_block = "\n".join(formatted_passages)

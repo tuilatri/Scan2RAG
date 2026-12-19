@@ -1,0 +1,27 @@
+{
+  "owner_ruling_ref": "ok, bạn tiến hành đi",
+  "owner_ruling_context": "Owner turn 2026-12-18 approving drafts/plans/121826_52_draft/implementation_plan.md (option (a) 'green-metrics + bounded-diff') together with the recommended budget values proposed in the same message: max_changed_questions=2, max_citation_delta_per_question=2, protected_metrics=[answer_hit, semantic_hit, citation_doc_hit, citation_page_hit], forbidden_question_ids=[AC-27].",
+  "signed_by": "tuilatri",
+  "signed_at": "2026-12-18T13:24:23+00:00",
+  "accepted_option": "a",
+  "max_changed_questions": 2,
+  "max_citation_delta_per_question": 2,
+  "protected_metrics": [
+    "answer_hit",
+    "semantic_hit",
+    "citation_doc_hit",
+    "citation_page_hit"
+  ],
+  "forbidden_question_ids": [
+    "AC-27"
+  ],
+  "baseline_ref": "docs/quality/acceptance_baselines/p68_acceptance1.json",
+  "known_baseline_drift": [
+    {
+      "question_id": "AC-39",
+      "metric": "citation_doc_hit",
+      "ruling_ref": "docs/quality/p72_d1_ac39_ruling.json"
+    }
+  ],
+  "notes": "Budget is cumulative against the P68 baseline, not per batch. A new number here is a new owner ruling: the agent must not edit this file to make a batch pass. The hard rules that are not part of the signed budget (provider change, refusal marker on, cloud fallback used) always FAIL; see scripts/acceptance_diff.py. Amendment 2026-12-19 (P72.D1, owner-delegated decision, docs/quality/p72_d1_ac39_ruling.json): one narrow known-baseline-drift exception (AC-39/citation_doc_hit, measured baseline drift, KNOWN_TRAPS 108). No signed number above was changed."
+}

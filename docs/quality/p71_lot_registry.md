@@ -17,6 +17,17 @@
 > `python scripts/patch_p69_text_nodes.py --manifest docs/quality/p71_garble_patch_manifest.json --batch "thông_tư_106" --apply`
 > — nhưng **cần ruling mới của owner** vì tiêu chí diff-rỗng không thỏa với batch này (xem `KNOWN_TRAPS` §93–§99).
 > Chỉ node `confidence=confirmed` của audit P70.1 mới được sinh lô; tier D (bảng điểm) và node bảng không bao giờ được vá.
+>
+> **P71.X4 (2026-12-18, plan `121826_52_draft`) — tiêu chí mới đã chốt:** owner đã duyệt phương án **(a) "green-metrics + bounded-diff"**;
+> ngân sách drift có chữ ký tại `docs/quality/p71_acceptance_budget.json` (`owner_ruling_ref="ok, bạn tiến hành đi"`,
+> `signed_by=tuilatri`): `max_changed_questions = 2`, `max_citation_delta_per_question = 2`,
+> `protected_metrics = [answer_hit, semantic_hit, citation_doc_hit, citation_page_hit]`,
+> `forbidden_question_ids = ["AC-27"]` (AC-27 mất 2 nguồn trích dẫn ⇒ mất căn cứ pháp lý ⇒ cấm trôi).
+> **Trạng thái batch TT106 dưới tiêu chí mới: CHƯA TÁI NGHIỆM THU** ⇒ **corpus vẫn ở nền P71, không có node nào được vá**.
+> Lệnh tái nghiệm thu (1 lệnh, có guard + artifact máy-đọc-được):
+> `python scripts/p71_acceptance_gate.py --runs 3 --budget docs/quality/p71_acceptance_budget.json`
+> (nền đo đã được track tại `docs/quality/acceptance_baselines/` — sha `F20E6EAB…`).
+> **Agent không được tự sửa file ngân sách để batch nào pass** (trap §102).
 
 ## Phạm vi
 
