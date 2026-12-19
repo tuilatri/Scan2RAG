@@ -150,6 +150,10 @@ def restore_env(backup: Path) -> str:
 
 
 def run_acceptance(out_file: Path, mode: str) -> dict[str, Any]:
+    # Never let a stale report from a previous gate session masquerade as
+    # this run's output when the harness dies before writing (uvicorn
+    # startup timeout left the old acceptance_N.json in place).
+    out_file.unlink(missing_ok=True)
     env = os.environ.copy()
     env["PYTHONUTF8"] = "1"
     completed = subprocess.run(
