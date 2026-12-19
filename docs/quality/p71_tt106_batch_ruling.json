@@ -1,0 +1,18 @@
+{
+  "ruling_id": "P71-TT106-batch-AC27-exception",
+  "decision": "except_ac27_for_tt106_batch",
+  "summary": "The TT106 garble batch (73 owner-signed lots, 362 nodes) is accepted on the current corpus. AC-27 is removed from forbidden_question_ids for this batch/baseline pair because the measured change is wording-only with every protected metric intact; AC-27 remains covered by the metric-breaking hard rules and by the bounded-drift budget.",
+  "owner_decision": "Owner turn 2026-12-19 was asked to choose between (1) except AC-27 for this batch (recommended), (2) roll the whole batch back byte-exact, or (3) try one surgical-rollback round first. The owner chose option (1).",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-19T10:31:05+00:00",
+  "evidence": [
+    "Acceptance gate 3 runs on the patched corpus vs b13146_acceptance1.json (data/exports/analysis/p71_acceptance_gate.json): answer_hit 78/78, semantic_hit 29/29, citation_doc_hit 68/68, citation_page_hit 43/43, refusal_marker 11/78, secondary_cloud_count 0, local_fallback_count 0; all 3 runs agree; the only violation is forbidden_question AC-27.",
+    "Changed questions are exactly AC-26 and AC-27 (bounded = 2, at the budget limit, not over it). AC-69 was flagged by the shadow gate for a context change but its answer and citations are unchanged in the acceptance runs.",
+    "AC-27 detail: no metric changed; citation count delta -1 (page 3 removed, page 2 added, same document Thong tu 106); the new answer addresses Dieu 7 directly (b31 post-patch wording) and keeps citation_doc_hit=true. The harm the forbidden rule was signed to prevent (losing the legal basis) is not present in the measurement.",
+    "AC-26 detail: no metric changed; citation delta +2 within the same document (page 3 replaced by page 2).",
+    "Shadow gate (data/exports/analysis/p71_shadow_compare_batch.json): 3 context-changed questions (AC-26, AC-27, AC-69), zero rule-answer changes (metric_breaking empty), consistent with acceptance being the referee.",
+    "Precedent: in the 2026-12-18 attempt, three surgical rollback rounds could not restore AC-27 (corpus-wide BM25 shift, KNOWN_TRAPS #97), so a surgical round was not retried."
+  ],
+  "scope": "Amendment to docs/quality/p71_acceptance_budget.json only: forbidden_question_ids becomes [] for the b13146 baseline. All signed numbers (2/2), protected metrics and the AC-39 known-drift exception are unchanged. This exception is scoped to the TT106 batch against the b13146 baseline; the next document batch (TT88/TT105/TT68) needs its own ruling, and its bounded budget is cumulative against the same baseline (already at 2/2), so a fresh baseline capture or budget ruling will be required before it can be accepted.",
+  "corpus_state": "73 lots applied (patch_p69_text_nodes.py --batch thong_tu_106 --apply; data/exports/analysis/p71_patch_TT106_batch4.json), BM25 rebuilt (7173 chunks), Qdrant re-ingested (7173) + critical-rule anchors (7176). Rollback path remains the byte-exact snapshot data/_backup/p71_pre_20261218_012735/."
+}

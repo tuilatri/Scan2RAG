@@ -184,7 +184,12 @@ def baseline_entry(baseline_dir: Path) -> tuple[Path, dict[str, Any]]:
     files = index.get("files") or {}
     if not files:
         raise RuntimeError(f"baseline index has no files: {index_path}")
-    name = sorted(files)[0]
+    active = index.get("active_baseline")
+    if active is not None and not isinstance(active, str):
+        raise RuntimeError("active_baseline in the baseline index must be a string")
+    name = active or sorted(files)[0]
+    if name not in files:
+        raise RuntimeError(f"active baseline {name!r} is not in the baseline index")
     baseline_path = baseline_dir / name
     if not baseline_path.is_file():
         raise RuntimeError(f"baseline file not found: {baseline_path}")
