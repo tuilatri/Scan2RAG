@@ -1,0 +1,21 @@
+{
+  "ruling_id": "P71-post-TT106-baseline",
+  "decision": "promote_post_tt106_baseline",
+  "summary": "The acceptance reference moves from b13146_acceptance1.json (unpatched corpus) to b13146_tt106patched_acceptance1.json (corpus with the accepted TT106 batch). The TT106 batch consumed the full bounded budget against the old baseline (AC-26 + AC-27 changed, 2/2), so the next document batch must be measured against the new operating point. Backend pin (llama.cpp b13146) and all signed budget numbers are unchanged; the previous baseline stays in the index as archived history.",
+  "owner_decision": "Owner turn 2026-12-19 approved the recommended next direction (capture the post-TT106 baseline, then prepare the TT88 tier-A batch P71.D2/P71.4.1).",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-19T13:14:46+00:00",
+  "evidence": [
+    "The three acceptance runs on the patched corpus are byte-identical in answers, citations and metrics (acceptance_diff run1 vs run2/run3: all_diffs_empty=true), deterministic on the pinned b13146 backend.",
+    "Patched-corpus metrics equal the unpatched operating point: answer_hit 78/78, semantic_hit 29/29, citation_doc_hit 68/68, citation_page_hit 43/43, refusal_marker 11/78, secondary_cloud_count 0, local_fallback_count 0 (avg latency 1186.2 ms on run 1).",
+    "Bounded budget against b13146_acceptance1.json is exhausted by the accepted TT106 batch (AC-26 + AC-27 = 2/2, docs/quality/p71_tt106_batch_ruling.json); without a new reference the next batch cannot be measured cumulatively.",
+    "The pinned binary was preserved outside Temp (data/tools/llama-b13146/, exe/impl sha256 match the pin in docs/quality/p71_rebaseline_b13146_ruling.json) so a session restart cannot silently change the operating point again."
+  ],
+  "baseline": {
+    "file": "docs/quality/acceptance_baselines/b13146_tt106patched_acceptance1.json",
+    "sha256": "71A478EB53BF5BAAFAF08F68351C41BBB75C44B9CC5BABE40FBEAD164B151FD5",
+    "bytes": 154037,
+    "supersedes_as_active": "docs/quality/acceptance_baselines/b13146_acceptance1.json (kept in index as archived)"
+  },
+  "scope": "Only the active baseline reference changes. Budget numbers (2/2), protected metrics, forbidden list ([]) and the AC-39 known-drift exception are unchanged. Corpus, index and acceptance_questions.json are untouched by the promotion itself. The TT88 batch still needs its own owner ruling (P71.D2) before any lot is applied."
+}

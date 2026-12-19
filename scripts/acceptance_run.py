@@ -101,7 +101,9 @@ class Server:
             stderr=subprocess.STDOUT,
         )
 
-    def wait_ready(self, timeout: float = 90.0) -> None:
+    def wait_ready(self, timeout: float = 240.0) -> None:
+        # Cold backend startup (embedder + reranker + corpus graph warmup)
+        # measured 67s warm and >90s under load; 90s flaked repeatedly.
         deadline = time.time() + timeout
         while time.time() < deadline:
             if self.proc.poll() is not None:

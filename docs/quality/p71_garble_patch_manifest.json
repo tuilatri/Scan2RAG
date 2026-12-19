@@ -56900,10 +56900,10 @@
       "lot": "thông_tư_88-p1-G1-001",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2",
@@ -57097,10 +57097,10 @@
       "lot": "thông_tư_88-p2-G1-002",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_46",
@@ -57298,10 +57298,10 @@
       "lot": "thông_tư_88-p2-G1-003",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_54",
@@ -57540,10 +57540,10 @@
       "lot": "thông_tư_88-p2-G1-004",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_61",
@@ -57786,10 +57786,10 @@
       "lot": "thông_tư_88-p3-G1-005",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_92",
@@ -58033,10 +58033,10 @@
       "lot": "thông_tư_88-p3-G1-006",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_83",
@@ -58300,10 +58300,10 @@
       "lot": "thông_tư_88-p3-G1-007",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_97",
@@ -58567,10 +58567,10 @@
       "lot": "thông_tư_88-p4-G1-008",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_117",
@@ -58789,10 +58789,10 @@
       "lot": "thông_tư_88-p4-G1-009",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_127",
@@ -59031,10 +59031,10 @@
       "lot": "thông_tư_88-p4-G1-010",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_145",
@@ -59289,10 +59289,10 @@
       "lot": "thông_tư_88-p5-G1-011",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_172",
@@ -59497,10 +59497,10 @@
       "lot": "thông_tư_88-p5-G1-012",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_169",
@@ -59770,10 +59770,10 @@
       "lot": "thông_tư_88-p5-G1-013",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_189",
@@ -59954,10 +59954,10 @@
       "lot": "thông_tư_88-p5-G1-014",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_178",
@@ -60131,10 +60131,10 @@
       "lot": "thông_tư_88-p6-G1-015",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_192",
@@ -60389,10 +60389,10 @@
       "lot": "thông_tư_88-p6-G1-016",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_200",
@@ -60647,10 +60647,10 @@
       "lot": "thông_tư_88-p6-G1-017",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_208",
@@ -60881,10 +60881,10 @@
       "lot": "thông_tư_88-p7-G1-018",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_229",
@@ -61155,10 +61155,10 @@
       "lot": "thông_tư_88-p7-G1-019",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_245",
@@ -61411,10 +61411,10 @@
       "lot": "thông_tư_88-p7-G1-020",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_236",
@@ -61623,10 +61623,10 @@
       "lot": "thông_tư_88-p7-G1-021",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_248",
@@ -61949,10 +61949,10 @@
       "lot": "thông_tư_88-p7-G1-022",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_255",
@@ -62181,10 +62181,10 @@
       "lot": "thông_tư_88-p8-G1-023",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_274",
@@ -62473,10 +62473,10 @@
       "lot": "thông_tư_88-p9-G1-024",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_319",
@@ -62740,10 +62740,10 @@
       "lot": "thông_tư_88-p9-G1-025",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_310",
@@ -63042,10 +63042,10 @@
       "lot": "thông_tư_88-p9-G1-026",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_332",
@@ -63333,10 +63333,10 @@
       "lot": "thông_tư_88-p10-G1-027",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_349",
@@ -63619,10 +63619,10 @@
       "lot": "thông_tư_88-p10-G1-028",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_361",
@@ -63889,10 +63889,10 @@
       "lot": "thông_tư_88-p11-G1-029",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_401",
@@ -64178,10 +64178,10 @@
       "lot": "thông_tư_88-p11-G1-030",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_397",
@@ -64498,10 +64498,10 @@
       "lot": "thông_tư_88-p12-G1-031",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_427",
@@ -64766,10 +64766,10 @@
       "lot": "thông_tư_88-p12-G1-032",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_436",
@@ -65038,10 +65038,10 @@
       "lot": "thông_tư_88-p13-G1-033",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_459",
@@ -65285,10 +65285,10 @@
       "lot": "thông_tư_88-p13-G1-034",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_492",
@@ -65537,10 +65537,10 @@
       "lot": "thông_tư_88-p13-G1-035",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_471",
@@ -65813,10 +65813,10 @@
       "lot": "thông_tư_88-p13-G1-036",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_487",
@@ -66040,10 +66040,10 @@
       "lot": "thông_tư_88-p14-G1-037",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_502",
@@ -66289,10 +66289,10 @@
       "lot": "thông_tư_88-p14-G1-038",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_497",
@@ -66590,10 +66590,10 @@
       "lot": "thông_tư_88-p14-G1-039",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_527",
@@ -66836,10 +66836,10 @@
       "lot": "thông_tư_88-p15-G1-040",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_549",
@@ -67117,10 +67117,10 @@
       "lot": "thông_tư_88-p15-G1-041",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_545",
@@ -67362,10 +67362,10 @@
       "lot": "thông_tư_88-p16-G1-042",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_575",
@@ -67614,10 +67614,10 @@
       "lot": "thông_tư_88-p16-G1-043",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_583",
@@ -67876,10 +67876,10 @@
       "lot": "thông_tư_88-p17-G1-044",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_623",
@@ -68199,10 +68199,10 @@
       "lot": "thông_tư_88-p18-G1-045",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_656",
@@ -68479,10 +68479,10 @@
       "lot": "thông_tư_88-p18-G1-046",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_651",
@@ -68733,10 +68733,10 @@
       "lot": "thông_tư_88-p18-G1-047",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_673",
@@ -69030,10 +69030,10 @@
       "lot": "thông_tư_88-p19-G1-048",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_686",
@@ -69297,10 +69297,10 @@
       "lot": "thông_tư_88-p19-G1-049",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_707",
@@ -69584,10 +69584,10 @@
       "lot": "thông_tư_88-p19-G1-050",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_699",
@@ -69850,10 +69850,10 @@
       "lot": "thông_tư_88-p20-G1-051",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_725",
@@ -70097,10 +70097,10 @@
       "lot": "thông_tư_88-p20-G1-052",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_point_746",
@@ -70399,10 +70399,10 @@
       "lot": "thông_tư_88-p20-G1-053",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_736",
@@ -70691,10 +70691,10 @@
       "lot": "thông_tư_88-p20-G1-054",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_751",
@@ -70995,10 +70995,10 @@
       "lot": "thông_tư_88-p21-G1-055",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_766",
@@ -71240,10 +71240,10 @@
       "lot": "thông_tư_88-p21-G1-056",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_768",
@@ -71496,10 +71496,10 @@
       "lot": "thông_tư_88-p21-G1-057",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_779",
@@ -71765,10 +71765,10 @@
       "lot": "thông_tư_88-p22-G1-058",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_815",
@@ -72034,10 +72034,10 @@
       "lot": "thông_tư_88-p22-G1-059",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_801",
@@ -72332,10 +72332,10 @@
       "lot": "thông_tư_88-p22-G1-060",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_810",
@@ -72651,10 +72651,10 @@
       "lot": "thông_tư_88-p22-G1-061",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_828",
@@ -72921,10 +72921,10 @@
       "lot": "thông_tư_88-p23-G1-062",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_845",
@@ -73218,10 +73218,10 @@
       "lot": "thông_tư_88-p23-G1-063",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_843",
@@ -73512,10 +73512,10 @@
       "lot": "thông_tư_88-p23-G1-064",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_854",
@@ -73753,10 +73753,10 @@
       "lot": "thông_tư_88-p23-G1-065",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_865",
@@ -73984,10 +73984,10 @@
       "lot": "thông_tư_88-p23-G1-066",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_876",
@@ -74253,10 +74253,10 @@
       "lot": "thông_tư_88-p24-G1-067",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_887",
@@ -74460,10 +74460,10 @@
       "lot": "thông_tư_88-p24-G1-068",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_902",
@@ -74690,10 +74690,10 @@
       "lot": "thông_tư_88-p25-G1-069",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_918",
@@ -74960,10 +74960,10 @@
       "lot": "thông_tư_88-p25-G1-070",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_936",
@@ -75175,10 +75175,10 @@
       "lot": "thông_tư_88-p26-G1-071",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_art_976",
@@ -75432,10 +75432,10 @@
       "lot": "thông_tư_88-p26-G1-072",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_963",
@@ -75691,10 +75691,10 @@
       "lot": "thông_tư_88-p26-G1-073",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_993",
@@ -75928,10 +75928,10 @@
       "lot": "thông_tư_88-p27-G1-074",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_clause_1006",
@@ -76188,10 +76188,10 @@
       "lot": "thông_tư_88-p27-G1-075",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1001",
@@ -76438,10 +76438,10 @@
       "lot": "thông_tư_88-p27-G1-076",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1012",
@@ -76638,10 +76638,10 @@
       "lot": "thông_tư_88-p27-G1-077",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_998",
@@ -76855,10 +76855,10 @@
       "lot": "thông_tư_88-p28-G1-078",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1041",
@@ -77057,10 +77057,10 @@
       "lot": "thông_tư_88-p28-G1-079",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1056",
@@ -77239,10 +77239,10 @@
       "lot": "thông_tư_88-p35-G1-080",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1120",
@@ -77396,10 +77396,10 @@
       "lot": "thông_tư_88-p51-G1-081",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1134",
@@ -77617,10 +77617,10 @@
       "lot": "thông_tư_88-p56-G1-082",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1154",
@@ -77902,10 +77902,10 @@
       "lot": "thông_tư_88-p58-G1-083",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1185",
@@ -78114,10 +78114,10 @@
       "lot": "thông_tư_88-p58-G1-084",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1197",
@@ -78325,10 +78325,10 @@
       "lot": "thông_tư_88-p59-G1-085",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1226",
@@ -78647,10 +78647,10 @@
       "lot": "thông_tư_88-p59-G1-086",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1234",
@@ -78962,10 +78962,10 @@
       "lot": "thông_tư_88-p59-G1-087",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1244",
@@ -79200,10 +79200,10 @@
       "lot": "thông_tư_88-p59-G1-088",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1251",
@@ -79418,10 +79418,10 @@
       "lot": "thông_tư_88-p60-G1-089",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1268",
@@ -79775,10 +79775,10 @@
       "lot": "thông_tư_88-p60-G1-090",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1285",
@@ -80082,10 +80082,10 @@
       "lot": "thông_tư_88-p60-G1-091",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1293",
@@ -80389,10 +80389,10 @@
       "lot": "thông_tư_88-p61-G1-092",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1307",
@@ -80682,10 +80682,10 @@
       "lot": "thông_tư_88-p61-G1-093",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1313",
@@ -80998,10 +80998,10 @@
       "lot": "thông_tư_88-p61-G1-094",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1328",
@@ -81254,10 +81254,10 @@
       "lot": "thông_tư_88-p61-G1-095",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1355",
@@ -81561,10 +81561,10 @@
       "lot": "thông_tư_88-p62-G1-096",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1368",
@@ -81856,10 +81856,10 @@
       "lot": "thông_tư_88-p62-G1-097",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1379",
@@ -82157,10 +82157,10 @@
       "lot": "thông_tư_88-p62-G1-098",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1394",
@@ -82347,10 +82347,10 @@
       "lot": "thông_tư_88-p63-G1-099",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1418",
@@ -82587,10 +82587,10 @@
       "lot": "thông_tư_88-p63-G1-100",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1428",
@@ -82823,10 +82823,10 @@
       "lot": "thông_tư_88-p63-G1-101",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1446",
@@ -83129,10 +83129,10 @@
       "lot": "thông_tư_88-p64-G1-102",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1461",
@@ -83340,10 +83340,10 @@
       "lot": "thông_tư_88-p64-G1-103",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1478",
@@ -83627,10 +83627,10 @@
       "lot": "thông_tư_88-p65-G1-104",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1504",
@@ -83848,10 +83848,10 @@
       "lot": "thông_tư_88-p66-G1-105",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1524",
@@ -84030,10 +84030,10 @@
       "lot": "thông_tư_88-p68-G1-106",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1542",
@@ -84200,10 +84200,10 @@
       "lot": "thông_tư_88-p68-G1-107",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1559",
@@ -84382,10 +84382,10 @@
       "lot": "thông_tư_88-p69-G1-108",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1567",
@@ -84539,10 +84539,10 @@
       "lot": "thông_tư_88-p76-G1-109",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1604",
@@ -84751,10 +84751,10 @@
       "lot": "thông_tư_88-p77-G1-110",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1622",
@@ -84943,10 +84943,10 @@
       "lot": "thông_tư_88-p77-G1-111",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1629",
@@ -85124,10 +85124,10 @@
       "lot": "thông_tư_88-p77-G1-112",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1654",
@@ -85291,10 +85291,10 @@
       "lot": "thông_tư_88-p78-G1-113",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1668",
@@ -85443,10 +85443,10 @@
       "lot": "thông_tư_88-p78-G1-114",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1688",
@@ -85631,10 +85631,10 @@
       "lot": "thông_tư_88-p79-G1-115",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1699",
@@ -85813,10 +85813,10 @@
       "lot": "thông_tư_88-p79-G1-116",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1712",
@@ -85995,10 +85995,10 @@
       "lot": "thông_tư_88-p79-G1-117",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1719",
@@ -86176,10 +86176,10 @@
       "lot": "thông_tư_88-p79-G1-118",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1741",
@@ -86338,10 +86338,10 @@
       "lot": "thông_tư_88-p80-G1-119",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1754",
@@ -86495,10 +86495,10 @@
       "lot": "thông_tư_88-p81-G1-120",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1781",
@@ -86688,10 +86688,10 @@
       "lot": "thông_tư_88-p81-G1-121",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1801",
@@ -86875,10 +86875,10 @@
       "lot": "thông_tư_88-p81-G1-122",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1808",
@@ -87041,10 +87041,10 @@
       "lot": "thông_tư_88-p82-G1-123",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1841",
@@ -87207,10 +87207,10 @@
       "lot": "thông_tư_88-p83-G1-124",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1863",
@@ -87438,10 +87438,10 @@
       "lot": "thông_tư_88-p83-G1-125",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1882",
@@ -87651,10 +87651,10 @@
       "lot": "thông_tư_88-p84-G1-126",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1909",
@@ -87853,10 +87853,10 @@
       "lot": "thông_tư_88-p85-G1-127",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1950",
@@ -88010,10 +88010,10 @@
       "lot": "thông_tư_88-p85-G1-128",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1970",
@@ -88172,10 +88172,10 @@
       "lot": "thông_tư_88-p87-G1-129",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_1996",
@@ -88359,10 +88359,10 @@
       "lot": "thông_tư_88-p88-G1-130",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2011",
@@ -88566,10 +88566,10 @@
       "lot": "thông_tư_88-p90-G1-131",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2044",
@@ -88788,10 +88788,10 @@
       "lot": "thông_tư_88-p92-G1-132",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2062",
@@ -88985,10 +88985,10 @@
       "lot": "thông_tư_88-p94-G1-133",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2089",
@@ -89162,10 +89162,10 @@
       "lot": "thông_tư_88-p96-G1-134",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2114",
@@ -89359,10 +89359,10 @@
       "lot": "thông_tư_88-p98-G1-135",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2134",
@@ -89560,10 +89560,10 @@
       "lot": "thông_tư_88-p99-G1-136",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2156",
@@ -89751,10 +89751,10 @@
       "lot": "thông_tư_88-p99-G1-137",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2175",
@@ -89973,10 +89973,10 @@
       "lot": "thông_tư_88-p101-G1-138",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2206",
@@ -90155,10 +90155,10 @@
       "lot": "thông_tư_88-p103-G1-139",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2234",
@@ -90311,10 +90311,10 @@
       "lot": "thông_tư_88-p104-G1-140",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2276",
@@ -90483,10 +90483,10 @@
       "lot": "thông_tư_88-p106-G1-141",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2309",
@@ -90645,10 +90645,10 @@
       "lot": "thông_tư_88-p106-G1-142",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2327",
@@ -90827,10 +90827,10 @@
       "lot": "thông_tư_88-p109-G1-143",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2349",
@@ -91010,10 +91010,10 @@
       "lot": "thông_tư_88-p109-G1-144",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2370",
@@ -91165,10 +91165,10 @@
       "lot": "thông_tư_88-p109-G1-145",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2383",
@@ -91371,10 +91371,10 @@
       "lot": "thông_tư_88-p110-G1-146",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2393",
@@ -91553,10 +91553,10 @@
       "lot": "thông_tư_88-p110-G1-147",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2408",
@@ -91735,10 +91735,10 @@
       "lot": "thông_tư_88-p111-G1-148",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2417",
@@ -91907,10 +91907,10 @@
       "lot": "thông_tư_88-p113-G1-149",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2441",
@@ -92079,10 +92079,10 @@
       "lot": "thông_tư_88-p115-G1-150",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2473",
@@ -92236,10 +92236,10 @@
       "lot": "thông_tư_88-p116-G1-151",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2487",
@@ -92433,10 +92433,10 @@
       "lot": "thông_tư_88-p117-G1-152",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2511",
@@ -92595,10 +92595,10 @@
       "lot": "thông_tư_88-p119-G1-153",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2539",
@@ -92757,10 +92757,10 @@
       "lot": "thông_tư_88-p119-G1-154",
       "document_id": "thông_tư_88",
       "risk_class": "G1",
-      "status": "pending",
-      "owner_ruling_ref": "",
-      "signed_by": "",
-      "signed_at": "",
+      "status": "approved",
+      "owner_ruling_ref": "P71.D2 owner ruling 2026-12-19 (docs/quality/p71_d2_tt88_ruling.json)",
+      "signed_by": "tuilatri",
+      "signed_at": "2026-12-19T13:46:37+00:00",
       "entries": [
         {
           "node_id": "thông_tư_88_text_2548",
