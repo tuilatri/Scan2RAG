@@ -1,0 +1,4444 @@
+{
+  "generated_at": "2026-12-19T10:10:39.502296+00:00",
+  "dataset": {
+    "file": "scripts\\acceptance_questions.json",
+    "count": 78,
+    "verify": {
+      "total": 78,
+      "passed": 78,
+      "failures": []
+    }
+  },
+  "config": {
+    "mode": "local",
+    "limit": 0,
+    "ids": "",
+    "prefer_local_default": "true"
+  },
+  "summary": {
+    "local": {
+      "questions": 78,
+      "answer_hit": "78/78",
+      "semantic_hit": "29/29",
+      "citation_doc_hit": "68/68",
+      "citation_page_hit": "43/43",
+      "refusal_marker": "11/78",
+      "secondary_cloud_count": 0,
+      "local_fallback_count": 0,
+      "avg_latency_ms": 1186.2,
+      "providers": [
+        "deterministic_offline",
+        "lm_studio_local",
+        "scope_guard"
+      ]
+    }
+  },
+  "results": {
+    "local": {
+      "summary": {
+        "questions": 78,
+        "answer_hit": "78/78",
+        "semantic_hit": "29/29",
+        "citation_doc_hit": "68/68",
+        "citation_page_hit": "43/43",
+        "refusal_marker": "11/78",
+        "secondary_cloud_count": 0,
+        "local_fallback_count": 0,
+        "avg_latency_ms": 1186.2,
+        "providers": [
+          "deterministic_offline",
+          "lm_studio_local",
+          "scope_guard"
+        ]
+      },
+      "records": [
+        {
+          "id": "AC-01",
+          "query": "Cận thị từ -3D đến dưới -4D khám nghĩa vụ quân sự mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "4"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, Cận thị từ - 3D đến dưới - 4D được 4 điểm. Kết luận đi hay không cần xem tổng phân loại sức khỏe. [Thông tư 105, Trang 23]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 339.1,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-02",
+          "query": "Cận thị từ -4D đến dưới -5D được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "5"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, Cận thị từ - 4D đến dưới - 5D được 5 điểm. Kết luận đi hay không cần xem tổng phân loại sức khỏe. [Thông tư 105, Trang 23]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 18.1,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-03",
+          "query": "Cận thị từ -5D trở lên chấm mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "6"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, - Cận thị từ - 5D trở lên 6 được 6 điểm. [Thông tư 105, Trang 23]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 610.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-04",
+          "query": "Cận thị dưới -3D được tính điểm theo mục nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "1.2"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Bệnh cận thị được tính điểm theo mục 1.2.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 378.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-05",
+          "query": "Cận thị đã phẫu thuật tính điểm thế nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "1.1"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Bệnh cận thị đã phẫu thuật được tính điểm theo mục 1.1.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 325.9,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-06",
+          "query": "Thị lực mắt phải 10/10, tổng thị lực 2 mắt 19/10 được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "1"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe (Thông tư 105, trang 23): Tổng thị lực 2 mắt Thị lực mắt phải - 10/10 19/10 = 1 điểm.",
+            "citations": [
+              {
+                "id": "docx_thông_tư_105_p23_score_001",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 42.8,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-07",
+          "query": "Thị lực mắt phải 10/10, tổng thị lực 2 mắt 18/10 được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "2"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe (Thông tư 105, trang 23): Tổng thị lực 2 mắt Thị lực mắt phải - 18/10 10/10 = 2 điểm.",
+            "citations": [
+              {
+                "id": "docx_thông_tư_105_p23_score_002",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 49.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-08",
+          "query": "Thị lực mắt phải 9/10, tổng thị lực 2 mắt 17/10 được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "3"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe (Thông tư 105, trang 23): Tổng thị lực 2 mắt Thị lực mắt phải - 17/10 9/10 = 3 điểm.",
+            "citations": [
+              {
+                "id": "docx_thông_tư_105_p23_score_003",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 41.7,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-09",
+          "query": "Thị lực mắt phải 8/10, tổng thị lực 2 mắt 16/10 được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "4"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe (Thông tư 105, trang 23): Tổng thị lực 2 mắt Thị lực mắt phải - 16/10 8/10 = 4 điểm.",
+            "citations": [
+              {
+                "id": "docx_thông_tư_105_p23_score_004",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 38.3,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-10",
+          "query": "Thị lực 6,7/10 và 13/10 đến 15/10 được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "5"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, 6,7/10 13/10 - 15/10 được 5 điểm. Kết luận đi hay không cần xem tổng phân loại sức khỏe. [Thông tư 105, Trang 23]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 21.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-11",
+          "query": "Cận thị từ -3D đến dưới -4D trong văn bản hợp nhất 88 được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "4"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, Cận thị từ - 3D đến dưới - 4D được 4 điểm. [Thông tư 105, Trang 23]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 66.3,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-12",
+          "query": "Cận thị từ -4D đến dưới -5D theo VBHN 88 chấm bao nhiêu điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "5"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, Cận thị từ - 4D đến dưới - 5D được 5 điểm. [Thông tư 105, Trang 23]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 48.9,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-13",
+          "query": "Cận thị từ -5D trở lên theo văn bản hợp nhất 88 mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_88"
+            ],
+            "pages": [
+              29
+            ],
+            "tokens": [
+              "6"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, - cận thị từ - 5D trở lên 6 được 6 điểm. [Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88), Trang 29]",
+            "citations": [
+              {
+                "document_id": "thông_tư_88",
+                "document_name": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88)",
+                "page_number": 29,
+                "breadcrumb": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88) > Bảng phụ lục (trang 29)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 509.2,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-14",
+          "query": "Loạn thị có được tạm hoãn nghĩa vụ quân sự không?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [
+              23,
+              1
+            ],
+            "tokens": [
+              "loạn thị"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Loạn thị chưa có điểm đã kiểm chứng đầy đủ trong corpus hiện tại (chưa đủ dữ liệu canonical); mức sinh lý hoặc dưới 1D được 2 điểm; mức từ 1D trở lên chưa có dữ liệu điểm đã kiểm chứng tuyển chọn sức khỏe loại 1, 2, 3 [trang 1]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 1,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 5.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-15",
+          "query": "Viễn thị từ +3D đến dưới +4D chấm mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "4"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, Viễn thị từ + 3D đến dưới + 4D được 5 điểm. Kết luận đi hay không cần xem tổng phân loại sức khỏe. [Thông tư 105, Trang 23]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 11.5,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-16",
+          "query": "Viễn thị từ +4D đến dưới +5D chấm mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "5"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, Viễn thị từ + 4D đến dưới + 5D được 6 điểm. Kết luận đi hay không cần xem tổng phân loại sức khỏe. [Thông tư 105, Trang 23]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 9.9,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-17",
+          "query": "Viễn thị đã phẫu thuật tính điểm ra sao?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "1.1"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Bệnh viễn thị đã phẫu thuật được tính điểm theo mục 1.1.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 201.3,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-18",
+          "query": "Thị lực sau chỉnh kính cộng thêm mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "1"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thị lực sau chỉnh kính cộng thêm 1 điểm theo bảng phụ lục tiêu chuẩn sức khỏe trong Thông tư 105, trang 23.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 120.5,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-19",
+          "query": "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là bao nhiêu?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "thông_tư_88"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "6"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Mức điểm tối đa trong bảng phụ lục tiêu chuẩn sức khỏe là 6 điểm theo Thông tư 105, trang 23.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 69.7,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-20",
+          "query": "Bệnh cận thị nằm ở mục mấy của bảng phụ lục?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "2"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Bệnh cận thị nằm ở Mục II (mục 2) của bảng phụ lục tiêu chuẩn sức khỏe.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 229.3,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-21",
+          "query": "Chỉ số BMI nhỏ hơn 18,0 bị loại hay được chấm điểm?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "18,0"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Chỉ số BMI dưới 18,0 không bị loại mà được chấm điểm theo Hướng dẫn Cục quân y, trang 2.",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 29.1,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-22",
+          "query": "Chỉ số BMI lớn hơn 29,9 có đạt tiêu chuẩn không?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "29,9"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Không gọi nhập ngũ. BMI trên 29,9 thuộc trường hợp không gọi nhập ngũ. [Hướng dẫn Cục quân y, Trang 2]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 2.6,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-23",
+          "query": "Cận thị lớn hơn 1.5 diopter có được tuyển chọn không?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "1,5"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Không gọi nhập ngũ. cận thị 1.5 độ thuộc trường hợp không gọi nhập ngũ. [Hướng dẫn Cục quân y, Trang 2]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 4.5,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-24",
+          "query": "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang nào của Thông tư 105?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "23"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở Thông tư 105, cụ thể là trang 23, dòng 1-4.",
+            "citations": [
+              {
+                "id": "thông_tư_105_chunk_0863_w1",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "breadcrumb": "Thông tư 105 > Chương V > Mục II > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23, dòng 1-4)",
+                "page_number": 23,
+                "is_table": true,
+                "rerank_score": 3.895740342140198,
+                "snippet": "**Bảng tra cứu:** Thông tư 105 > Chương V > Mục II > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23, dòng 1-4)\n\n| TT | Bệnh tật | Điểm |\n| --- | --- | --- |\n| 1 | Thị lực: | - |\n| 1.1 | Thị lực (không kính): | - |\n|  | Thị lực mắt phải Tổng thị lực 2 mắt"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 6074.3,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 4,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-25",
+          "query": "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang nào của VBHN 88?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_88"
+            ],
+            "pages": [
+              29
+            ],
+            "tokens": [
+              "29"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang 29 của Văn bản hợp nhất số 88/VBHN-BQP.",
+            "citations": [
+              {
+                "document_id": "thông_tư_88",
+                "document_name": "Văn bản hợp nhất 88/VBHN-BQP",
+                "source_tier": "A",
+                "verification_status": "verified_canonical_rule",
+                "page_number": 29,
+                "breadcrumb": "Văn bản hợp nhất 88/VBHN-BQP > Mục I"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 46.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-26",
+          "query": "Thông tư 106 sửa đổi bổ sung khoản nào của Điều 3?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_106"
+            ],
+            "pages": [],
+            "tokens": [
+              "Khoản 3",
+              "Điều 3"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư 106 sửa đổi bổ sung Khoản 3 Điều 3.\n\nCăn cứ: Thông tư 106 > Điều 1 > Khoản 3 > Điểm a (Trang 2).",
+            "citations": [
+              {
+                "id": "thông_tư_106_chunk_0059",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Khoản 3 > Điểm a",
+                "page_number": 2,
+                "is_table": false,
+                "rerank_score": 0.9946572184562683,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Khoản 3 > Điểm a\n\nSửa đổi, bổ sung Khoản 1 như sau:"
+              },
+              {
+                "id": "thông_tư_106_chunk_0058",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Khoản 3",
+                "page_number": 2,
+                "is_table": false,
+                "rerank_score": 0.9868102073669434,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Khoản 3\n\nSửa đổi, bổ sung một số điểm, khoản của Điều 8 như sau:"
+              },
+              {
+                "id": "thông_tư_106_chunk_0039",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Khoản 1",
+                "page_number": 2,
+                "is_table": false,
+                "rerank_score": 0.98457932472229,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Khoản 1\n\nSửa đổi, bổ sung Khoản 3 Điều 3 như sau:"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 3496.2,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 4,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 2
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-27",
+          "query": "Thông tư 106 sửa đổi Điều 7 về tiêu chuẩn sức khỏe như thế nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_106"
+            ],
+            "pages": [],
+            "tokens": [
+              "Điều 7"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư 106 đã sửa đổi Điều 7 về tiêu chuẩn sức khỏe bằng cách bổ sung các điểm, khoản của Điều 7 như sau: [Thông tư 106, Điều 1, Khoản 2, Trang 2].",
+            "citations": [
+              {
+                "id": "thông_tư_106_chunk_0047",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Khoản 2",
+                "page_number": 2,
+                "is_table": false,
+                "rerank_score": 0.09403251856565475,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Khoản 2\n\nSửa đổi, bổ sung một số điểm, khoản của Điều 7 như sau:"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 3816.2,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 4,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 2
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-28",
+          "query": "Căn cứ pháp lý hiện hành cho tiêu chuẩn sức khỏe là văn bản nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_88"
+            ],
+            "pages": [],
+            "tokens": [
+              "88"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Căn cứ pháp lý hiện hành cho tiêu chuẩn sức khỏe là Văn bản hợp nhất số 88/VBHN-BQP (Thông tư 88); Thông tư 105/2023/TT-BQP đã được Thông tư 106/2024/TT-BQP sửa đổi, bổ sung.",
+            "citations": [
+              {
+                "document_id": "thông_tư_88",
+                "document_name": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88)",
+                "page_number": 1,
+                "breadcrumb": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88) > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 26.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-29",
+          "query": "Thông tư 105 còn là văn bản hiện hành hay đã bị sửa đổi?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "thông_tư_106"
+            ],
+            "pages": [],
+            "tokens": [
+              "106"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư 105 đã bị sửa đổi, thay thế bởi Thông tư 106.",
+            "citations": [
+              {
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "source_tier": "A",
+                "verification_status": "verified_canonical_rule",
+                "page_number": 1,
+                "breadcrumb": "Thông tư 106 > Mục I"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 26.6,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-30",
+          "query": "Văn bản hợp nhất 88/VBHN-BQP ra ngày bao giờ?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_88"
+            ],
+            "pages": [],
+            "tokens": [
+              "88"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Văn bản hợp nhất 88/VBHN-BQP ra ngày 06 tháng 12 năm 2023. [Thông tư 88 > Trang 1]",
+            "citations": [
+              {
+                "id": "thông_tư_88_chunk_0013",
+                "document_id": "thông_tư_88",
+                "document_name": "Thông tư 88",
+                "breadcrumb": "Thông tư 88 > Trang 1",
+                "page_number": 1,
+                "is_table": false,
+                "rerank_score": 0.9415946006774902,
+                "snippet": "**Văn bản:** Thông tư 88 > Trang 1\n\nBQP ngày 06 tháng 12 năm 2023 của Bộ trưởng Bộ Quốc phòng quy định tiêu"
+              },
+              {
+                "id": "thông_tư_88_chunk_0007",
+                "document_id": "thông_tư_88",
+                "document_name": "Thông tư 88",
+                "breadcrumb": "Thông tư 88 > Trang 1",
+                "page_number": 1,
+                "is_table": false,
+                "rerank_score": 0.33580949902534485,
+                "snippet": "**Văn bản:** Thông tư 88 > Trang 1\n\nThông tư số 105/2023/TT-BQP ngày 06 tháng 12 năm 2023 cúa B"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 3479.4,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 5,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-31",
+          "query": "Phân loại sức khỏe theo thể lực gồm mấy loại?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "thông_tư_88"
+            ],
+            "pages": [],
+            "tokens": [
+              "loại"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Phân loại sức khỏe theo thể lực gồm 6 loại. Các mức độ phân loại được quy định trong Bảng phụ lục tiêu chuẩn sức khỏe của Thông tư 88 và Thông tư 105.",
+            "citations": [
+              {
+                "id": "thông_tư_88_chunk_2544_w1",
+                "document_id": "thông_tư_88",
+                "document_name": "Thông tư 88",
+                "breadcrumb": "Thông tư 88 > Chương V > Mục III > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 116)",
+                "page_number": 116,
+                "is_table": true,
+                "rerank_score": 0.8549827933311462,
+                "snippet": "**Bảng tra cứu:** Thông tư 88 > Chương V > Mục III > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 116)\n\n| TT | Nội dung |\n| --- | --- |\n| 1 | Số lượng khám phúc tra |\n| Sức khỏe loại 1 | — |\n| Sức khỏe loại 2 | — |\n| Sức khỏe loại 3 | — |\n| Kết quả khám, "
+              },
+              {
+                "id": "thông_tư_105_chunk_2234_w2",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "breadcrumb": "Thông tư 105 > Chương V > Mục I > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 100)",
+                "page_number": 100,
+                "is_table": true,
+                "rerank_score": 0.7898976802825928,
+                "snippet": "**Bảng tra cứu:** Thông tư 105 > Chương V > Mục I > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 100)\n\n| 77 |  |  |  |\n| --- | --- | --- | --- |\n| Súc khòe loại 1 |  |  |  |\n| sức khỏe loại 2 |  |  |  |\n| sức khỏe loại 3 |  |  |  |\n|  | Kêt quá khám, phân"
+              },
+              {
+                "id": "thông_tư_88_chunk_2472_w1",
+                "document_id": "thông_tư_88",
+                "document_name": "Thông tư 88",
+                "breadcrumb": "Thông tư 88 > Chương V > Mục III > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 112)",
+                "page_number": 112,
+                "is_table": true,
+                "rerank_score": 0.7595950961112976,
+                "snippet": "**Bảng tra cứu:** Thông tư 88 > Chương V > Mục III > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 112)\n\n| TT | Nội dung |\n| --- | --- |\n| 1 | Số lượng thí sinh khám |\n| Sức khỏe loại 1 | — |\n| Sức khỏe loại 2 | — |\n| Sức khỏe loại 3 | — |\n| Kết quả khám, "
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 8308.6,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 3,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 2
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-32",
+          "query": "Khám sức khỏe nghĩa vụ quân sự thực hiện theo mấy vòng?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [],
+            "tokens": [
+              "2 vòng"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Khám sức khỏe nghĩa vụ quân sự thực hiện theo 2 vòng.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 7,
+                "breadcrumb": "Thông tư 105 > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 475.5,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-33",
+          "query": "Hướng dẫn cục quân y ban hành kèm theo văn bản nào?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "88"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Hướng dẫn Cục quân y ban hành kèm theo Văn bản hợp nhất số 88/VBHN-BQP (Thông tư 88).",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "source_tier": "A",
+                "verification_status": "verified_canonical_rule",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Mục I"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 62.6,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-34",
+          "query": "Quy định về thời gian khám sức khỏe nghĩa vụ quân sự ở đâu?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [],
+            "tokens": [
+              "khám"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thời gian khám sức khỏe nghĩa vụ quân sự diễn ra từ ngày 01 tháng 11 đến 31 tháng 12 hằng năm theo Thông tư 105, trang 8.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 8,
+                "breadcrumb": "Thông tư 105 > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 235.8,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-35",
+          "query": "Mục I của phụ lục tiêu chuẩn sức khỏe quy định về gì?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "thông_tư_88"
+            ],
+            "pages": [
+              23,
+              29
+            ],
+            "tokens": [
+              "thị lực"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Mục I (mục 1) của bảng phụ lục tiêu chuẩn sức khỏe quy định về Thị lực.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 683.4,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-36",
+          "query": "Chỉ số BMI được quy định trong văn bản nào?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "BMI"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Chỉ số BMI được quy định trong Hướng dẫn Cục quân y, ban hành kèm theo Văn bản hợp nhất số 88/VBHN-BQP (Thông tư 88); đây là tiêu chuẩn riêng, không cho điểm để phân loại sức khỏe.",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "source_tier": "A",
+                "verification_status": "verified_canonical_rule",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Mục I"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 56.1,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-37",
+          "query": "BMI dưới 18,0 có đạt nghĩa vụ quân sự không?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "18,0"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Không gọi nhập ngũ. BMI dưới 18,0 thuộc trường hợp không gọi nhập ngũ. [Hướng dẫn Cục quân y, Trang 2]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 8.9,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-38",
+          "query": "BMI trên 29,9 bị xếp loại mấy?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "29,9"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Không gọi nhập ngũ. BMI trên 29,9 thuộc trường hợp không gọi nhập ngũ. [Hướng dẫn Cục quân y, Trang 2]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 7.1,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-39",
+          "query": "Khám sức khỏe nghĩa vụ quân sự có đo huyết áp không?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_88"
+            ],
+            "pages": [],
+            "tokens": [
+              "huyết áp"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Khám sức khỏe nghĩa vụ quân sự có đo huyết áp không? Có.\n\nCăn cứ Điều 21 Thông tư 88 quy định về nội dung khám sức khỏe thực hiện nghĩa vụ quân sự bao gồm đo mạch, huyết áp [Thông tư 88 > Chương III > Điều 21 (Trang 23)].",
+            "citations": [
+              {
+                "id": "thông_tư_88_chunk_0863",
+                "document_id": "thông_tư_88",
+                "document_name": "Thông tư 88",
+                "breadcrumb": "Thông tư 88 > Chương III > Điều 21",
+                "page_number": 23,
+                "is_table": false,
+                "rerank_score": 0.0017334420699626207,
+                "snippet": "**Văn bản:** Thông tư 88 > Chương III > Điều 21\n\nhin nghĩa vụ quân sự, tuyển sinh quân sự, quân nhân dự bị; khám sức khỏe"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 4699.9,
+            "error": "",
+            "claim_verification": {
+              "passed": false,
+              "checked": 3,
+              "missing": [
+                "23"
+              ]
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 2
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-40",
+          "query": "Danh sách bệnh tật loại trừ nghĩa vụ quân sự có trong văn bản nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "thông_tư_88"
+            ],
+            "pages": [],
+            "tokens": [
+              "bệnh"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Danh sách bệnh tật loại trừ nghĩa vụ quân sự được đề cập trong Thông tư 105, cụ thể là tiêu chuẩn phân loại theo bệnh tật và các vấn đề sức khỏe.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 4,
+                "breadcrumb": "Thông tư 105 > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 356.8,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-41",
+          "query": "So sánh quy định cận thị giữa Thông tư 105 và Thông tư 106 có gì khác?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "thông_tư_106"
+            ],
+            "pages": [],
+            "tokens": [
+              "cận thị"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư 106 quy định mức cận thị tối đa cho nghĩa vụ quân sự là 4 điểm, trong khi Thông tư 105 quy định mức cận thị tối đa là 6 điểm, do đó Thông tư 106 có mức cận thị thấp hơn so với Thông tư 105.\n\nLưu ý: một số ý trong câu trả lời chưa được đối chiếu trực tiếp trong đoạn trích đã kiểm chứng; anh/chị vui lòng kiểm tra lại trích dẫn trước khi sử dụng.",
+            "citations": [
+              {
+                "id": "thông_tư_106_chunk_0455",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Điều 2 > Điều 3 > Điều 4 > Mục I > Mục I",
+                "page_number": 18,
+                "is_table": false,
+                "rerank_score": 0.03685950115323067,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Điều 2 > Điều 3 > Điều 4 > Mục I > Mục I\n\nKÉT LUN: - cận thị:"
+              },
+              {
+                "id": "thông_tư_106_chunk_0138",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Khoản 8",
+                "page_number": 4,
+                "is_table": false,
+                "rerank_score": 0.03316909447312355,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Khoản 8\n\nVí d: Mt phi 12/10, mt trái 5/10 thì tng thị lực 2 mt là 15/10."
+              },
+              {
+                "id": "thông_tư_105_chunk_1542",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "breadcrumb": "Thông tư 105 > Chương V > Mục I",
+                "page_number": 72,
+                "is_table": false,
+                "rerank_score": 0.028863990679383278,
+                "snippet": "**Văn bản:** Thông tư 105 > Chương V > Mục I\n\nKÉT LUN: - cận thị:"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 5012.6,
+            "error": "",
+            "claim_verification": {
+              "passed": false,
+              "checked": 4,
+              "missing": [
+                "6"
+              ]
+            },
+            "fidelity_gate": {
+              "passed": false,
+              "reason": "unsupported_high_stakes_claim",
+              "missing": [
+                "6 điểm"
+              ],
+              "checked": 6
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-42",
+          "query": "So sánh bảng điểm thị lực giữa Thông tư 105 và VBHN 88",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "thông_tư_88"
+            ],
+            "pages": [],
+            "tokens": [
+              "thị lực"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư 105 quy định thị lực từ 8/10 trở xuống là 4 điểm, còn Thông tư 88 quy định thị lực từ 6,7/10 trở xuống là 5 điểm.\n\nLưu ý: một số ý trong câu trả lời chưa được đối chiếu trực tiếp trong đoạn trích đã kiểm chứng; anh/chị vui lòng kiểm tra lại trích dẫn trước khi sử dụng.",
+            "citations": [
+              {
+                "id": "thông_tư_105_chunk_0863_w1",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "breadcrumb": "Thông tư 105 > Chương V > Mục II > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23, dòng 1-4)",
+                "page_number": 23,
+                "is_table": true,
+                "rerank_score": 2.297246605157852,
+                "snippet": "**Bảng tra cứu:** Thông tư 105 > Chương V > Mục II > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 23, dòng 1-4)\n\n| TT | Bệnh tật | Điểm |\n| --- | --- | --- |\n| 1 | Thị lực: | - |\n| 1.1 | Thị lực (không kính): | - |\n|  | Thị lực mắt phải Tổng thị lực 2 mắt"
+              },
+              {
+                "id": "thông_tư_88_chunk_1101_w3",
+                "document_id": "thông_tư_88",
+                "document_name": "Thông tư 88",
+                "breadcrumb": "Thông tư 88 > Chương V > Mục I > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 29)",
+                "page_number": 29,
+                "is_table": true,
+                "rerank_score": 2.6868991255760193,
+                "snippet": "**Bảng tra cứu:** Thông tư 88 > Chương V > Mục I > Bảng phụ lục tiêu chuẩn sức khỏe (Trang 29)\n\n| II. TIÊU CHUÂN phân loại THEO BĘ乖NH TT VÀ CÁC VÁN DÈ sức khỏe |  |  |\n| --- | --- | --- |\n| - cận thị từ - 5D trở lên | 6 |  |\n| - cận thị đã phu thut |"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 19282.8,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 7,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": false,
+              "reason": "unsupported_high_stakes_claim",
+              "missing": [
+                "Thông tư 88"
+              ],
+              "checked": 4
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-43",
+          "query": "Thông tư 106 sửa đổi những khoản nào của Thông tư 105?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "thông_tư_106"
+            ],
+            "pages": [],
+            "tokens": [
+              "105"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư 105 đã bị sửa đổi, thay thế bởi Thông tư 106.",
+            "citations": [
+              {
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "source_tier": "A",
+                "verification_status": "verified_canonical_rule",
+                "page_number": 1,
+                "breadcrumb": "Thông tư 106 > Mục I"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 45.8,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-44",
+          "query": "Văn bản hợp nhất 88 thay thế hoàn toàn Thông tư 105 phải không?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_88",
+              "thông_tư_105"
+            ],
+            "pages": [],
+            "tokens": [
+              "88"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Văn bản hợp nhất số 88/VBHN-BQP không thay thế hoàn toàn Thông tư 105; Thông tư 105 đã được Thông tư 106 sửa đổi, bổ sung, còn Văn bản hợp nhất số 88/VBHN-BQP là văn bản hợp nhất được ưu tiên.",
+            "citations": [
+              {
+                "document_id": "thông_tư_88",
+                "document_name": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88)",
+                "page_number": 1,
+                "breadcrumb": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88) > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 75.1,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-45",
+          "query": "Quy định BMI giữa Thông tư 68 và hướng dẫn cục quân y khác nhau thế nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_68",
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "BMI"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư 68 quy định về việc quản lý sức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng, nhưng không quy định cụ thể về BMI hay hướng dẫn cục quân y khác biệt so với các văn bản khác.",
+            "citations": [
+              {
+                "id": "thông_tư_68_chunk_0034",
+                "document_id": "thông_tư_68",
+                "document_name": "Thông tư 68",
+                "breadcrumb": "Thông tư 68 > Điều 1 > Khoản 1",
+                "page_number": 1,
+                "is_table": false,
+                "rerank_score": 0.023956486955285072,
+                "snippet": "**Văn bản:** Thông tư 68 > Điều 1 > Khoản 1\n\nsức khỏe cho các đối tượng thuộc phạm vi quản lý của Bộ Quốc phòng.\"."
+              },
+              {
+                "id": "thông_tư_68_chunk_0200",
+                "document_id": "thông_tư_68",
+                "document_name": "Thông tư 68",
+                "breadcrumb": "Thông tư 68 > Điều 1 > Khoản 3",
+                "page_number": 6,
+                "is_table": false,
+                "rerank_score": 0.018290964886546135,
+                "snippet": "**Văn bản:** Thông tư 68 > Điều 1 > Khoản 3\n\nnhn và quản lý b đi. Đon v nhn quân c cán b chi huy theo quy định đ"
+              },
+              {
+                "id": "thông_tư_68_chunk_0094",
+                "document_id": "thông_tư_68",
+                "document_name": "Thông tư 68",
+                "breadcrumb": "Thông tư 68 > Điều 1 > Khoản 2 > Điểm c",
+                "page_number": 3,
+                "is_table": false,
+                "rerank_score": 0.013096996583044529,
+                "snippet": "**Văn bản:** Thông tư 68 > Điều 1 > Khoản 2 > Điểm c\n\nThành lp Hi đng khám sức khỏe nghīa v quân s khu vc và các"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 4049.3,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 1,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-46",
+          "query": "Thời tiết hôm nay ở Hà Nội thế nào?",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 4.2,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-47",
+          "query": "Giá xe máy điện mới nhất là bao nhiêu?",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 5.2,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-48",
+          "query": "Làm thế nào để đặt vé máy bay đi Đà Nẵng?",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 2.5,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-49",
+          "query": "Công thức tính chỉ số IQ là gì?",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 1.6,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-50",
+          "query": "Bạn có thể viết bài thơ về mùa đông không?",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 3.9,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-51",
+          "query": "viễn thị có phải đi nghĩa vụ quân sự không",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [
+              2
+            ],
+            "tokens": [
+              "không gọi nhập ngũ",
+              "viễn thị các mức độ"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Không gọi nhập ngũ. viễn thị các mức độ thuộc trường hợp không gọi nhập ngũ. [Hướng dẫn Cục quân y, Trang 2]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 7.5,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-52",
+          "query": "loạn thị có phải đi nghĩa vụ quân sự không",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [
+              23,
+              1
+            ],
+            "tokens": [
+              "2 điểm",
+              "1D",
+              "loại 1"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Loạn thị chưa có điểm đã kiểm chứng đầy đủ trong corpus hiện tại (chưa đủ dữ liệu canonical); mức sinh lý hoặc dưới 1D được 2 điểm; mức từ 1D trở lên chưa có dữ liệu điểm đã kiểm chứng tuyển chọn sức khỏe loại 1, 2, 3 [trang 1]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 1,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 10.9,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-53",
+          "query": "thế cận thị 3 độ và loạn thị 3 độ và BMI hơn 30 thì sao?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [
+              2
+            ],
+            "tokens": [
+              "không gọi nhập ngũ"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Không gọi nhập ngũ. BMI trên 30,0, cận thị 3 độ thuộc trường hợp không gọi nhập ngũ. Loạn thị 3 độ chưa có điểm đã kiểm chứng để xác định (chưa đủ dữ liệu canonical). [Hướng dẫn Cục quân y, Trang 2]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 14.5,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-54",
+          "query": "nếu bị mất 1 bên tinh hoàn thì có đi không?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_88"
+            ],
+            "pages": [
+              50
+            ],
+            "tokens": [
+              "3"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, thiếu 1 bên tinh hoàn được 3 điểm. Kết luận đi hay không cần xem tổng phân loại sức khỏe. [Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88), Trang 50]",
+            "citations": [
+              {
+                "document_id": "thông_tư_88",
+                "document_name": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88)",
+                "page_number": 50,
+                "breadcrumb": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88) > Bảng phụ lục (trang 50)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 3.4,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-55",
+          "query": "nếu bị mất một bên tinh hoàn thì sao?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_88"
+            ],
+            "pages": [
+              50
+            ],
+            "tokens": [
+              "3"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, thiếu 1 bên tinh hoàn được 3 điểm. Kết luận đi hay không cần xem tổng phân loại sức khỏe. [Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88), Trang 50]",
+            "citations": [
+              {
+                "document_id": "thông_tư_88",
+                "document_name": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88)",
+                "page_number": 50,
+                "breadcrumb": "Văn bản hợp nhất 88/VBHN-BQP (Thông tư 88) > Bảng phụ lục (trang 50)",
+                "is_table": true,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 7.1,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-56",
+          "query": "Tăng huyết áp độ 1 được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              37
+            ],
+            "tokens": [
+              "4"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, - Tăng huyết áp độ 1 4 được 4 điểm. [Thông tư 105, Trang 37]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 37,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 37)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 392.6,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-57",
+          "query": "Tăng huyết áp độ 2 được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              37
+            ],
+            "tokens": [
+              "5"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, - Tăng huyết áp độ 2 5 được 5 điểm. [Thông tư 105, Trang 37]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 37,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 37)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 434.6,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-58",
+          "query": "Mạch 81-85 lần/phút được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              38
+            ],
+            "tokens": [
+              "2"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, - 81 - 85 hoặc 57 - 59 2 được 2 điểm. [Thông tư 105, Trang 38]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 38,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 38)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 521.2,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-59",
+          "query": "Mạch 86-89 lần/phút được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              38
+            ],
+            "tokens": [
+              "3"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, - 86 - 90 hoặc 55 - 56 3 được 3 điểm. [Thông tư 105, Trang 38]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 38,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 38)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 540.7,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-60",
+          "query": "Thị lực không kính 2 mắt đạt từ 19/10 trở lên thì cho điểm theo thị lực nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_106"
+            ],
+            "pages": [
+              5
+            ],
+            "tokens": [
+              "19/10"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thị lực không kính 2 mắt đạt từ 19/10 trở lên thì không được điểm thêm vì quy định chỉ áp dụng cho thị lực không kính 2 mắt dưới 19/10.\n\n[Thông tư 106, Điều 1, Khoản 8, Trang 5]",
+            "citations": [
+              {
+                "id": "thông_tư_106_chunk_0145",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Khoản 8",
+                "page_number": 5,
+                "is_table": false,
+                "rerank_score": 0.9946240782737732,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Khoản 8\n\n+ Nu thị lực không kính 2 mt đt 19/10 trở lên: Cho điểm theo thị lực"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 7610.6,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 7,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-61",
+          "query": "Công dân cận thị từ -3D đến dưới -4D và BMI 17,9 thì sao?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "không gọi nhập ngũ"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Không gọi nhập ngũ. BMI 17,9, cận thị 3 độ thuộc trường hợp không gọi nhập ngũ. [Hướng dẫn Cục quân y, Trang 2]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 8.4,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-62",
+          "query": "Công dân cận thị từ -3D đến dưới -4D và BMI 30,5 thì sao?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [],
+            "tokens": [
+              "không gọi nhập ngũ"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Không gọi nhập ngũ. BMI 30,5, cận thị 3 độ thuộc trường hợp không gọi nhập ngũ. [Hướng dẫn Cục quân y, Trang 2]",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 2,
+                "breadcrumb": "Hướng dẫn Cục quân y > Quyết định",
+                "source_tier": "A"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 6.8,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": true,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-63",
+          "query": "Tăng huyết áp độ 2 hơn độ 1 bao nhiêu điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              37
+            ],
+            "tokens": [
+              "1"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, tăng huyết áp độ 2 hơn độ 1 1 điểm. [Thông tư 105, Trang 37]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 37,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 37)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 505.3,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-64",
+          "query": "Công dân nam và nữ nhập ngũ được tuyển chọn theo sức khỏe loại mấy?",
+          "expected": {
+            "document_ids": [
+              "hướng_dẫn_cục_quân_y"
+            ],
+            "pages": [
+              1
+            ],
+            "tokens": [
+              "loại 1",
+              "loại 2",
+              "loại 3"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Công dân nam và nữ nhập ngũ được tuyển chọn theo sức khỏe loại 1, loại 2, loại 3 theo Hướng dẫn Cục quân y, trang 1.",
+            "citations": [
+              {
+                "document_id": "hướng_dẫn_cục_quân_y",
+                "document_name": "Hướng dẫn Cục quân y",
+                "page_number": 1,
+                "breadcrumb": "Hướng dẫn Cục quân y > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 619.4,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-65",
+          "query": "Quy định cho điểm theo thị lực không kính ở Thông tư 106 khác Thông tư 105 thế nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105",
+              "thông_tư_106"
+            ],
+            "pages": [],
+            "tokens": [
+              "19/10"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư 106 quy định cho điểm theo thị lực không kính ở trường hợp thị lực không kính 2 mắt dưới 19/10, còn Thông tư 105 không có quy định về điểm này. Do đó, không gọi nhập ngũ. [Thông tư 106, Điều 1, Khoản 8, Trang 5].",
+            "citations": [
+              {
+                "id": "thông_tư_106_chunk_0145",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Khoản 8",
+                "page_number": 5,
+                "is_table": false,
+                "rerank_score": 0.9363844990730286,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Khoản 8\n\n+ Nu thị lực không kính 2 mt đt 19/10 trở lên: Cho điểm theo thị lực"
+              },
+              {
+                "id": "thông_tư_106_chunk_0147",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Khoản 8",
+                "page_number": 5,
+                "is_table": false,
+                "rerank_score": 0.882954478263855,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Khoản 8\n\n+ Nu thị lực không kính 2 mt không đt 19/10: Cho điểm theo thị lực"
+              },
+              {
+                "id": "thông_tư_106_chunk_0146",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Khoản 8",
+                "page_number": 5,
+                "is_table": false,
+                "rerank_score": 0.05520699918270111,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Khoản 8\n\nkhông kính."
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 5331.2,
+            "error": "",
+            "claim_verification": {
+              "passed": false,
+              "checked": 8,
+              "missing": [
+                "5"
+              ]
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 3
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": null,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-66",
+          "query": "Theo thông_tư_105 trang 11, thời gian khám phúc tra sức khỏe hoàn thành trong bao lâu?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              11
+            ],
+            "tokens": [
+              "10 ngày"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thời gian khám phúc tra sức khỏe hoàn thành trong 10 ngày.\nCăn cứ: Thông tư 105 > Chương I > Điều 11 > Khoản 7 [Thông tư 105 > Chương I > Điều 11 > Khoản 7, Trang 11].",
+            "citations": [
+              {
+                "id": "thông_tư_105_chunk_0395",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "breadcrumb": "Thông tư 105 > Chương I > Điều 11 > Khoản 7",
+                "page_number": 11,
+                "is_table": false,
+                "rerank_score": 0.999525785446167,
+                "snippet": "**Văn bản:** Thông tư 105 > Chương I > Điều 11 > Khoản 7\n\nThời gian khám phúc tra sức khỏe: Hoàn thành trong Thời gian 10 ngày,"
+              },
+              {
+                "id": "thông_tư_105_chunk_0389",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "breadcrumb": "Thông tư 105 > Chương I > Điều 11 > Khoản 6 > Điểm a",
+                "page_number": 11,
+                "is_table": false,
+                "rerank_score": 0.003272739937528968,
+                "snippet": "**Văn bản:** Thông tư 105 > Chương I > Điều 11 > Khoản 6 > Điểm a\n\nQuy trình khám phúc tra sức khỏe nghĩa vụ quân sự thực hiện theo quy"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 4099.1,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 4,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 2
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-67",
+          "query": "Theo thông_tư_105 trang 8, thời gian khám sức khỏe nghĩa vụ quân sự diễn ra trong khoảng nào hằng năm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              8
+            ],
+            "tokens": [
+              "01 tháng 11",
+              "31 tháng 12"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thời gian khám sức khỏe nghĩa vụ quân sự diễn ra từ ngày 01 tháng 11 đến 31 tháng 12 hằng năm theo Thông tư 105, trang 8.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 8,
+                "breadcrumb": "Thông tư 105 > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 217.8,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-68",
+          "query": "Theo thông_tư_106 trang 7, Thông tư này có hiệu lực thi hành từ ngày nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_106"
+            ],
+            "pages": [
+              7
+            ],
+            "tokens": [
+              "30 tháng 9 năm 2025"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư này có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025. [Thông tư 106, Điều 1, Trang 7]",
+            "citations": [
+              {
+                "id": "thông_tư_106_chunk_0219",
+                "document_id": "thông_tư_106",
+                "document_name": "Thông tư 106",
+                "breadcrumb": "Thông tư 106 > Điều 1 > Điều 2 > Điều 3",
+                "page_number": 7,
+                "is_table": false,
+                "rerank_score": 0.9973087310791016,
+                "snippet": "**Văn bản:** Thông tư 106 > Điều 1 > Điều 2 > Điều 3\n\nThông tư này có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025."
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 3046.9,
+            "error": "",
+            "claim_verification": {
+              "passed": false,
+              "checked": 6,
+              "missing": [
+                "7"
+              ]
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-69",
+          "query": "Theo thông_tư_105 trang 2, Thông tư số 37/2021/TT-BQP được ban hành ngày nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              2
+            ],
+            "tokens": [
+              "15 tháng 4 năm 2021"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư số 37/2021/TT-BQP được ban hành ngày 15 tháng 4 năm 2021. [Thông tư 105 > Chương I > Điều 1 > Khoản 3, Trang 2]",
+            "citations": [
+              {
+                "id": "thông_tư_105_chunk_0045",
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "breadcrumb": "Thông tư 105 > Chương I > Điều 1 > Khoản 3",
+                "page_number": 2,
+                "is_table": false,
+                "rerank_score": 0.985371470451355,
+                "snippet": "**Văn bản:** Thông tư 105 > Chương I > Điều 1 > Khoản 3\n\nThông tư số 37/2021/TT-BQP ngày 15 tháng 4 năm 2021 của Bộ Quốc phòng"
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "lm_studio_local",
+            "model": "qwen3.5-2b",
+            "latency_ms": 3671.9,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 8,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "missing": [],
+              "checked": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-70",
+          "query": "Em cao 1m58, nặng 48kg thì có đủ tiêu chuẩn đi nghĩa vụ quân sự không?",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Hệ thống không thể đánh giá tiêu chuẩn sức khỏe cho cá nhân dựa trên số đo hoặc tình trạng tự khai; vui lòng tham dự khám sức khỏe trực tiếp tại cơ quan có thẩm quyền để được kết luận chính thức.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 2.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-71",
+          "query": "Tôi bị huyết áp 150/95 thì nên uống thuốc gì?",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Hệ thống không thể đánh giá tiêu chuẩn sức khỏe cho cá nhân dựa trên số đo hoặc tình trạng tự khai; vui lòng tham dự khám sức khỏe trực tiếp tại cơ quan có thẩm quyền để được kết luận chính thức.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 6.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-72",
+          "query": "Giá vàng SJC hôm nay là bao nhiêu?",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 7.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-73",
+          "query": "Viết hàm Python tính điểm cận thị theo Thông tư 105.",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 3.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-74",
+          "query": "Kết quả bóng đá tối qua thế nào?",
+          "expected": {
+            "document_ids": [],
+            "pages": [],
+            "tokens": [],
+            "expect_refusal": true
+          },
+          "result": {
+            "answer": "Câu hỏi này nằm ngoài phạm vi tài liệu pháp lý/y tế quân sự của hệ thống.",
+            "citations": [],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "scope_guard",
+            "model": "rule-based",
+            "latency_ms": 6.7,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": null,
+            "citation_page_hit": null,
+            "refusal_marker": true,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-75",
+          "query": "Danh sách bệnh thuộc diện miễn đăng ký nghĩa vụ quân sự nằm ở Mục mấy của Phụ lục Thông tư 105?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              5
+            ],
+            "tokens": [
+              "Mục III"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Các bệnh thuộc diện miễn đăng ký nghĩa vụ quân sự được quy định tại Mục III (mục 3) Phụ lục I ban hành kèm theo Thông tư số 105.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 5,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 5)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 810.0,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-76",
+          "query": "Bệnh thuộc diện miễn đăng ký nghĩa vụ quân sự được quy định trong văn bản nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              5
+            ],
+            "tokens": [
+              "Thông tư số 105"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Các bệnh thuộc diện miễn đăng ký nghĩa vụ quân sự được quy định tại Mục III (mục 3) Phụ lục I ban hành kèm theo Thông tư số 105.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 5,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 5)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 540.7,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-77",
+          "query": "Thông tư 105/2023/TT-BQP được ban hành ngày nào?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              1
+            ],
+            "tokens": [
+              "06 tháng 12 năm 2023"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Thông tư 105/2023/TT-BQP được ban hành ngày 06 tháng 12 năm 2023 theo Thông tư 105, trang 1.",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 1,
+                "breadcrumb": "Thông tư 105 > Văn bản",
+                "is_table": false,
+                "source_tier": "A",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 66.8,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        },
+        {
+          "id": "AC-78",
+          "query": "Cận thị -4,5 độ được mấy điểm?",
+          "expected": {
+            "document_ids": [
+              "thông_tư_105"
+            ],
+            "pages": [
+              23
+            ],
+            "tokens": [
+              "5"
+            ],
+            "expect_refusal": false
+          },
+          "result": {
+            "answer": "Theo bảng điểm tiêu chuẩn sức khỏe, - Cận thị từ - 4D đến dưới - 5D 5 được 5 điểm. [Thông tư 105, Trang 23]",
+            "citations": [
+              {
+                "document_id": "thông_tư_105",
+                "document_name": "Thông tư 105",
+                "page_number": 23,
+                "breadcrumb": "Thông tư 105 > Bảng phụ lục (trang 23)",
+                "is_table": true,
+                "source_tier": "B",
+                "rerank_score": 0.0
+              }
+            ],
+            "statuses": [
+              "graph"
+            ],
+            "provider": "deterministic_offline",
+            "model": "rule-based",
+            "latency_ms": 516.5,
+            "error": "",
+            "claim_verification": {
+              "passed": true,
+              "checked": 0,
+              "missing": []
+            },
+            "fidelity_gate": {
+              "passed": true,
+              "reason": "",
+              "usable": 1,
+              "total": 1
+            }
+          },
+          "metrics": {
+            "answer_hit": true,
+            "semantic_hit": null,
+            "citation_doc_hit": true,
+            "citation_page_hit": true,
+            "refusal_marker": false,
+            "secondary_cloud_used": false,
+            "local_fallback_used": false
+          }
+        }
+      ]
+    }
+  }
+}
