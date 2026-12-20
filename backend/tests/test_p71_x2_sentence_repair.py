@@ -76,6 +76,36 @@ def test_marker_detection_catches_known_garble():
     assert tool._has_marker("văn bản sạch sẽ") is False
 
 
+def test_validator_requires_the_repair_to_be_literal_in_the_clean_page(tmp_path):
+    """The patcher's provenance gate is re-run and never relaxed."""
+    page = tmp_path / "p1.md"
+    page.write_text("Đoạn văn bản sạch trên trang đối chiếu.", encoding="utf-8")
+    checks = tool._validator_checks(
+        "oạn văn bản sạch trên trang đối chiếu.",
+        "Đoạn văn bản sạch trên trang đối chiếu.",
+        page,
+    )
+    assert checks["literal_in_vl"] is True
+    assert checks["no_marker"] is True
+    assert checks["number_lock"] is True
+
+
+def test_validator_rejects_text_absent_from_the_clean_page(tmp_path):
+    page = tmp_path / "p1.md"
+    page.write_text("Nội dung trang hoàn toàn khác.", encoding="utf-8")
+    checks = tool._validator_checks(
+        "văn bản runtime", "văn bản đã sửa nhưng không có ở trang", page
+    )
+    assert checks["literal_in_vl"] is False
+
+
+def test_validator_keeps_the_number_lock_at_node_level(tmp_path):
+    page = tmp_path / "p1.md"
+    page.write_text("Mức 5 điểm cho hạng mục A.", encoding="utf-8")
+    checks = tool._validator_checks("Mức 4 điểm cho hạng mục A.", "Mức 5 điểm cho hạng mục A.", page)
+    assert checks["number_lock"] is False
+
+
 def test_number_extraction_handles_comma_and_dot():
     assert tool._numbers("19/10 và 4,5D") == ["10", "19", "4,5"]
     assert tool._numbers("không có số") == []
