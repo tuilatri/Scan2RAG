@@ -81,6 +81,17 @@ class Server:
         child_env = os.environ.copy()
         child_env.update(env_values)
         child_env["PREFER_LOCAL"] = "true" if prefer_local else "false"
+        # A benchmark must not be throttled by the production per-IP limiter.
+        # Deterministic rule answers made the 78 questions finish inside a
+        # single 60 s window and the run died on HTTP 429 (measured 2026-12-20,
+        # KNOWN_TRAPS 111). This must OVERRIDE the value coming from .env
+        # (which sets 60) - setdefault would not, and that is what made the
+        # first fix look ineffective. The product default and its dedicated
+        # tests (backend/tests/test_security.py) are untouched; set
+        # SCAN2RAG_BENCH_RATE_LIMIT_QUERY_PER_MIN to pin a different value.
+        child_env["RATE_LIMIT_QUERY_PER_MIN"] = os.getenv(
+            "SCAN2RAG_BENCH_RATE_LIMIT_QUERY_PER_MIN", "1000"
+        )
         command = [
             str(PYTHON),
             "-m",

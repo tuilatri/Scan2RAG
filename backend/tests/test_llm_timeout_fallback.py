@@ -50,7 +50,11 @@ OFFLINE_RESULT = {
     "fallback_reason": "local_timeout",
 }
 
-QUERY = "Cận thị -4,5D đến dưới -5,5D mấy điểm?"
+# Deliberately NOT a diopter-band question: since 2026-12-20 the deterministic
+# diopter rule answers those before the LLM is ever called, which would stop
+# these tests from exercising the timeout policy they exist for. This query is
+# answered by the model in every acceptance run (provider lm_studio_local).
+QUERY = "Thông tư 106 sửa đổi Điều 7 về tiêu chuẩn sức khỏe như thế nào?"
 
 
 def _timeout_error() -> APITimeoutError:

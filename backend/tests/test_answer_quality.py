@@ -31,7 +31,9 @@ def _service(chunks, answers):
 
 def test_refusal_with_evidence_is_regenerated_once():
     service, router = _service([CHUNK], [REFUSAL, "Cận thị -3D đến -4D: 4 điểm [TT105, Trang 23]"])
-    result = service.answer_query("Cận thị -4,5D đến dưới -5,5D mấy điểm?")
+    # Not a diopter-band question: the deterministic diopter rule answers those
+    # before the LLM is called, which would leave this test with 0 calls.
+    result = service.answer_query("Thông tư 106 sửa đổi Điều 7 về tiêu chuẩn sức khỏe như thế nào?")
     assert REFUSAL not in result["answer"]
     assert router.generate.call_count == 2
     assert "giá trị cụ thể" in router.generate.call_args_list[1].kwargs["prompt"]
