@@ -1,0 +1,34 @@
+{
+  "ruling_id": "P71.X2-expansion",
+  "decision": "approve_per_document_expansion",
+  "summary": "Expand the sentence-level garble repair beyond the Thông tư 68 pilot to the remaining 667 eligible nodes, one document at a time (smallest first: Hướng dẫn Cục quân y 2, Thông tư 106 131, Thông tư 105 254, Thông tư 88 280). Each document is its own measured cycle: snapshot, build+validate lots, sign, apply, rebuild, shadow, acceptance 3 runs - and a failing cycle rolls that document back without touching the others.",
+  "owner_decision": "Owner turn 2026-12-20 granted full authority over everything except .env/secrets and approved continuing ('bạn tiếp tục đi') after the pilot was reported as PASS.",
+  "decided_by": "agent, under owner-delegated authority (recorded for review)",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-20T09:54:32+00:00",
+  "preconditions_already_met": [
+    "Pilot on Thông tư 68 measured PASS (PR #86): 4 lots / 20 nodes / 80 findings, 0 validate_lot refusals, shadow 1 context change with no metric_breaking, acceptance 3 runs PASS with bounded 2/2 and refusal 10/78 (one better than the 11/78 baseline).",
+    "Eligibility re-verified through the patcher's own provenance gate: 781 sentence-repairable nodes narrowed to 687 eligible (94 refused because the repaired text is not a literal substring of the clean page - that gate is never relaxed).",
+    "Per-sentence locks unchanged: identical number multiset, no garble marker in the clean text, folded similarity >= 0.55, runtime sentence complete, clean sentence not dramatically longer.",
+    "Tier D (medical point tables) excluded by construction; mid-node fragments and number_mismatch sentences are never auto-repaired."
+  ],
+  "conditions": [
+    "One document per cycle, smallest first; never mix documents in one measured cycle.",
+    "Take a dedicated byte-exact snapshot before each document; a failing cycle restores only that snapshot.",
+    "Every lot must pass patch_p69_text_nodes.validate_lot before it is written, and the manifest signature fields are filled only after the ruling is recorded.",
+    "Rebuild BM25, re-ingest Qdrant and rebuild critical-rule anchors for every cycle; verify the point count.",
+    "Shadow gate must show no metric_breaking; a metric_breaking attributable to a lot triggers surgical rollback of that lot.",
+    "Acceptance gate 3 runs against b13146_post_diopter_rule_acceptance1.json is the referee; a semantically wrong answer is never excepted whatever the budget says (lesson of the TT88 batch).",
+    "Stop the expansion immediately on any unexplained regression and report instead of continuing."
+  ],
+  "scope": {
+    "documents": [
+      {"document_id": "hướng_dẫn_cục_quân_y", "eligible_nodes": 2},
+      {"document_id": "thông_tư_106", "eligible_nodes": 131},
+      {"document_id": "thông_tư_105", "eligible_nodes": 254},
+      {"document_id": "thông_tư_88", "eligible_nodes": 280}
+    ],
+    "risk_class": "G2",
+    "manifests": "data/exports/analysis/p71_x2_manifest_<doc>.json (drafts, signed only after this ruling is recorded)"
+  }
+}
