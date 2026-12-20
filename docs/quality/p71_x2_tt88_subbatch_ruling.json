@@ -1,0 +1,36 @@
+{
+  "ruling_id": "P71.X2-TT88-subbatch",
+  "decision": "split_tt88_into_measured_sub_batches",
+  "summary": "Thông tư 88 has 280 eligible nodes. Instead of exceeding the signed bounded budget a third time, the document is split into ~70-node sub-batches (this ruling covers sub-batch 1: 14 lots / 70 nodes). Each sub-batch is its own measured cycle followed by a baseline promotion, so every cycle is scored against the state that was just accepted and the signed limit of 2 changed questions stays untouched.",
+  "owner_decision": "Owner turn 2026-12-20 granted full authority over everything except .env/secrets and approved continuing ('bạn tiếp tục đi') after the agent recommended option (a): split the remaining document into sub-batches with a baseline promotion between them.",
+  "decided_by": "agent, under owner-delegated authority",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-20T16:02:58+00:00",
+  "rationale": [
+    "Two consecutive X2 cycles exceeded the bounded limit of 2 while every protected metric stayed green or improved (TT106: 5 bounded, TT105: 3 bounded with citation_doc_hit back to 68/68 and AC-39 fixed).",
+    "The limit was calibrated for single-document token-level batches; a 131-254 node sentence-level repair legitimately moves wording references, so a third exceedance would weaken the criterion without adding information.",
+    "Sub-batching keeps the criterion meaningful: each cycle is measured against the reference promoted after the previous one, so the budget still catches genuine regressions.",
+    "scripts/build_p71_x2_sentence_lots.py gained --offset/--max-entries so a document can be walked deterministically (entries are sorted by document, page, node id)."
+  ],
+  "scope": {
+    "document_id": "thông_tư_88",
+    "eligible_nodes_total": 280,
+    "sub_batch": 1,
+    "sub_batch_size": 70,
+    "lots": 14,
+    "entries": 70,
+    "risk_class": "G2",
+    "manifest": "data/exports/analysis/p71_x2_manifest_tt88_sub1.json",
+    "remaining_sub_batches": "offsets 70, 140, 210 (210 nodes left after this one)"
+  },
+  "conditions": [
+    "Snapshot before the sub-batch (data/_backup/p71_pre_x2tt88sub1_20261220_160258/); a failing sub-batch restores only that snapshot.",
+    "0 validate_lot refusals required before writing (measured: 0).",
+    "Rebuild BM25, re-ingest Qdrant, rebuild critical-rule anchors, verify the point count.",
+    "Shadow gate must show no metric_breaking; a metric_breaking attributable to a lot triggers surgical rollback of that lot.",
+    "Acceptance gate 3 runs against b13146_post_x2tt105_acceptance1.json is the referee; the bounded budget is 0/2 for this sub-batch.",
+    "On PASS, promote the baseline before the next sub-batch; on FAIL, roll back and stop.",
+    "A semantically wrong answer is never accepted, whatever the budget says (lesson of the TT88 G1 batch)."
+  ],
+  "budget_unchanged": "max_changed_questions (2) and max_citation_delta_per_question (2) are NOT edited."
+}
