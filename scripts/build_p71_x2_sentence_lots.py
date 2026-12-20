@@ -167,11 +167,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-report", type=Path, default=None)
     parser.add_argument("--lot-size", type=int, default=MAX_LOT_SIZE)
     parser.add_argument("--document", default=None, help="restrict to one document (pilot)")
+    parser.add_argument(
+        "--max-entries",
+        type=int,
+        default=None,
+        help=(
+            "cap the number of nodes in this manifest so a large document is measured in "
+            "sub-batches (entries are sorted by document, page, node id, so successive "
+            "runs with --offset walk the document deterministically)"
+        ),
+    )
+    parser.add_argument("--offset", type=int, default=0, help="skip the first N eligible nodes")
     args = parser.parse_args(argv)
 
     analysis = json.loads(args.analysis.read_text(encoding="utf-8"))
     audit = json.loads(args.audit.read_text(encoding="utf-8"))
     entries, skipped = build_entries(analysis, audit, args.document)
+    if args.offset:
+        entries = entries[args.offset :]
+    if args.max_entries is not None:
+        entries = entries[: args.max_entries]
     lots = group_lots(entries, args.lot_size)
 
     # Prove the lots against the patcher's real gates before writing anything.
@@ -202,6 +217,8 @@ def main(argv: list[str] | None = None) -> int:
             "eligible_after_validator": analysis.get("eligible_after_validator"),
             "lot_size": args.lot_size,
             "document_filter": args.document,
+            "offset": args.offset,
+            "max_entries": args.max_entries,
         },
         "lots": lots,
         "owner_ruling": None,
