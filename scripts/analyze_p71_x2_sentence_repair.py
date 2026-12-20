@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import audit_garble_scope as audit  # noqa: E402
+import patch_p69_text_nodes as patcher  # noqa: E402
 
 EVIDENCE_ROOT = audit.EVIDENCE_ROOT
 MARKERS = tuple(audit.GARBLE_MARKERS)
@@ -135,6 +136,22 @@ def classify_sentence(
         # it, so borrowing it would duplicate the neighbouring node's text.
         return {**best, "status": "fragment_would_duplicate"}
     return {**best, "status": "aligned"}
+
+
+def _validator_checks(old_content: str, new_content: str, vl_path: Path) -> dict[str, bool]:
+    """Re-run the gates ``patch_p69_text_nodes.validate_lot`` would apply.
+
+    The provenance gate is the decisive one: ``new_content`` must be a literal
+    substring of the clean page, otherwise the patcher refuses the lot. It is
+    never relaxed here - a node that fails it stays unpatched.
+    """
+    vl_text = vl_path.read_text(encoding="utf-8") if vl_path.is_file() else ""
+    return {
+        "no_marker": not patcher.garble_hits(new_content),
+        "number_lock": patcher.number_multiset(new_content) == patcher.number_multiset(old_content),
+        "literal_in_vl": bool(vl_text)
+        and patcher.squeeze(patcher.fold(new_content)) in patcher.squeeze(patcher.fold(vl_text)),
+    }
 
 
 def analyse(audit_path: Path, min_similarity: float) -> dict[str, Any]:
@@ -234,8 +251,25 @@ def analyse(audit_path: Path, min_similarity: float) -> dict[str, Any]:
             row["status"] = "blocked"
         row["sentence_statuses"] = statuses
         row["counts"] = dict(counts)
-        row["proposal_preview"] = " ".join(proposal)[:400]
+        new_content = " ".join(proposal)
+        row["new_content"] = new_content
+        row["proposal_preview"] = new_content[:400]
+        row["validator"] = _validator_checks(content, new_content, path)
         node_rows.append(row)
+
+    eligible = [
+        row
+        for row in node_rows
+        if row["status"] == "repairable_all_sentences"
+        and all((row.get("validator") or {}).values())
+    ]
+    validator_failures: collections.Counter = collections.Counter()
+    for row in node_rows:
+        if row["status"] != "repairable_all_sentences":
+            continue
+        for check, passed in (row.get("validator") or {}).items():
+            if not passed:
+                validator_failures[check] += 1
 
     status_counts = collections.Counter(row["status"] for row in node_rows)
     by_doc: dict[str, collections.Counter] = {}
@@ -252,6 +286,12 @@ def analyse(audit_path: Path, min_similarity: float) -> dict[str, Any]:
         "node_status_counts": dict(status_counts),
         "sentence_status_counts": dict(sentence_status_counts),
         "by_document": {doc: dict(counter) for doc, counter in sorted(by_doc.items())},
+        "eligible_after_validator": len(eligible),
+        "validator_failures": dict(validator_failures),
+        "eligible_by_document": dict(
+            collections.Counter(row["document_id"] for row in eligible)
+        ),
+        "eligible_node_ids": [str(row["node_id"]) for row in eligible],
         "nodes": node_rows,
     }
 
@@ -274,7 +314,22 @@ def build_markdown(result: dict[str, Any], samples: int) -> str:
     for status, count in sorted(result["sentence_status_counts"].items(), key=lambda kv: -kv[1]):
         lines.append(f"| `{status}` | {count} |")
 
-    eligible = [n for n in result["nodes"] if n["status"] == "repairable_all_sentences"]
+    lines += [
+        "",
+        "## After re-running the patcher's own gates",
+        "",
+        f"- nodes eligible for `patch_p69_text_nodes.py` (all validator locks pass): "
+        f"**{result.get('eligible_after_validator', 0)}**",
+        f"- validator failures among sentence-repairable nodes: "
+        f"{result.get('validator_failures')}",
+        f"- eligible by document: {result.get('eligible_by_document')}",
+        "",
+    ]
+    eligible = [
+        n
+        for n in result["nodes"]
+        if n["status"] == "repairable_all_sentences" and all((n.get("validator") or {}).values())
+    ]
     lines += [
         "",
         f"## Sample of {min(samples, len(eligible))} repairable nodes",
