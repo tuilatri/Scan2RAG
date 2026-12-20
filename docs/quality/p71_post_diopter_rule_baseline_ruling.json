@@ -1,0 +1,23 @@
+{
+  "ruling_id": "P71-post-diopter-rule-baseline",
+  "decision": "promote_post_diopter_rule_baseline",
+  "summary": "The acceptance reference moves from b13146_tt105patched_acceptance1.json to b13146_post_diopter_rule_acceptance1.json, captured on main (PR #83 merged) with the diopter-band score rule in place. The previous reference was recorded before that rule existed, so its bounded budget was already consumed by the two questions the rule answers deterministically (AC-03, AC-78 = 2/2); the next batch (TT68, P71.D4) must be measured against the current accepted state with a fresh budget instead. Backend pin (llama.cpp b13146) and all signed budget numbers are unchanged; the previous baseline stays in the index as archived history.",
+  "owner_decision": "Owner turn 2026-12-20 granted full authority over everything except .env/secrets, then approved continuing ('bạn tiếp tục đi'). Same measured promotion pattern as the b13146, post-TT106, post-TT88 and post-TT105 promotions.",
+  "decided_by": "agent, under owner-delegated authority",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-20T05:41:32+00:00",
+  "evidence": [
+    "Gate 3 runs on merged main (commit 6e2d27d): verdict PASS, all runs agree, providers include lm_studio_local, .env restored byte-exact, corpus guard unchanged.",
+    "The three runs are byte-identical in answers, citations and metrics (acceptance_diff run1 vs run2/run3: all_diffs_empty=true).",
+    "Metrics: answer_hit 78/78, semantic_hit 29/29, citation_doc_hit 67/68 (AC-39 covered by the standing known-drift exception), citation_page_hit 43/43, refusal_marker 11/78, secondary_cloud_count 0, local_fallback_count 0 (avg latency 1089.1 ms on run 1).",
+    "Bounded against the previous reference is exactly the diopter-band rule's two questions (AC-03, AC-78), which were accepted in PR #83 with the frozen expectations matching (TT105 p23, tokens 6/5) - they belong in the reference now, not in a per-batch budget.",
+    "Corpus unchanged by the promotion itself; the pre-TT68 snapshot data/_backup/p71_pre_tt68_20261220_054132/ was taken immediately before signing the TT68 lots."
+  ],
+  "baseline": {
+    "file": "docs/quality/acceptance_baselines/b13146_post_diopter_rule_acceptance1.json",
+    "sha256": "F6CB577D622518FE1665F6088B72F7CA6070EA24632D38242409856404864203",
+    "bytes": 153261,
+    "supersedes_as_active": "docs/quality/acceptance_baselines/b13146_tt105patched_acceptance1.json (kept in index as archived)"
+  },
+  "scope": "Only the active baseline reference changes. Budget numbers (2/2), protected metrics, the empty forbidden list and the AC-39 known-drift exception are unchanged. The TT68 batch still needs its own ruling (P71.D4) recorded in the manifest before any lot is applied."
+}

@@ -1,8 +1,36 @@
 {
-  "generated_at": "2026-12-20T12:05:00+00:00",
+  "generated_at": "2026-12-20T05:41:32+00:00",
   "description": "Frozen acceptance baselines used by scripts/p71_acceptance_gate.py. The sha256 of every file is checked before a run; a mismatch aborts the gate. active_baseline names the reference the gate diffs against; superseded files stay as archived history.",
-  "active_baseline": "b13146_tt105patched_acceptance1.json",
+  "active_baseline": "b13146_post_diopter_rule_acceptance1.json",
   "files": {
+    "b13146_post_diopter_rule_acceptance1.json": {
+      "sha256": "F6CB577D622518FE1665F6088B72F7CA6070EA24632D38242409856404864203",
+      "questions": 78,
+      "mode": "local",
+      "source": "Operating point of merged main (PR #83, commit 6e2d27d) with the diopter-band score rule in place (owner-delegated ruling docs/quality/p71_post_diopter_rule_baseline_ruling.json): acceptance run 1 of 3, pinned standalone llama.cpp b13146 (--reasoning off, ctx 8192, port 1235); all 3 runs byte-identical in answers/citations/metrics",
+      "backend_pin": {
+        "engine": "llama.cpp standalone b13146 (1.1.1-dev, commit ade310008)",
+        "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
+        "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
+        "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+      },
+      "summary": {
+        "answer_hit": "78/78",
+        "semantic_hit": "29/29",
+        "citation_doc_hit": "67/68",
+        "citation_page_hit": "43/43",
+        "refusal_marker": "11/78",
+        "secondary_cloud_count": 0,
+        "local_fallback_count": 0,
+        "avg_latency_ms": 1089.1,
+        "providers": [
+          "deterministic_offline",
+          "lm_studio_local",
+          "scope_guard"
+        ]
+      }
+    },
     "b13146_tt105patched_acceptance1.json": {
       "sha256": "46DB856914E7EC5739BA5668A43396B7843F19E6C5337ED7DCB40C65FDE19718",
       "questions": 78,
