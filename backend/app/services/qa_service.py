@@ -68,6 +68,7 @@ from app.grounding.context_packer import (
     pack_compact_context,
     pack_context,
 )
+from app.grounding.diopter_bands import answer_diopter_band
 from app.grounding.medical_rows import find_medical_row  # kept for narrow fallback
 from app.grounding.row_index import display_condition, find_canonical_row
 from app.grounding.text_format import to_plain_text
@@ -1034,6 +1035,13 @@ class GroundedQAService:
             if lines and first is not None:
                 return to_plain_text("\n".join(lines)), first[0], first[1], first[2]
         row = find_canonical_row(query)
+        if row is None:
+            # A concrete diopter value ("-4,5D") matches none of the range
+            # labels in the canonical table; answer from the band that holds it
+            # instead of letting the model invent a score and a citation.
+            band_answer = answer_diopter_band(query)
+            if band_answer is not None:
+                return band_answer
         if row is not None:
             score = int(float(row["value"]))
             condition = display_condition(str(row["condition"]))

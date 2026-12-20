@@ -347,6 +347,28 @@ def main(argv: list[str] | None = None) -> int:
         )
         result["summary"] = summary
 
+    # Measurement-integrity guard: when the local model is unreachable every
+    # LLM-path question silently degrades to the offline refusal template, so a
+    # run can look "complete" while measuring the fallback path instead of the
+    # product (measured 2026-12-20: llama-server had died mid-session, 14
+    # questions flipped to refusal and the providers list lost lm_studio_local).
+    # Fail loudly instead of reporting a meaningless verdict.
+    providers_seen: set[str] = set()
+    for result in report["runs"]:
+        providers_seen.update((result.get("summary") or {}).get("providers") or [])
+    report["providers_seen"] = sorted(providers_seen)
+    if report["runs"] and "lm_studio_local" not in providers_seen:
+        report["violations"].append(
+            {
+                "kind": "local_model_unavailable",
+                "detail": (
+                    "no run reported provider lm_studio_local - the local model was "
+                    "unreachable, so this gate measured the offline fallback path"
+                ),
+                "providers_seen": sorted(providers_seen),
+            }
+        )
+
     report["all_runs_agree"] = len(set(verdicts)) <= 1
     if len(verdicts) > 1 and not report["all_runs_agree"]:
         report["violations"].append(

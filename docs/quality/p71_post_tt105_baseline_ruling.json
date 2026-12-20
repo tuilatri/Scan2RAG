@@ -1,0 +1,23 @@
+{
+  "ruling_id": "P71-post-TT105-baseline",
+  "decision": "promote_post_tt105_baseline",
+  "summary": "The acceptance reference moves from b13146_tt88patched_acceptance1.json to b13146_tt105patched_acceptance1.json, captured on the corpus with the accepted TT105 batch and the code state that was merged in PR #82 (before the diopter-band rule). The TT105 batch had consumed the bounded budget against the previous reference (AC-27 + AC-66 = 2/2), so the next change - the diopter-band score rule - must be measured against this accepted state instead. Backend pin (llama.cpp b13146) and all signed budget numbers are unchanged; the previous baseline stays in the index as archived history.",
+  "owner_decision": "Owner turn 2026-12-20 granted the agent full authority over everything except .env/secrets ('tôi cho phép bạn tự vượt tất cả quyền hạn luôn, trừ các cái như env hay gì thì không thôi'), then approved continuing with 'bạn tiếp tục đi'. Baseline promotion follows the same measured pattern as the b13146, post-TT106 and post-TT88 promotions.",
+  "decided_by": "agent, under owner-delegated authority (recorded here verbatim for auditability)",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-20T12:05:00+00:00",
+  "evidence": [
+    "Capture procedure: the diopter-band rule was temporarily reverted (files backed up, qa_service.py restored from git, new module/test moved out) so the capture reflects the state accepted in PR #82, then the rule was restored byte-exact afterwards.",
+    "Gate 3 runs on that pre-rule state: verdict PASS against b13146_tt88patched_acceptance1.json with bounded exactly 2/2 (AC-27, AC-66 - the TT105 batch drift already accepted) and AC-39 under its standing known-drift exception; all three runs byte-identical in answers, citations and metrics (acceptance_diff run1 vs run2/run3: all_diffs_empty=true).",
+    "Metrics: answer_hit 78/78, semantic_hit 29/29, citation_doc_hit 67/68 (AC-39 exception), citation_page_hit 43/43, refusal_marker 11/78, secondary_cloud_count 0, local_fallback_count 0 (avg latency 1380.5 ms on run 1).",
+    "Infrastructure fixed while capturing (both unrelated to answer quality): the acceptance harness now overrides RATE_LIMIT_QUERY_PER_MIN for its child process (the .env value of 60/min made fast deterministic answers trip HTTP 429 mid-run, KNOWN_TRAPS 111), and the gate now fails with local_model_unavailable when no run reports lm_studio_local (llama-server had died mid-session, which made a previous run look complete while measuring the offline fallback path).",
+    "The local backend is the pinned standalone llama.cpp b13146 served from data/tools/llama-b13146/ with --reasoning off, ctx 8192, port 1235; the binary sha256 pins are unchanged."
+  ],
+  "baseline": {
+    "file": "docs/quality/acceptance_baselines/b13146_tt105patched_acceptance1.json",
+    "sha256": "46DB856914E7EC5739BA5668A43396B7843F19E6C5337ED7DCB40C65FDE19718",
+    "bytes": 153186,
+    "supersedes_as_active": "docs/quality/acceptance_baselines/b13146_tt88patched_acceptance1.json (kept in index as archived)"
+  },
+  "scope": "Only the active baseline reference changes. Budget numbers (2/2), protected metrics, the forbidden list (empty since the TT106 batch ruling) and the AC-39 known-drift exception are unchanged. The corpus, index and acceptance_questions.json are untouched by the promotion itself. The diopter-band rule that this baseline is measured against is evaluated separately and must land within 2/2 bounded questions."
+}
