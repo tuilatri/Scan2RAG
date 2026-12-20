@@ -1,0 +1,24 @@
+{
+  "ruling_id": "P71.D4",
+  "decision": "approve_tt68_batch",
+  "summary": "Approve signing and applying the TT68 garble lots (22 lots, 108 entries) as the last document batch of the P71 confirmed-garble scope, measured against the post-diopter-rule baseline.",
+  "owner_decision": "Owner turn 2026-12-20 granted full authority over everything except .env/secrets and approved continuing with the recommended next step (TT68 batch) via 'bạn tiếp tục đi'. The agent records this ruling on the owner's behalf and flags it for review.",
+  "decided_by": "agent, under owner-delegated authority (recorded for review)",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-20T05:41:32+00:00",
+  "scope": {
+    "document_id": "thông_tư_68",
+    "lots": 22,
+    "entries": 108,
+    "composition": "12 mixed A+B lots, 10 pure tier-B lots; tier D (medical point tables) excluded by construction",
+    "manifest": "docs/quality/p71_garble_patch_manifest.json",
+    "note": "Last of the three pending documents after TT106 (P71.D1), TT88 tier A (P71.D2) and TT105 (P71.D3)."
+  },
+  "conditions": [
+    "Patch via scripts/patch_p69_text_nodes.py --batch thông_tư_68 --apply (signed lots only; number-lock and marker-lock enforced by the tool).",
+    "Rebuild BM25, re-ingest Qdrant and rebuild critical-rule anchors; verify the point count against the chunk count produced by the same chunker.",
+    "Shadow gate must show no metric_breaking (rule-answer) change; a metric_breaking attributable to a lot triggers surgical rollback of that lot and re-measurement.",
+    "Acceptance gate 3 runs against b13146_post_diopter_rule_acceptance1.json under docs/quality/p71_acceptance_budget.json is the referee; bounded budget starts fresh at 0/2 for this batch.",
+    "Byte-exact rollback for this batch uses data/_backup/p71_pre_tt68_20261220_054132/ (not the earlier snapshots)."
+  ]
+}
