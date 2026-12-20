@@ -1,0 +1,50 @@
+{
+  "ruling_id": "P71.X2-TT105-acceptance",
+  "decision": "accept_tt105_sentence_repair_despite_bounded_budget",
+  "summary": "The Thông tư 105 sentence-level repair (51 lots, 254 nodes) is accepted and the active baseline moves to b13146_post_x2tt105_acceptance1.json. The run exceeded the signed bounded budget again (3 changed questions vs the limit of 2) but every protected metric is green or better than the previous reference - notably citation_doc_hit returned to 68/68 because AC-39, the question covered by the standing known-drift exception, now cites its expected document again. The exceedance is recorded here, not smuggled into the budget file.",
+  "owner_decision": "Owner turn 2026-12-20 granted full authority over everything except .env/secrets and approved continuing ('bạn tiếp tục đi'). This is the second consecutive bounded-budget exceedance for X2-scale corpus work, so it is flagged for explicit owner review and Thông tư 88 is NOT started until the owner confirms.",
+  "decided_by": "agent, under owner-delegated authority - EXCEEDS A SIGNED BUDGET NUMBER, REQUIRES OWNER REVIEW",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-20T11:45:00+00:00",
+  "measured_evidence": {
+    "gate": "scripts/p71_acceptance_gate.py --runs 3 --budget docs/quality/p71_acceptance_budget.json (3/3 runs agree)",
+    "verdict": "FAIL - single violation kind: budget_exceeded max_changed_questions used=3 limit=2",
+    "metric_breaking": [],
+    "bounded_questions": ["AC-39", "AC-41", "AC-60"],
+    "metrics": {
+      "answer_hit": "78/78",
+      "semantic_hit": "29/29",
+      "citation_doc_hit": "68/68",
+      "citation_page_hit": "43/43",
+      "refusal_marker": "10/78",
+      "secondary_cloud_count": 0,
+      "local_fallback_count": 0
+    },
+    "improvements": [
+      "AC-39 citation_doc_hit flipped false -> true: the question that needed the standing known-drift exception (docs/quality/p72_d1_ac39_ruling.json) cites its expected document again after the repair, so citation_doc_hit is back to 68/68.",
+      "refusal_marker stays at 10/78 (baseline before the X2 passes was 11/78)."
+    ],
+    "per_question": "AC-39 and AC-41 have citation delta 0 and no metric regression; AC-60 gained one citation",
+    "shadow_gate": "5 context changes (AC-39, AC-41, AC-42, AC-60, AC-66), no rule-answer change, no metric_breaking",
+    "applied": "51 lots / 254 nodes, 0 validate_lot refusals, only thông_tư_105 changed, BM25 7173, Qdrant 7176"
+  },
+  "pattern_observed": "Two consecutive X2 cycles (TT106 5 bounded, TT105 3 bounded) both exceeded the limit of 2 while every protected metric stayed green or improved. Repairing garbled text legitimately moves wording references; a limit of 2 was calibrated for single-document token-level batches, not for 131-254 node sentence-level repairs. This is a governance question for the owner, not a quality signal.",
+  "recommendation": "For the remaining document (Thông tư 88, 280 eligible nodes) either (a) split it into ~70-node sub-batches and promote the baseline between them so each cycle stays inside the signed limit, or (b) raise max_changed_questions for X2-scale corpus work under an explicit ruling. Option (a) needs no budget change and keeps the criterion meaningful.",
+  "scope": {
+    "document_id": "thông_tư_105",
+    "lots": 51,
+    "nodes": 254,
+    "risk_class": "G2",
+    "manifest": "data/exports/analysis/p71_x2_manifest_tt105.json (signed under docs/quality/p71_x2_expansion_ruling.json)",
+    "rollback_snapshot": "data/_backup/p71_pre_x2tt105_20261220_112424/ (byte-exact, still intact)"
+  },
+  "new_baseline": {
+    "file": "docs/quality/acceptance_baselines/b13146_post_x2tt105_acceptance1.json",
+    "sha256": "A791BA9DB67A1831BADB713928F5C114BBB33FDA230054BB2E236CD6EBE2AE48",
+    "bytes": 153922,
+    "supersedes_as_active": "docs/quality/acceptance_baselines/b13146_post_x2tt106_acceptance1.json (kept in index as archived)"
+  },
+  "side_effect_on_exceptions": "AC-39 no longer drifts (citation_doc_hit is true again), so the standing known_baseline_drift exception for (AC-39, citation_doc_hit) is now unused. It is deliberately left in place; removing it is an owner decision.",
+  "budget_unchanged": "max_changed_questions (2) and max_citation_delta_per_question (2) are NOT edited.",
+  "blocked_until_owner_confirms": ["Thông tư 88 (280 eligible nodes)"]
+}

@@ -362,18 +362,18 @@ def test_repo_baseline_is_the_pinned_b13146_reference():
     baseline_dir = REPO_ROOT / "docs" / "quality" / "acceptance_baselines"
     index = json.loads((baseline_dir / "index.json").read_text(encoding="utf-8"))
     payload = json.loads(BUDGET_FILE.read_text(encoding="utf-8"))
-    assert index["active_baseline"] == "b13146_post_x2tt106_acceptance1.json"
-    assert payload["baseline_ref"].endswith("/b13146_post_x2tt106_acceptance1.json")
-    entry = index["files"]["b13146_post_x2tt106_acceptance1.json"]
+    assert index["active_baseline"] == "b13146_post_x2tt105_acceptance1.json"
+    assert payload["baseline_ref"].endswith("/b13146_post_x2tt105_acceptance1.json")
+    entry = index["files"]["b13146_post_x2tt105_acceptance1.json"]
     actual = hashlib.sha256(
-        (baseline_dir / "b13146_post_x2tt106_acceptance1.json").read_bytes()
+        (baseline_dir / "b13146_post_x2tt105_acceptance1.json").read_bytes()
     ).hexdigest().upper()
     assert actual == entry["sha256"]
     assert "b13146" in entry["backend_pin"]["engine"]
     assert entry["summary"]["answer_hit"] == "78/78"
-    # 67/68, not 68/68: this capture is the reference for the AC-39 citation
-    # behaviour covered by the standing known-drift exception.
-    assert entry["summary"]["citation_doc_hit"] == "67/68"
+    # 68/68 again: the TT105 sentence repair restored AC-39's expected citation
+    # (it had drifted to 67/68 and needed the standing known-drift exception).
+    assert entry["summary"]["citation_doc_hit"] == "68/68"
 
 
 def test_gate_selects_the_active_baseline_not_the_first_file(tmp_path):

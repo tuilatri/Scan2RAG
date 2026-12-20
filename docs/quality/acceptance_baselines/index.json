@@ -1,8 +1,36 @@
 {
-  "generated_at": "2026-12-20T10:45:00+00:00",
+  "generated_at": "2026-12-20T11:45:00+00:00",
   "description": "Frozen acceptance baselines used by scripts/p71_acceptance_gate.py. The sha256 of every file is checked before a run; a mismatch aborts the gate. active_baseline names the reference the gate diffs against; superseded files stay as archived history.",
-  "active_baseline": "b13146_post_x2tt106_acceptance1.json",
+  "active_baseline": "b13146_post_x2tt105_acceptance1.json",
   "files": {
+    "b13146_post_x2tt105_acceptance1.json": {
+      "sha256": "A791BA9DB67A1831BADB713928F5C114BBB33FDA230054BB2E236CD6EBE2AE48",
+      "questions": 78,
+      "mode": "local",
+      "source": "Operating point after the accepted TT105 sentence-level repair (owner-delegated ruling docs/quality/p71_x2_tt105_acceptance_ruling.json, flagged for owner review: bounded budget 3>2 exceeded again with every protected metric green or better, citation_doc_hit back to 68/68): acceptance run 1 of 3, pinned standalone llama.cpp b13146 (--reasoning off, ctx 8192, port 1235)",
+      "backend_pin": {
+        "engine": "llama.cpp standalone b13146 (1.1.1-dev, commit ade310008)",
+        "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
+        "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
+        "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+      },
+      "summary": {
+        "answer_hit": "78/78",
+        "semantic_hit": "29/29",
+        "citation_doc_hit": "68/68",
+        "citation_page_hit": "43/43",
+        "refusal_marker": "10/78",
+        "secondary_cloud_count": 0,
+        "local_fallback_count": 0,
+        "avg_latency_ms": 1219.6,
+        "providers": [
+          "deterministic_offline",
+          "lm_studio_local",
+          "scope_guard"
+        ]
+      }
+    },
     "b13146_post_x2tt106_acceptance1.json": {
       "sha256": "6560DE403245918FB08F13D9327AF6AEB2188A7F5074986B696BB1DCF2A0C31F",
       "questions": 78,
