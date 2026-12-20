@@ -32,5 +32,23 @@
     "On PASS, promote the baseline before the next sub-batch; on FAIL, roll back and stop.",
     "A semantically wrong answer is never accepted, whatever the budget says (lesson of the TT88 G1 batch)."
   ],
-  "budget_unchanged": "max_changed_questions (2) and max_citation_delta_per_question (2) are NOT edited."
+  "budget_unchanged": "max_changed_questions (2) and max_citation_delta_per_question (2) are NOT edited.",
+  "amendment_2026_12_21": {
+    "decision": "resume_with_35_node_sub_batches",
+    "owner_decision": "Owner turn 2026-12-21 approved continuing ('bạn tiếp tục đi') after the agent reported sub-1 PASS / sub-2 rolled back and recommended ~35-node sub-batches.",
+    "change": "Sub-batch size drops from 70 to 35 nodes. The first resumed cycle retries the FIRST HALF of the range that failed (offset 70, 35 nodes) because splitting a failed range is more informative than moving to fresh ground: if one half passes and the other fails, the regression is localised and half the nodes are recovered.",
+    "stop_condition": "A sub-batch that fails with metric_breaking is rolled back byte-exact and the expansion stops again; no further range is attempted in the same turn.",
+    "budget_unchanged": true
+  },
+  "diagnosis_map_2026_12_21": {
+    "purpose": "Recorded so a future attempt does not have to re-discover where the regression lives.",
+    "measured": [
+      "offset 0-70 (sub-1, 70 nodes): shadow 0/78 changed, acceptance PASS with an EMPTY bounded set - kept.",
+      "offset 70-140 (sub-2, 70 nodes): acceptance FAIL, metric_breaking on AC-39 (refusal_marker on) AND AC-60 (citation_doc_hit + citation_page_hit) - rolled back.",
+      "offset 70-105 (sub-3, first half of the failed range, 35 nodes): acceptance FAIL, metric_breaking on AC-60 ONLY (citation_doc_hit + citation_page_hit, identical in 3/3 runs); AC-39 stayed clean - rolled back.",
+      "offset 105-140 and 140-280: never attempted."
+    ],
+    "conclusion": "The regression is localised to offset 70-105 and to AC-60's citation evidence. AC-39's sub-2 refusal is a separate effect of the wider batch, not of this range. A future attempt should start at offset 105 (the untested half of the old range) and, before applying, check through the shadow gate which patched nodes enter AC-60's top-5 context - the repair must not push AC-60's expected document out of that window.",
+    "not_attempted_because": "The ruling's stop condition forbids a second range in the same turn as a metric_breaking failure."
+  }
 }
