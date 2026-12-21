@@ -50,5 +50,17 @@
     ],
     "conclusion": "The regression is localised to offset 70-105 and to AC-60's citation evidence. AC-39's sub-2 refusal is a separate effect of the wider batch, not of this range. A future attempt should start at offset 105 (the untested half of the old range) and, before applying, check through the shadow gate which patched nodes enter AC-60's top-5 context - the repair must not push AC-60's expected document out of that window.",
     "not_attempted_because": "The ruling's stop condition forbids a second range in the same turn as a metric_breaking failure."
+  },
+  "final_diagnosis_2026_12_21": {
+    "purpose": "Sub-batch 4 tested the second half (offset 105-140) that the map above recommended. It also failed, which changes the conclusion.",
+    "measured": [
+      "offset 0-70 (sub-1, 70 nodes): PASS, bounded EMPTY - kept.",
+      "offset 70-105 (sub-3, 35 nodes): FAIL metric_breaking on AC-60 (citation_doc_hit + citation_page_hit, 3/3 runs); AC-39 clean.",
+      "offset 105-140 (sub-4, 35 nodes): FAIL metric_breaking on AC-39 (refusal_marker on, 3/3 runs); AC-60 clean.",
+      "offset 140-280: never attempted."
+    ],
+    "conclusion": "BOTH halves of the 70-140 range break the frozen set, on DIFFERENT questions. The failure is therefore not a bad patch in one spot but the corpus-wide retrieval shift that any non-trivial text repair causes (KNOWN_TRAPS #97: BM25 IDF/DF moves when tokens change, RRF follows rank). Smaller sub-batches reduce how many questions are touched but do not remove the effect.",
+    "recommendation": "Stop the X2 expansion at the 477 nodes already kept. Do not keep bisecting: the remaining 140 TT88 nodes would each need their own ruling and a lucky draw on which acceptance question they touch. If the corpus work resumes, the productive direction is to fix the retrieval side first (a repair-aware re-ranking or a stable-IDF index) so that text corrections stop flipping answers, rather than repairing text against a brittle reference.",
+    "rollback_verified": "Sub-batch 4 was restored byte-exact from data/_backup/p71_pre_x2tt88sub4_20261221_030124 (no sha mismatch, Qdrant 7176) and the gate re-run: PASS with bounded AC-45 only and metrics back to the baseline."
   }
 }
