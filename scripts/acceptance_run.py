@@ -296,8 +296,9 @@ def verify_dataset(questions: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def load_dataset() -> list[dict[str, Any]]:
-    payload = json.loads(DATASET.read_text(encoding="utf-8"))
+def load_dataset(path: Path | None = None) -> list[dict[str, Any]]:
+    """Read a question dataset; defaults to the frozen 78-question set."""
+    payload = json.loads((path or DATASET).read_text(encoding="utf-8"))
     return list(payload["questions"])
 
 
@@ -435,9 +436,19 @@ def main() -> int:
     parser.add_argument("--ids", type=str, default="", help="comma-separated question IDs, e.g. AC-46,AC-48")
     parser.add_argument("--out", type=Path, default=OUT_DIR / "acceptance_report.json")
     parser.add_argument("--verify-dataset", action="store_true", help="only verify expectations against corpus")
+    parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=None,
+        help=(
+            "question file to run instead of the frozen set "
+            "(scripts/acceptance_questions.json). Used to measure a NEW, harder set "
+            "without touching the frozen expectations; the default is unchanged."
+        ),
+    )
     args = parser.parse_args()
 
-    questions = load_dataset()
+    questions = load_dataset(args.dataset)
     if args.ids:
         wanted_ids = {item.strip() for item in args.ids.split(",") if item.strip()}
         questions = [item for item in questions if item["id"] in wanted_ids]
@@ -459,7 +470,11 @@ def main() -> int:
 
     report: dict[str, Any] = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "dataset": {"file": str(DATASET.relative_to(ROOT)), "count": len(questions), "verify": dataset_check},
+        "dataset": {
+            "file": str((args.dataset or DATASET).relative_to(ROOT)),
+            "count": len(questions),
+            "verify": dataset_check,
+        },
         "config": {
             "mode": args.mode,
             "limit": args.limit,
