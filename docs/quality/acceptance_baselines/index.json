@@ -13,7 +13,8 @@
         "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
         "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
         "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
-        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)",
+        "build_info": "b13146-ade310008"
       },
       "summary": {
         "answer_hit": "78/78",
@@ -41,7 +42,8 @@
         "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
         "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
         "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
-        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)",
+        "build_info": "b13146-ade310008"
       },
       "summary": {
         "answer_hit": "78/78",
@@ -69,7 +71,8 @@
         "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
         "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
         "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
-        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)",
+        "build_info": "b13146-ade310008"
       },
       "summary": {
         "answer_hit": "78/78",
@@ -97,7 +100,8 @@
         "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
         "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
         "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
-        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)",
+        "build_info": "b13146-ade310008"
       },
       "summary": {
         "answer_hit": "78/78",
@@ -125,7 +129,8 @@
         "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
         "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
         "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
-        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)",
+        "build_info": "b13146-ade310008"
       },
       "summary": {
         "answer_hit": "78/78",
@@ -153,7 +158,8 @@
         "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
         "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
         "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
-        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)",
+        "build_info": "b13146-ade310008"
       },
       "summary": {
         "answer_hit": "78/78",
@@ -180,7 +186,8 @@
         "engine": "llama.cpp standalone b13146 (1.1.1-dev, commit ade310008)",
         "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
         "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
-        "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99"
+        "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
+        "build_info": "b13146-ade310008"
       },
       "summary": {
         "answer_hit": "78/78",
