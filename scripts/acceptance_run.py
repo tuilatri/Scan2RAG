@@ -437,6 +437,29 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=OUT_DIR / "acceptance_report.json")
     parser.add_argument("--verify-dataset", action="store_true", help="only verify expectations against corpus")
     parser.add_argument(
+        "--env",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help=(
+            "override one environment value for the child process (repeatable). "
+            "Needed when measuring a dataset outside the acceptance gate, which swaps "
+            ".env to the pinned local model; without it the harness follows the "
+            "production .env (port 1234) and every LLM question silently becomes an "
+            "offline refusal - measured 2026-12-23."
+        ),
+    )
+    parser.add_argument(
+        "--no-cloud",
+        action="store_true",
+        help=(
+            "blank the cloud keys for the child process so the run measures the local "
+            "model only. Without it the router legitimately routes complex questions to "
+            "the cloud chain and the result says nothing about the local model "
+            "(measured 2026-12-23: 7/13 hard questions answered by groq_cloud)."
+        ),
+    )
+    parser.add_argument(
         "--dataset",
         type=Path,
         default=None,
@@ -455,6 +478,15 @@ def main() -> int:
         if not questions:
             raise SystemExit(f"No questions matched --ids {args.ids}")
     env_values = load_env()
+    for override in args.env:
+        if "=" not in override:
+            raise SystemExit(f"--env expects KEY=VALUE, got {override!r}")
+        key, value = override.split("=", 1)
+        env_values[key.strip()] = value
+    if args.no_cloud:
+        for key in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"):
+            env_values[key] = ""
+        env_values["PREFER_LOCAL"] = "true"
     api_key = env_values.get("SCAN2RAG_API_KEY", "")
 
     dataset_check = verify_dataset(questions)
@@ -471,7 +503,9 @@ def main() -> int:
     report: dict[str, Any] = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "dataset": {
-            "file": str((args.dataset or DATASET).relative_to(ROOT)),
+            # Resolve first: a relative --dataset argument is not a subpath of ROOT
+            # until it is absolutised (measured: ValueError on the first run).
+            "file": str((args.dataset or DATASET).resolve().relative_to(ROOT.resolve())),
             "count": len(questions),
             "verify": dataset_check,
         },

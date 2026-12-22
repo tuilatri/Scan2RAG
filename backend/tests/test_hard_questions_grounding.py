@@ -66,14 +66,18 @@ def test_refusal_questions_skip_the_checks():
     assert verifier.check(_question(expect_refusal=True), CORPUS) == []
 
 
-def test_draft_dataset_is_presented_as_pending_review():
+def test_dataset_records_its_review_state():
+    """The set is only usable as a gate once the owner has approved it."""
     import json
 
     payload = json.loads(
         (REPO_ROOT / "scripts" / "evaluation_hard_questions.json").read_text(encoding="utf-8")
     )
-    assert payload["status"] == "draft_pending_owner_review"
-    assert payload["questions"], "the draft must not be empty"
+    assert payload["status"] == "owner_approved"
+    approval = payload.get("approval") or {}
+    assert approval.get("approved_by"), "an approval must say who approved it"
+    assert approval.get("approved_at")
+    assert payload["questions"], "the set must not be empty"
     assert all(item.get("why_hard") for item in payload["questions"])
     # The frozen set must stay untouched by this effort.
     frozen = json.loads(

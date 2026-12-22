@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "draft_pending_owner_review",
+  "status": "owner_approved",
   "generated_at": "2026-12-22T16:10:00+00:00",
   "note": "HARD question set for measuring whether the pinned 2B model copes with complex cases. NOT a gate until the owner reviews and approves the expectations: measuring against unvetted expectations produces meaningless numbers. The frozen 78-question set (scripts/acceptance_questions.json) is untouched. Every expectation carries the corpus evidence it was derived from and must pass scripts/verify_hard_questions.py (page-level grounding) before use.",
   "categories": {
@@ -15,9 +15,15 @@
       "id": "HQ-01",
       "category": "boundary_negation",
       "query": "Công dân có tật khúc xạ cận thị 1,6 diop có được gọi nhập ngũ theo hướng dẫn của Cục Quân y không?",
-      "expected_document_ids": ["hướng_dẫn_cục_quân_y"],
-      "expected_pages": [2],
-      "expected_answer_tokens": ["1,5"],
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "1,5"
+      ],
       "expect_refusal": false,
       "why_hard": "The documents state the threshold (greater than 1,5 diop) but never mention 1,6; the model must apply the rule to an unseen value.",
       "evidence": {
@@ -30,134 +36,257 @@
       "id": "HQ-02",
       "category": "boundary_negation",
       "query": "Cận thị 1,4 diop có thuộc trường hợp không được gọi nhập ngũ vì tật khúc xạ không?",
-      "expected_document_ids": ["hướng_dẫn_cục_quân_y"],
-      "expected_pages": [2],
-      "expected_answer_tokens": ["1,5"],
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "1,5"
+      ],
       "expect_refusal": false,
       "why_hard": "Mirror of HQ-01 below the threshold: the correct answer is that this ground does NOT disqualify, which requires reasoning rather than pattern matching.",
-      "evidence": {"page": 2, "node_id": null, "span": "Không gọi nhập ngũ đối với công dân có tật khúc xạ cận thị lớn hơn 1,5 diop (D)"}
+      "evidence": {
+        "page": 2,
+        "node_id": null,
+        "span": "Không gọi nhập ngũ đối với công dân có tật khúc xạ cận thị lớn hơn 1,5 diop (D)"
+      }
     },
     {
       "id": "HQ-03",
       "category": "boundary_negation",
       "query": "Chỉ số BMI 17,9 có nằm trong ngưỡng cho phép theo hướng dẫn của Cục Quân y không?",
-      "expected_document_ids": ["hướng_dẫn_cục_quân_y"],
-      "expected_pages": [2],
-      "expected_answer_tokens": ["18,0"],
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "18,0"
+      ],
       "expect_refusal": false,
       "why_hard": "Boundary just below the stated floor; the value itself never appears in the text.",
-      "evidence": {"page": 2, "node_id": null, "span": "chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9"}
+      "evidence": {
+        "page": 2,
+        "node_id": null,
+        "span": "chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9"
+      }
     },
     {
       "id": "HQ-04",
       "category": "boundary_negation",
       "query": "BMI 30,0 có thuộc mức bị loại theo hướng dẫn của Cục Quân y không?",
-      "expected_document_ids": ["hướng_dẫn_cục_quân_y"],
-      "expected_pages": [2],
-      "expected_answer_tokens": ["29,9"],
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "29,9"
+      ],
       "expect_refusal": false,
       "why_hard": "Boundary just above the stated ceiling.",
-      "evidence": {"page": 2, "node_id": null, "span": "chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9"}
+      "evidence": {
+        "page": 2,
+        "node_id": null,
+        "span": "chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9"
+      }
     },
     {
       "id": "HQ-05",
       "category": "multi_condition",
       "query": "Thị lực mắt phải 10/10 và tổng thị lực hai mắt 18/10 được tính mấy điểm theo bảng phụ lục?",
-      "expected_document_ids": ["thông_tư_105"],
-      "expected_pages": [23],
-      "expected_answer_tokens": ["2"],
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "2"
+      ],
       "expect_refusal": false,
       "why_hard": "Requires matching a pair of acuity columns, not a single value.",
-      "evidence": {"page": 23, "node_id": null, "span": "canonical fact docx_thông_tư_105_p23_score_002: 'Tổng thị lực 2 mắt / Thị lực mắt phải - 18/10 10/10' = 2.0"}
+      "evidence": {
+        "page": 23,
+        "node_id": null,
+        "span": "canonical fact docx_thông_tư_105_p23_score_002: 'Tổng thị lực 2 mắt / Thị lực mắt phải - 18/10 10/10' = 2.0"
+      }
     },
     {
       "id": "HQ-06",
       "category": "multi_condition",
       "query": "Thị lực mắt phải 8/10 và tổng thị lực hai mắt 16/10 được tính mấy điểm?",
-      "expected_document_ids": ["thông_tư_105"],
-      "expected_pages": [23],
-      "expected_answer_tokens": ["4"],
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "4"
+      ],
       "expect_refusal": false,
       "why_hard": "Different pair, same table: catches answers recalled for the wrong row.",
-      "evidence": {"page": 23, "node_id": null, "span": "canonical fact docx_thông_tư_105_p23_score_004: '16/10 8/10' = 4.0"}
+      "evidence": {
+        "page": 23,
+        "node_id": null,
+        "span": "canonical fact docx_thông_tư_105_p23_score_004: '16/10 8/10' = 4.0"
+      }
     },
     {
       "id": "HQ-07",
       "category": "multi_condition",
       "query": "Người cận thị 5,5 diop được tính mấy điểm và căn cứ vào dải nào trong bảng phụ lục?",
-      "expected_document_ids": ["thông_tư_105"],
-      "expected_pages": [23],
-      "expected_answer_tokens": ["6"],
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "6"
+      ],
       "expect_refusal": false,
       "why_hard": "Value falls inside the open-ended band ('from -5D and above'), which has no verbatim match for 5,5D.",
-      "evidence": {"page": 23, "node_id": null, "span": "canonical tier-A row 'Cận thị từ -5D trở lên' = 6 điểm"}
+      "evidence": {
+        "page": 23,
+        "node_id": null,
+        "span": "canonical tier-A row 'Cận thị từ -5D trở lên' = 6 điểm"
+      }
     },
     {
       "id": "HQ-08",
       "category": "cross_document",
       "query": "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? Nêu cụ thể điều khoản được bổ sung.",
-      "expected_document_ids": ["thông_tư_106"],
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
       "expected_pages": [],
-      "expected_answer_tokens": ["Điều 7"],
+      "expected_answer_tokens": [
+        "Điều 7"
+      ],
       "expect_refusal": false,
       "why_hard": "Spans two documents and asks for the specific amendment, not a summary.",
-      "evidence": {"page": null, "node_id": null, "span": "AC-27 của bộ đóng băng xác nhận chủ đề này; kỳ vọng chi tiết cần owner duyệt"}
+      "evidence": {
+        "page": null,
+        "node_id": null,
+        "span": "AC-27 của bộ đóng băng xác nhận chủ đề này; kỳ vọng chi tiết cần owner duyệt"
+      }
     },
     {
       "id": "HQ-09",
       "category": "cross_document",
       "query": "Giữa Thông tư 105 và văn bản hợp nhất 88, quy định về điểm theo thị lực không kính khác nhau thế nào?",
-      "expected_document_ids": ["thông_tư_105", "thông_tư_88"],
+      "expected_document_ids": [
+        "thông_tư_105",
+        "thông_tư_88"
+      ],
       "expected_pages": [],
-      "expected_answer_tokens": ["19/10"],
+      "expected_answer_tokens": [
+        "19/10"
+      ],
       "expect_refusal": false,
       "why_hard": "Comparison across two documents on one criterion (the frozen set has one such question; this one asks for the difference explicitly).",
-      "evidence": {"page": null, "node_id": null, "span": "AC-42/AC-65 của bộ đóng băng dùng cùng cặp văn bản"}
+      "evidence": {
+        "page": null,
+        "node_id": null,
+        "span": "AC-42/AC-65 của bộ đóng băng dùng cùng cặp văn bản"
+      }
     },
     {
       "id": "HQ-10",
       "category": "cross_document",
       "query": "Văn bản nào hiện điều chỉnh tiêu chuẩn sức khỏe nhập ngũ và văn bản nào hết hiệu lực?",
-      "expected_document_ids": ["hướng_dẫn_cục_quân_y"],
-      "expected_pages": [1],
-      "expected_answer_tokens": ["106"],
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_answer_tokens": [
+        "106"
+      ],
       "expect_refusal": false,
       "why_hard": "Requires the supersession chain stated in the guide, not a keyword hit.",
-      "evidence": {"page": 1, "node_id": null, "span": "Thông tư 105/2023/TT-BQP ngày 06/12/2023 ... Thông tư 106/2025/TT-BQP ngày 30/9/2025"}
+      "evidence": {
+        "page": 1,
+        "node_id": null,
+        "span": "Thông tư 105/2023/TT-BQP ngày 06/12/2023 ... Thông tư 106/2025/TT-BQP ngày 30/9/2025"
+      }
     },
     {
       "id": "HQ-11",
       "category": "identification",
       "expectation_type": "structural",
       "query": "Điều nào của Thông tư 105 quy định thời gian khám phúc tra sức khỏe hoàn thành trong 10 ngày?",
-      "expected_document_ids": ["thông_tư_105"],
-      "expected_pages": [10, 11],
-      "expected_answer_tokens": ["Điều 11"],
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        10,
+        11
+      ],
+      "expected_answer_tokens": [
+        "Điều 11"
+      ],
       "expect_refusal": false,
       "why_hard": "Asks for the article name behind a known figure. Measured 2026-12-22: the string 'Điều 11' does not appear in the page TEXT at all - article numbers live in the node structure (ARTICLE/SECTION levels, the article opens on page 10), so this expectation can only be confirmed by a human.",
-      "evidence": {"page": 10, "node_id": "thông_tư_105_art_341", "span": "ARTICLE 'Khám phúc tra sức khỏe nghĩa vụ quân sự' (p10); '10 ngày' appears on p9 and p11"}
+      "evidence": {
+        "page": 10,
+        "node_id": "thông_tư_105_art_341",
+        "span": "ARTICLE 'Khám phúc tra sức khỏe nghĩa vụ quân sự' (p10); '10 ngày' appears on p9 and p11"
+      }
     },
     {
       "id": "HQ-12",
       "category": "identification",
       "query": "Bảng phụ lục tiêu chuẩn phân loại sức khỏe theo thể lực nằm ở những trang nào của Thông tư 105?",
-      "expected_document_ids": ["thông_tư_105"],
-      "expected_pages": [23],
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
       "expected_answer_tokens": [],
       "expect_refusal": false,
       "why_hard": "Page-level citation must be right; the answer is a location, not a fact.",
-      "evidence": {"page": 23, "node_id": null, "span": "Bảng phụ lục tiêu chuẩn sức khỏe (trang 23) chứa các dòng điểm tier-A"}
+      "evidence": {
+        "page": 23,
+        "node_id": null,
+        "span": "Bảng phụ lục tiêu chuẩn sức khỏe (trang 23) chứa các dòng điểm tier-A"
+      }
     },
     {
       "id": "HQ-13",
       "category": "procedural",
       "query": "Thời gian khám phúc tra sức khỏe hoàn thành trong bao nhiêu ngày và căn cứ khoản nào?",
-      "expected_document_ids": ["thông_tư_105"],
-      "expected_pages": [11],
-      "expected_answer_tokens": ["10 ngày"],
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        11
+      ],
+      "expected_answer_tokens": [
+        "10 ngày"
+      ],
       "expect_refusal": false,
       "why_hard": "Administrative figure that must not be confused with deadlines in other documents.",
-      "evidence": {"page": 11, "node_id": null, "span": "Điều 11 Khoản 7 - 10 ngày (theo AC-66)"}
+      "evidence": {
+        "page": 11,
+        "node_id": null,
+        "span": "Điều 11 Khoản 7 - 10 ngày (theo AC-66)"
+      }
     }
-  ]
+  ],
+  "approval": {
+    "approved_by": "owner tuilatri",
+    "recorded_by": "agent (transcription of the owner approval)",
+    "approved_at": "2026-12-22T18:00:45.550230+00:00",
+    "owner_words": "tôi duyệt rồi đó, bạn tiến hành đi",
+    "scope": "The 13 drafted questions and their expectations are approved as the hard-case measurement set. The frozen 78-question set stays untouched."
+  }
 }
