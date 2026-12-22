@@ -180,6 +180,37 @@ def run_acceptance(out_file: Path, mode: str) -> dict[str, Any]:
     }
 
 
+def local_base_url() -> str:
+    """The local OpenAI-compatible base URL the swapped .env points at."""
+    if ENV_FILE.is_file():
+        for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if stripped.startswith("LM_STUDIO_BASE_URL="):
+                return stripped.split("=", 1)[1].strip().strip('"').strip("'")
+    return os.getenv("LM_STUDIO_BASE_URL", "http://localhost:1234/v1")
+
+
+def server_build_info(timeout: float = 10.0) -> str | None:
+    """``build_info`` reported by the local llama-server, or ``None``.
+
+    ``/props`` is the only endpoint that identifies the serving build
+    (``b13146-ade310008``), which is exactly what the baseline pins.
+    """
+    import urllib.error
+    import urllib.request
+
+    url = local_base_url().rstrip("/")
+    if url.endswith("/v1"):
+        url = url[: -len("/v1")]
+    try:
+        with urllib.request.urlopen(f"{url}/props", timeout=timeout) as response:
+            payload = json.loads(response.read().decode("utf-8", "replace"))
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return None
+    build = payload.get("build_info") if isinstance(payload, dict) else None
+    return str(build) if build else None
+
+
 def baseline_entry(baseline_dir: Path) -> tuple[Path, dict[str, Any]]:
     index_path = baseline_dir / "index.json"
     if not index_path.is_file():
@@ -203,7 +234,7 @@ def baseline_entry(baseline_dir: Path) -> tuple[Path, dict[str, Any]]:
         raise RuntimeError(
             f"baseline sha mismatch for {name}: {actual_sha} != {expected_sha}"
         )
-    return baseline_path, {"index": index, "name": name, "sha256": actual_sha}
+    return baseline_path, {"index": index, "name": name, "sha256": actual_sha, "entry": files[name]}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -272,6 +303,35 @@ def main(argv: list[str] | None = None) -> int:
     try:
         swap_env(env_backup)
         report["env_sha_swapped"] = sha256_file(ENV_FILE)
+
+        # Backend identity guard: a dead server is caught by local_model_unavailable
+        # after the runs, but a server that answers from the WRONG build looks like a
+        # mass regression (measured 2026-12-22: restarting through the LM Studio CLI
+        # instead of the pinned b13146 binary made AC-65 fail answer_hit and added 9
+        # bounded questions with an unchanged context). Fail before spending a run.
+        expected_build = str(((baseline_meta.get("entry") or {}).get("backend_pin") or {}).get("build_info") or "")
+        actual_build = server_build_info()
+        report["backend"] = {
+            "expected_build_info": expected_build or None,
+            "actual_build_info": actual_build,
+            "url": local_base_url(),
+        }
+        if expected_build and actual_build != expected_build:
+            report["violations"].append(
+                {
+                    "kind": "backend_mismatch",
+                    "detail": (
+                        f"the local server reports build_info={actual_build!r} but the "
+                        f"baseline is pinned to {expected_build!r} - measuring this run "
+                        "would compare two different inference backends"
+                    ),
+                }
+            )
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(json.dumps(report, ensure_ascii=True, indent=1))
+            return 2
+
         for index in range(1, max(1, args.runs) + 1):
             try:
                 points = qdrant_points()
