@@ -149,6 +149,24 @@ def test_node_without_evidence_page_is_counted_not_guessed(tmp_path, monkeypatch
     reason="runtime corpus and VL evidence are not available",
 )
 def test_marker_layer_matches_the_p69_manifest():
+    """Historical invariant: the marker set and the signed manifest agreed.
+
+    The owner-signed repair batches (P71 G1 lots and the X2 sentence-level
+    passes) cleaned garbles, so some manifest nodes are legitimately clean now
+    and the two counts diverge. What still must hold - and what a repair must
+    never break - is that every flagged marker node is covered by the manifest:
+    a repair may clean garble, it may not introduce new garble outside the
+    owner's signed scope.
+    """
     result = audit.run_audit()
-    assert result["manifest_matches_marker_layer"] is True
-    assert result["marker_nodes"] == result["manifest_nodes"]
+    marker_nodes = {
+        str(record["node_id"])
+        for record in result["records"]
+        if any(finding["layer"] == "A-marker" for finding in record["findings"])
+    }
+    manifest_ids = audit.manifest_node_ids()
+    assert marker_nodes <= manifest_ids, sorted(marker_nodes - manifest_ids)
+    assert result["marker_nodes"] <= result["manifest_nodes"]
+    if result["manifest_matches_marker_layer"] is False:
+        # Divergence is only acceptable when the manifest covers every marker.
+        assert marker_nodes < manifest_ids

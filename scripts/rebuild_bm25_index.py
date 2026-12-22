@@ -83,6 +83,16 @@ def main() -> int:
     )
     parser.add_argument("--backup-dir", default=str(BACKUP_ROOT / f"p13_{_stamp()}"))
     parser.add_argument("--report", default=str(REPORT_PATH))
+    parser.add_argument(
+        "--write-idf-snapshot",
+        action="store_true",
+        help=(
+            "freeze IDF/avgdl of the rebuilt corpus into data/idf_snapshot.json for "
+            "BM25_STABLE_IDF scoring (refresh only under a new ruling - a stale IDF "
+            "is the price of retrieval stability)"
+        ),
+    )
+    parser.add_argument("--idf-snapshot-path", default=None)
     args = parser.parse_args()
 
     searcher = LegalBM25Searcher()
@@ -126,6 +136,20 @@ def main() -> int:
 
     searcher.fit_from_chunks(chunks)
     searcher.save()
+
+    if args.write_idf_snapshot:
+        from app.retrieval.stable_idf import write_snapshot
+
+        snapshot = write_snapshot(searcher._tokenized_corpus, Path(args.idf_snapshot_path) if args.idf_snapshot_path else None)
+        report["idf_snapshot"] = {
+            "corpus_chunks": snapshot["corpus_chunks"],
+            "terms": len(snapshot["idf"]),
+            "avgdl": snapshot["avgdl"],
+        }
+        print(
+            f"idf snapshot: {snapshot['corpus_chunks']} chunks · {len(snapshot['idf'])} terms · "
+            f"avgdl {snapshot['avgdl']}"
+        )
 
     rebuilt = _current_chunks(index_path)
     report["markers_written"] = dict(_marker_counts(rebuilt))

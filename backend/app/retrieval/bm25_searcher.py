@@ -17,6 +17,12 @@ from typing import Any
 from rank_bm25 import BM25Okapi
 
 from app.core.paths import BM25_INDEX
+from app.retrieval.stable_idf import FrozenIdfIndex, load_snapshot
+
+
+def stable_idf_enabled() -> bool:
+    """Opt-in frozen-IDF scoring (off by default - see KNOWN_TRAPS #97)."""
+    return os.getenv("BM25_STABLE_IDF", "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 class LegalBM25Searcher:
@@ -43,6 +49,8 @@ class LegalBM25Searcher:
         self.corpus_chunks: list[dict[str, Any]] = []
         self._tokenized_corpus: list[list[str]] = []
         self._folded_vocab: dict[str, list[str]] | None = None
+        #: Frozen-IDF scorer when ``BM25_STABLE_IDF`` is on and a snapshot exists.
+        self.frozen_idf: FrozenIdfIndex | None = None
 
     @classmethod
     def tokenize(cls, text: str) -> list[str]:
@@ -102,6 +110,21 @@ class LegalBM25Searcher:
 
         self._tokenized_corpus = tokenized_corpus
         self.bm25 = BM25Okapi(tokenized_corpus)
+        self.frozen_idf = self._build_frozen_idf(tokenized_corpus)
+
+    def _build_frozen_idf(self, tokenized_corpus: list[list[str]]) -> FrozenIdfIndex | None:
+        """Frozen-IDF scorer for the live corpus, or ``None`` when opted out.
+
+        The snapshot supplies IDF/avgdl from the accepted corpus; term frequencies
+        and document lengths come from the corpus as it is now, which is exactly
+        the intervention under test.
+        """
+        if not stable_idf_enabled() or not tokenized_corpus:
+            return None
+        snapshot = load_snapshot()
+        if snapshot is None:
+            return None
+        return FrozenIdfIndex.from_snapshot(snapshot, tokenized_corpus)
 
     def save(self, path: str = None) -> None:
         """Persist BM25 index atomically with fsync and 0600 permissions."""
@@ -142,6 +165,7 @@ class LegalBM25Searcher:
         cached = LegalBM25Searcher._shared_loaded.get(cache_key)
         if cached is not None:
             self.corpus_chunks, self._tokenized_corpus, self.bm25 = cached
+            self.frozen_idf = self._build_frozen_idf(self._tokenized_corpus)
             return True
         try:
             with open(load_path, encoding="utf-8") as f:
@@ -151,6 +175,7 @@ class LegalBM25Searcher:
             if not self.corpus_chunks or not self._tokenized_corpus:
                 return False
             self.bm25 = BM25Okapi(self._tokenized_corpus)
+            self.frozen_idf = self._build_frozen_idf(self._tokenized_corpus)
             LegalBM25Searcher._shared_loaded[cache_key] = (
                 self.corpus_chunks, self._tokenized_corpus, self.bm25,
             )
@@ -159,6 +184,7 @@ class LegalBM25Searcher:
             self.corpus_chunks = []
             self._tokenized_corpus = []
             self.bm25 = None
+            self.frozen_idf = None
             return False
 
     def search(self, query: str, top_k: int = 20) -> list[tuple[dict[str, Any], float]]:
@@ -174,7 +200,14 @@ class LegalBM25Searcher:
         if not tokens:
             return []
 
-        scores = self.bm25.get_scores(tokens)
+        # Frozen-IDF mode keeps document lengths/term frequencies live but pins
+        # IDF/avgdl to the accepted corpus, so repairing text no longer drags the
+        # ranking of unrelated questions with it (KNOWN_TRAPS #97).
+        scores = (
+            self.frozen_idf.get_scores(tokens)
+            if self.frozen_idf is not None
+            else self.bm25.get_scores(tokens)
+        )
         # Pair with indices
         scored_pairs = [(i, score) for i, score in enumerate(scores) if score > 0.0]
         # Sort descending
