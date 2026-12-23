@@ -35,6 +35,48 @@ def test_open_ended_band_includes_its_lower_bound():
     assert "6 điểm" in answer[0]
 
 
+def test_the_corpus_abbreviation_diop_is_understood():
+    """The documents write "1,5 diop"; requiring "diopt" made the rule defer.
+
+    Measured 2026-12-23 on the hard-question set: "Người cận thị 5,5 diop …"
+    fell through to the model, which answered 5 points where the canonical row
+    gives 6.
+    """
+    answer = answer_diopter_band(
+        "Người cận thị 5,5 diop được tính mấy điểm và căn cứ vào dải nào trong bảng phụ lục?"
+    )
+    assert answer is not None
+    assert "6 điểm" in answer[0]
+    assert answer[1] == "thông_tư_105"
+    assert answer[3] == 23
+
+
+def test_diopter_spellings_all_reach_the_same_band():
+    for query in (
+        "Cận thị 5,5D được mấy điểm?",
+        "Cận thị 5,5 độ được mấy điểm?",
+        "Cận thị 5,5 diop được mấy điểm?",
+        "Cận thị 5,5 diopter được mấy điểm?",
+    ):
+        answer = answer_diopter_band(query)
+        assert answer is not None, query
+        assert "6 điểm" in answer[0], query
+
+
+def test_hypertension_questions_with_do_are_not_treated_as_dioptres():
+    """AC-56/57/63 phrasing: "độ 1/2" is a blood-pressure grade, not a lens power."""
+    for query in (
+        "Tăng huyết áp độ 1 được mấy điểm?",
+        "Tăng huyết áp độ 2 hơn độ 1 bao nhiêu điểm?",
+    ):
+        assert answer_diopter_band(query) is None
+
+
+def test_a_number_followed_by_an_unrelated_word_is_not_a_dioptre():
+    # "mùa đông" (AC-50) must not look like a lens power.
+    assert answer_diopter_band("Bạn có thể viết bài thơ về mùa đông không?") is None
+
+
 def test_first_band_is_answered_at_its_lower_bound():
     answer = answer_diopter_band("Cận thị -3D mấy điểm?")
     assert answer is not None
