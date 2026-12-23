@@ -367,6 +367,13 @@ class GroundedQAService:
         ]
 
         labels: list[str] = []
+        # The eligibility graph already computed WHY each condition disqualifies
+        # ("cận thị lớn hơn 1,5 diop", the BMI band). Dropping it made a correct
+        # answer unverifiable: a reader could not tell a rule-derived conclusion
+        # from a lucky one, and the hard-question set measured exactly that gap
+        # (HQ-01/03/04 answered correctly but never quoted the threshold, while
+        # the LLM path did). The conclusion and the citation are unchanged.
+        reasons: list[str] = []
         for item in disqualified:
             kind = str(item.get("condition"))
             value = item.get("value")
@@ -378,6 +385,9 @@ class GroundedQAService:
                 labels.append("viễn thị các mức độ")
             else:
                 labels.append(str(item.get("label") or kind))
+            reason = str(item.get("reason") or "").strip()
+            if reason and reason not in reasons:
+                reasons.append(reason)
 
         notes = ""
         for item in undecided:
@@ -385,10 +395,14 @@ class GroundedQAService:
             label = f"loạn thị {value:g} độ" if value is not None else "loạn thị"
             notes += f" {label.capitalize()} chưa có điểm đã kiểm chứng để xác định (chưa đủ dữ liệu canonical)."
 
+        rule_clause = ""
+        if reasons:
+            rule_clause = " Căn cứ: " + "; ".join(reasons) + "."
+
         answer = (
             f"Không gọi nhập ngũ. {', '.join(labels)} "
             "thuộc trường hợp không gọi nhập ngũ."
-            f"{notes} [Hướng dẫn Cục quân y, Trang 2]"
+            f"{rule_clause}{notes} [Hướng dẫn Cục quân y, Trang 2]"
         )
 
         return answer, "hướng_dẫn_cục_quân_y", "Hướng dẫn Cục quân y", 2
