@@ -21,8 +21,14 @@ from typing import Any
 from app.grounding.row_index import _rows, normalize_query
 
 _MYOPIC_TOKEN = "can thi"
+# "diop" is the abbreviation the corpus itself uses ("1,5 diop"); requiring the
+# full "diopt" made the rule silently defer on those questions, and the model
+# then answered a wrong score (measured: HQ-07, 5,5 diop answered 5 instead of 6).
+# Word boundaries keep "đô" from matching inside unrelated words and keep the
+# AC-23 eligibility question out (it has no score intent anyway).
 _DIOPTER_IN_QUERY = re.compile(
-    r"([+-]?)\s*(\d+(?:[.,]\d+)?)\s*(?:D\b|độ|đô|diopt)", re.IGNORECASE
+    r"([+-]?)\s*(\d+(?:[.,]\d+)?)\s*(?:D\b|độ\b|đô\b|diop(?:t(?:er)?)?\b)",
+    re.IGNORECASE,
 )
 _DIOPTER_IN_ROW = re.compile(r"([+-])\s*(\d+(?:[.,]\d+)?)\s*D", re.IGNORECASE)
 _SCORE_INTENT = (
