@@ -318,11 +318,10 @@ class GroundedQAService:
         if not reason:
             return None
 
-        answer = (
-            f"{condition_label} chưa có điểm đã kiểm chứng đầy đủ trong corpus hiện tại "
-            f"(chưa đủ dữ liệu canonical); {reason} "
-            f"{rule_match.group(0)}"
-        )
+        # User-facing wording only - no internal layer names. The graph reason
+        # carries the corpus-grounded content (e.g. the appendix astigmatism
+        # bands); the previous generic prefix claimed the opposite of it.
+        answer = f"{condition_label}: {reason} {rule_match.group(0)}"
         page = int(rule_match.group(1))
         return (
             to_plain_text(answer),
@@ -345,14 +344,17 @@ class GroundedQAService:
             for pattern in ("so sanh", "khac", "vi sao", "tai sao", "thay the", "phan biet")
         ):
             return None
-        undecided_answer = self._undecided_rule_answer(query)
-        if undecided_answer is not None:
-            return undecided_answer
-
+        # Score-shaped questions belong to the score path, not the eligibility
+        # undecided short-circuit: measured on V2-R2 ("Loạn thị từ 1 độ trở lên
+        # được tính mấy điểm?"), the undecided template answered a pure score
+        # question before the score checks below could defer it.
         if is_table_row_rule_query(query):
             return None
         if self._has_score_intent(query):
             return None
+        undecided_answer = self._undecided_rule_answer(query)
+        if undecided_answer is not None:
+            return undecided_answer
         decision = self.eligibility_graph.decide_multi(query)
         if not decision.get("disqualified"):
             return None
@@ -393,7 +395,7 @@ class GroundedQAService:
         for item in undecided:
             value = item.get("value")
             label = f"loạn thị {value:g} độ" if value is not None else "loạn thị"
-            notes += f" {label.capitalize()} chưa có điểm đã kiểm chứng để xác định (chưa đủ dữ liệu canonical)."
+            notes += f" {label.capitalize()} chưa xác định được mức điểm trong trường hợp này."
 
         rule_clause = ""
         if reasons:

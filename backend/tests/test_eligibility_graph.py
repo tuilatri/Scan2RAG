@@ -71,7 +71,11 @@ def test_decide_bmi_and_astigmatism(tmp_path):
     assert graph.decide("BMI trên 29,9 có đạt không")["decided"] is True
     loan = graph.decide("loạn thị có phải đi nghĩa vụ quân sự không")
     assert loan["decided"] is False
-    assert "chưa có điểm đã kiểm chứng" in loan["conclusion"]
+    # Appendix I muc 4 bands are stated in the conclusion (measured
+    # 2026-12-24: the previous "chưa có điểm đã kiểm chứng" wording claimed
+    # the >=1D band was uncertified - false against TT105 p23-24).
+    assert "Phụ lục I" in loan["conclusion"]
+    assert "3 điểm" in loan["conclusion"]
 
 
 def test_decide_bare_bmi_uses_strict_source_thresholds(tmp_path):

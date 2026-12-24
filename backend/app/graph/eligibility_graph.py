@@ -249,9 +249,13 @@ class EligibilityGraph:
                                 "reason": "tiêu chuẩn riêng, không cho điểm phân loại sức khỏe",
                             })
         elif kind == "astigmatism":
+            # TT105 Appendix I muc 4 (p23-24): sinh ly/<1D = 2 diem; >=1D = 3
+            # diem; post-surgical scored by muc 1.1 + 1. The previous reason
+            # claimed the >=1D band was uncertified - false against the corpus
+            # (and the official text, cross-checked 2026-12-24).
             decision.update({
-                "conclusion": "chưa có điểm đã kiểm chứng để chốt mức loạn thị",
-                "reason": "mức sinh lý hoặc dưới 1D được 2 điểm; mức từ 1D trở lên chưa có dữ liệu điểm đã kiểm chứng",
+                "conclusion": "loạn thị được chấm điểm theo Phụ lục I (sinh lý/<1D: 2 điểm; từ 1D trở lên: 3 điểm)",
+                "reason": "mức sinh lý hoặc dưới 1D được 2 điểm; mức từ 1D trở lên được 3 điểm; loạn thị đã phẫu thuật, hết loạn thị cho điểm theo mục 1.1 và tăng lên 1 điểm",
             })
 
         decision["fact_ids"] = [str(fact.get("id")) for fact in facts]

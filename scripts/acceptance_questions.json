@@ -869,8 +869,7 @@
       "expected_answer_contains": [
         "không gọi nhập ngũ",
         [
-          "chưa đủ fact canonical",
-          "chưa đủ dữ liệu canonical"
+          "chưa xác định được mức điểm"
         ]
       ],
       "expected_document_ids": [
