@@ -154,13 +154,33 @@ def test_prompt_marks_superseded_document():
         [{"document_id": "thông_tư_105", "effective_date": "2024-01-01"}],
     )
     assert "THÔNG TIN HIỆU LỰC" in prompt
-    assert "bị thay thế bởi thông_tư_106" in prompt
+    assert "thông_tư_106" in prompt
     assert "hiệu lực từ 2024-01-01" in prompt
 
     unchanged = GroundedQAService._append_version_notes(
         "BASE PROMPT", [{"document_id": "thông_tư_88"}]
     )
     assert unchanged == "BASE PROMPT"
+
+
+def test_version_note_forbids_renaming_the_cited_document():
+    """The note must not become a licence to cite the successor document.
+
+    Measured 2026-12-24 on the owner-approved hard set plus the frozen 78.
+    HQ-13 ("thời gian khám phúc tra … 10 ngày", a rule that lives in Thông tư
+    105 page 11) was cited to Thông tư 106 in 3/3 runs. Rewording the note fixed
+    HQ-13 in 3/3 but broke HQ-10 ("văn bản nào hết hiệu lực?") in 3/3, because
+    that question needs the successor named. A long two-rule guard then broke
+    AC-65, a comparison question, in 3/3 runs of the frozen set. The short guard
+    below is the wording that keeps all three.
+    """
+    prompt = GroundedQAService._append_version_notes(
+        "BASE PROMPT",
+        [{"document_id": "thông_tư_105", "effective_date": "2024-01-01"}],
+    )
+    assert "Trích dẫn phải ghi đúng văn bản chứa điều khoản" in prompt
+    # The successor is still named, so a question about legal effect can answer.
+    assert "bị thay thế bởi thông_tư_106" in prompt
 
 
 TT105_P23_TABLE = {
