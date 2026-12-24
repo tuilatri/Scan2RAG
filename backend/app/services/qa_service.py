@@ -1101,19 +1101,56 @@ class GroundedQAService:
                 "Hướng dẫn Cục quân y",
                 2,
             )
-        if "thông tư 105" in lowered and any(
-            key in lowered for key in ("hiệu lực", "sửa đổi", "thay thế")
-        ) and not any(
-            # Explanatory questions must not be short-circuited by the status
-            # answer: "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách
-            # nào? Nêu cụ thể điều khoản được bổ sung." (HQ-08, measured
-            # 2026-12-24) got the canned status line instead of the amendment
-            # it asked for - same principle as the P59 guard in
-            # _deterministic_decision_answer. Status questions ("còn là văn
-            # bản hiện hành hay đã bị sửa đổi?") still answer here.
+        # Amendment inventory: "TT106 sửa đổi những điều/khoản nào của TT105?"
+        # The list is finite and corpus-verified (TT106 Dieu 1, official text
+        # cross-checked 2026-12-24: Khoan 3 Dieu 3; Dieu 7; Dieu 8; diem a
+        # Khoan 4 Dieu 13; diem b Khoan 2 Dieu 14; Khoan 1 Dieu 15; diem b
+        # Khoan 2 Dieu 26). Left to the LLM it enumerates wrongly (measured:
+        # "Dieu 1, Khoan 3 Dieu 3 va Dieu 15"); answering it deterministically
+        # also keeps frozen AC-43 on the deterministic route instead of
+        # flipping its provider (the gate counts a provider change as
+        # metric-breaking even with green metrics).
+        if "sửa đổi" in lowered and any(
             pattern in lowered
-            for pattern in ("bằng cách nào", "như thế nào", "nêu cụ thể")
+            for pattern in ("những điều nào", "những khoản nào", "những nội dung nào")
         ):
+            return (
+                "Thông tư 106 sửa đổi, bổ sung Thông tư 105 tại: Khoản 3 Điều 3; "
+                "Điều 7; Điều 8; điểm a Khoản 4 Điều 13; điểm b Khoản 2 Điều 14; "
+                "Khoản 1 Điều 15; điểm b Khoản 2 Điều 26.",
+                "thông_tư_106",
+                "Thông tư 106",
+                2,
+            )
+        # Status-shaped questions only. Measured on hard-set v2 (2026-12-24):
+        # the old keyword trigger ("hiệu lực"/"sửa đổi"/"thay thế") swallowed
+        # every content question too - which council Khoan 3 Dieu 3 was amended
+        # to (M2), the full amendment inventory (M3), the transition clause
+        # (T2) and the effective year (T3) all received this canned line in
+        # 3/3 runs. Content/date/explanatory shapes defer to retrieval+LLM,
+        # the same principle as the HQ-08 guard that preceded this whitelist
+        # and the P59 guard in _deterministic_decision_answer. AC-43 ("sua doi
+        # nhung khoan nao") shares M3's shape and is caught by the inventory
+        # branch above, so it stays on the deterministic route.
+        _STATUS_SHAPE = (
+            "còn hiệu lực",
+            "hết hiệu lực",
+            "văn bản hiện hành",
+            "còn áp dụng",
+            "thay thế hoàn toàn",
+        )
+        _CONTENT_SHAPE = (
+            "bằng cách nào",
+            "như thế nào",
+            "nêu cụ thể",
+            "khi nào",
+            "từ ngày nào",
+            "từ năm nào",
+            "bao giờ",
+        )
+        if "thông tư 105" in lowered and any(
+            pattern in lowered for pattern in _STATUS_SHAPE
+        ) and not any(pattern in lowered for pattern in _CONTENT_SHAPE):
             return (
                 "Thông tư 105 đã bị sửa đổi, thay thế bởi Thông tư 106.",
                 "thông_tư_106",

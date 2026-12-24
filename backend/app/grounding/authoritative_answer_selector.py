@@ -939,6 +939,12 @@ def is_bmi_query(query: str) -> bool:
 def _is_medical_exam_timing_query(query: str) -> bool:
     """True when a query asks about military medical exam timing."""
     folded = _repair_folded(fold_text(query))
+    # Re-examination ("phuc tra") deadlines are a different fact (10 days,
+    # Dieu 11) from the annual exam window (Dieu 7): measured on hard-set v2
+    # X1, this predicate matched a phuc-tra comparison question and the
+    # selector preferred the dated window chunk over the deadline chunk.
+    if "phuc tra" in folded:
+        return False
     return ("thoi gian kham" in folded or "lich kham" in folded) and "nghia vu quan su" in folded
 
 

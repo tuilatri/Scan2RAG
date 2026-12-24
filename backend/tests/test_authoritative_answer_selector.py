@@ -1090,6 +1090,17 @@ def test_is_medical_exam_timing_query_detects_timing():
     )
     assert is_medical_exam_timing_query("Lịch khám sức khỏe nghĩa vụ quân sự?")
     assert not is_medical_exam_timing_query("BMI nhỏ hơn 18,0?")
+    # Re-examination deadlines (Dieu 11, 10 days) are a different fact from
+    # the annual exam window (Dieu 7): measured on hard-set v2 X1, where this
+    # predicate matched a phuc-tra comparison and the selector preferred the
+    # dated window chunk.
+    assert not is_medical_exam_timing_query(
+        "Thời gian khám phúc tra sức khỏe nghĩa vụ quân sự theo Thông tư 105 "
+        "và Văn bản hợp nhất 88 có giống nhau không?"
+    )
+    assert not is_medical_exam_timing_query(
+        "Theo thông_tư_105 trang 11, thời gian khám phúc tra sức khỏe hoàn thành trong bao lâu?"
+    )
 
 
 def test_select_vision_score_evidence_from_existing_chunk():

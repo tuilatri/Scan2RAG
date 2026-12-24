@@ -177,11 +177,9 @@ def test_status_rule_answers_status_questions_but_defers_how_questions():
     status = answer("Thông tư 105 còn là văn bản hiện hành hay đã bị sửa đổi?")
     assert status is not None
     assert "106" in status[0]
-    # "Những khoản nào" (frozen AC-43 shape): boundary pinned - still the
-    # status line, whose tokens the frozen set expects.
-    which = answer("Thông tư 106 sửa đổi những khoản nào của Thông tư 105?")
-    assert which is not None
-    assert "105" in which[0]
+    # Bare status shapes fire too.
+    assert answer("Thông tư 105 còn hiệu lực không?") is not None
+    assert answer("Thông tư 105 đã hết hiệu lực chưa?") is not None
     # How/what questions (HQ-08 shape): defer to the retrieval+LLM path.
     assert answer(
         "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? "
@@ -190,6 +188,34 @@ def test_status_rule_answers_status_questions_but_defers_how_questions():
     assert answer(
         "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 như thế nào?"
     ) is None
+
+
+def test_status_rule_defers_content_and_date_questions():
+    """Content questions must not receive the canned legal-effect line.
+
+    Measured 2026-12-24 on hard-set v2: M2 (which council), M3 (which
+    articles), T2 (transition clause) and T3 (effective year) all returned
+    "Thông tư 105 đã bị sửa đổi, thay thế bởi Thông tư 106." in 3/3 runs.
+    The branch is now whitelist-shaped (status questions only). Inventory
+    shapes ("sửa đổi những điều/khoản nào") are answered by the deterministic
+    amendment-inventory branch instead of deferring: AC-43 shares M3's shape,
+    and deferring it flipped its provider route, which the frozen gate counts
+    as metric-breaking even with green metrics (measured 2026-12-24).
+    """
+    answer = GroundedQAService._deterministic_document_answer
+    assert answer("Thông tư 106 sửa đổi Khoản 3 Điều 3 của Thông tư 105 về hội đồng nào?") is None
+    inventory = answer("Thông tư 106 sửa đổi, bổ sung những điều nào của Thông tư 105?")
+    assert inventory is not None
+    for token in ("Điều 3", "Điều 7", "Điều 8", "Điều 13", "Điều 14", "Điều 15", "Điều 26", "105"):
+        assert token in inventory[0], token
+    assert inventory[1] == "thông_tư_106"
+    assert answer("Thông tư 106 sửa đổi những khoản nào của Thông tư 105?") is not None
+    assert answer(
+        "Giám định sức khỏe thực hiện trước ngày Thông tư 105 có hiệu lực "
+        "thì tiếp tục thực hiện theo quy định nào?"
+    ) is None
+    assert answer("Thông tư 105 có hiệu lực thi hành từ năm nào?") is None
+    assert answer("Thông tư 105 hết hiệu lực khi nào?") is None
 
 
 def test_version_note_forbids_renaming_the_cited_document():
