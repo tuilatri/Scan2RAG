@@ -1103,6 +1103,16 @@ class GroundedQAService:
             )
         if "thông tư 105" in lowered and any(
             key in lowered for key in ("hiệu lực", "sửa đổi", "thay thế")
+        ) and not any(
+            # Explanatory questions must not be short-circuited by the status
+            # answer: "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách
+            # nào? Nêu cụ thể điều khoản được bổ sung." (HQ-08, measured
+            # 2026-12-24) got the canned status line instead of the amendment
+            # it asked for - same principle as the P59 guard in
+            # _deterministic_decision_answer. Status questions ("còn là văn
+            # bản hiện hành hay đã bị sửa đổi?") still answer here.
+            pattern in lowered
+            for pattern in ("bằng cách nào", "như thế nào", "nêu cụ thể")
         ):
             return (
                 "Thông tư 105 đã bị sửa đổi, thay thế bởi Thông tư 106.",

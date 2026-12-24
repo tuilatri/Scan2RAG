@@ -163,6 +163,35 @@ def test_prompt_marks_superseded_document():
     assert unchanged == "BASE PROMPT"
 
 
+def test_status_rule_answers_status_questions_but_defers_how_questions():
+    """The TT105 status line must not swallow amendment-detail questions.
+
+    Measured 2026-12-24 on HQ-08 ("Thông tư 106 sửa đổi Điều 7 của Thông tư
+    105 bằng cách nào? Nêu cụ thể điều khoản được bổ sung."): the status
+    branch fired on the word "sửa đổi" and returned the canned legal-effect
+    line, so the specific amendment was never answered. Same principle as
+    the P59 guard in _deterministic_decision_answer.
+    """
+    answer = GroundedQAService._deterministic_document_answer
+    # Status question (frozen AC-29 shape): still answered here.
+    status = answer("Thông tư 105 còn là văn bản hiện hành hay đã bị sửa đổi?")
+    assert status is not None
+    assert "106" in status[0]
+    # "Những khoản nào" (frozen AC-43 shape): boundary pinned - still the
+    # status line, whose tokens the frozen set expects.
+    which = answer("Thông tư 106 sửa đổi những khoản nào của Thông tư 105?")
+    assert which is not None
+    assert "105" in which[0]
+    # How/what questions (HQ-08 shape): defer to the retrieval+LLM path.
+    assert answer(
+        "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? "
+        "Nêu cụ thể điều khoản được bổ sung."
+    ) is None
+    assert answer(
+        "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 như thế nào?"
+    ) is None
+
+
 def test_version_note_forbids_renaming_the_cited_document():
     """The note must not become a licence to cite the successor document.
 
