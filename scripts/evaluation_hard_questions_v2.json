@@ -224,10 +224,10 @@
         37
       ],
       "expected_answer_tokens": [
-        "Bệnh tăng huyết áp"
+        "Tăng huyết"
       ],
       "expect_refusal": false,
-      "why_hard": "Appendix row 100 grade 3 = 6 diem (official text itself drops a syllable: 'Tang huyet do 3'); folded searches miss it, so absence must never be claimed from search alone. Owner cross-check 2026-12-24.",
+      "why_hard": "Appendix row 100 grade 3 = 6 diem (official text itself drops a syllable: 'Tang huyet do 3'); folded searches miss it, so absence must never be claimed from search alone. Owner cross-check 2026-12-24. Token amended 2026-12-24 (step 4): 'Benh tang huyet ap' never echoes in row answers - they echo the garbled row label; token now requires the label stem that both corpus page and answer contain.",
       "evidence": {
         "page": 37,
         "node_id": "thông_tư_105_table_p37",

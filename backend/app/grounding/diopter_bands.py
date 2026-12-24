@@ -159,6 +159,45 @@ def answer_diopter_band(query: str) -> tuple[str, str, str, int] | None:
     if not bands:
         return None
 
+    # Band-difference questions ("tu -5D tro len nhieu hon tu -3D den duoi -4D
+    # bao nhieu diem?", measured on hard-set v2 N1): state both band scores and
+    # the difference instead of only listing bands. Patterns mirror the corpus
+    # row labels; values come from the same rows, never hardcoded.
+    if any(token in folded for token in ("nhieu hon", "it hon", "chenh lech")):
+        open_match = re.search(r"tu\s*-\s*(\d+(?:[.,]\d+)?)d tro len", folded)
+        range_match = re.search(
+            r"tu\s*-\s*(\d+(?:[.,]\d+)?)d den duoi\s*-\s*(\d+(?:[.,]\d+)?)d", folded
+        )
+        if open_match and range_match:
+            def _by_lower(raw: str) -> dict[str, Any] | None:
+                mag = abs(float(raw.replace(",", ".")))
+                return next((b for b in bands if b["lower"] == mag), None)
+
+            band_a = _by_lower(open_match.group(1))
+            band_b = _by_lower(range_match.group(1))
+            if band_a is not None and band_b is not None:
+                row_a, row_b = band_a["row"], band_b["row"]
+                if str(row_a["document_id"]) == str(row_b["document_id"]) and int(
+                    row_a["page"]
+                ) == int(row_b["page"]):
+                    value_a = int(float(row_a["value"]))
+                    value_b = int(float(row_b["value"]))
+                    from app.services.qa_service import _document_name
+
+                    answer = (
+                        "Theo bảng điểm tiêu chuẩn sức khỏe, cận thị từ "
+                        f"- {open_match.group(1).replace('.', ',')}D trở lên được {value_a} điểm; "
+                        f"cận thị từ - {range_match.group(1).replace('.', ',')}D đến dưới "
+                        f"- {range_match.group(2).replace('.', ',')}D được {value_b} điểm; "
+                        f"chênh lệch {abs(value_a - value_b)} điểm."
+                    )
+                    return (
+                        answer,
+                        str(row_a["document_id"]),
+                        _document_name(str(row_a["document_id"])),
+                        int(row_a["page"]),
+                    )
+
     if len(values) >= 2 and "den" in folded:
         # "từ -4,5D đến dưới -5,5D": a range, not two separate questions - the
         # band(s) that intersect the range answer it.
