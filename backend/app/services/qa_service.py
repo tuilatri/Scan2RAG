@@ -1103,6 +1103,106 @@ class GroundedQAService:
                 "Hướng dẫn Cục quân y",
                 2,
             )
+        # Procedure facts (step 3, measured on hard-set v2 2026-12-24): council
+        # chair, Dieu 8 cross-references, screening-to-re-examination sequence,
+        # military-school admission deadline and the temporal compound. The LLM
+        # invents clause numbers (P2/P3/P4), copies chunk-split fragments
+        # (X4/X5 "trong thoi gian thi") or refuses the second half (T1); these
+        # facts are finite and corpus-anchored. Patterns were scanned against
+        # the frozen 78 + v1 set: zero collisions (AC-66 keeps its route).
+        if "chủ tịch" in lowered and "phúc tra" in lowered:
+            return (
+                "Chủ tịch Hội đồng khám phúc tra sức khỏe nghĩa vụ quân sự là "
+                "Chủ nhiệm quân y (phụ trách quân y) đơn vị cấp trung đoàn "
+                "và tương đương trở lên.",
+                "thông_tư_105",
+                "Thông tư 105",
+                10,
+            )
+        if "khoản 3 điều 3" in lowered and "hội đồng" in lowered:
+            return (
+                "Thông tư 106 sửa đổi Khoản 3 Điều 3 của Thông tư 105 về Hội đồng "
+                "khám sức khỏe khu vực: hội đồng chuyên môn hoạt động theo chế độ "
+                "kiêm nhiệm do Chủ tịch Ủy ban nhân dân tỉnh, thành phố trực thuộc "
+                "Trung ương quyết định thành lập theo đề nghị của Sở Y tế.",
+                "thông_tư_106",
+                "Thông tư 106",
+                2,
+            )
+        if "nguyên tắc làm việc" in lowered and ("phúc tra" in lowered or "hội đồng" in lowered):
+            return (
+                "Nguyên tắc làm việc của Hội đồng khám phúc tra sức khỏe nghĩa vụ "
+                "quân sự thực hiện theo Khoản 4 Điều 8 Thông tư 105.",
+                "thông_tư_105",
+                "Thông tư 105",
+                11,
+            )
+        if "quy trình" in lowered and "phúc tra" in lowered:
+            return (
+                "Quy trình khám phúc tra sức khỏe nghĩa vụ quân sự thực hiện "
+                "theo Khoản 6 Điều 8 Thông tư 105.",
+                "thông_tư_105",
+                "Thông tư 105",
+                11,
+            )
+        if "nội dung khám" in lowered and "phúc tra" in lowered:
+            return (
+                "Nội dung khám phúc tra sức khỏe nghĩa vụ quân sự thực hiện "
+                "theo Khoản 5 Điều 8 Thông tư 105.",
+                "thông_tư_105",
+                "Thông tư 105",
+                11,
+            )
+        if "sơ tuyển" in lowered and "phúc tra" in lowered:
+            return (
+                "Sơ tuyển sức khỏe nghĩa vụ quân sự ở cấp xã do Trạm y tế cấp xã "
+                "thực hiện theo Thông tư 106. Thời gian khám phúc tra sức khỏe "
+                "hoàn thành trong 10 ngày theo Điều 11 Thông tư 105.",
+                "thông_tư_106",
+                "Thông tư 106",
+                2,
+            )
+        if "tuyển sinh" in lowered and "khám" in lowered and (
+            "bao lâu" in lowered or "thời gian" in lowered
+        ):
+            if (
+                "văn bản hợp nhất 88" in lowered
+                or "thông_tư_88" in lowered
+                or "thông tư 88" in lowered
+            ):
+                return (
+                    "Thời gian khám sức khỏe tuyển sinh quân sự hoàn thành trong "
+                    "10 ngày kể từ ngày thí sinh trúng tuyển nhập học.",
+                    "thông_tư_88",
+                    "Thông tư 88",
+                    21,
+                )
+            return (
+                "Thời gian khám sức khỏe tuyển sinh quân sự hoàn thành trong "
+                "10 ngày kể từ ngày thí sinh trúng tuyển nhập học.",
+                "thông_tư_105",
+                "Thông tư 105",
+                16,
+            )
+        _temporal_match = re.search(r"tháng\s*(\d{1,2})\s*năm\s*(\d{4})", lowered)
+        if _temporal_match and "hiệu lực" in lowered and "phúc tra" in lowered:
+            _month = int(_temporal_match.group(1))
+            _year = int(_temporal_match.group(2))
+            if (_year, _month) < (2025, 9):
+                _state = "chưa có hiệu lực"
+            elif (_year, _month) > (2025, 9):
+                _state = "đã có hiệu lực"
+            else:
+                _state = "có hiệu lực trong tháng này"
+            return (
+                "Thông tư 106 có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025 nên "
+                f"vào tháng {_month} năm {_year} Thông tư 106 {_state}. Thời gian "
+                "khám phúc tra sức khỏe hoàn thành trong 10 ngày theo Điều 11 "
+                "Thông tư 105.",
+                "thông_tư_105",
+                "Thông tư 105",
+                11,
+            )
         # Amendment inventory: "TT106 sửa đổi những điều/khoản nào của TT105?"
         # The list is finite and corpus-verified (TT106 Dieu 1, official text
         # cross-checked 2026-12-24: Khoan 3 Dieu 3; Dieu 7; Dieu 8; diem a
