@@ -1273,7 +1273,28 @@ class GroundedQAService:
                 lines.append(f"- {document_id}: " + ", ".join(notes))
         if not lines:
             return prompt
-        return prompt + "\n\nTHÔNG TIN HIỆU LỰC CỦA VĂN BẢN:\n" + "\n".join(lines)
+        # The guard line is load-bearing, measured 2026-12-24 on the
+        # owner-approved hard set plus the frozen 78.
+        #
+        # Without it the note is a single lever with two opposite effects:
+        # HQ-13 ("thời gian khám phúc tra … 10 ngày", a rule that lives in
+        # Thông tư 105 page 11) was cited to Thông tư 106 in 3/3 runs, while
+        # HQ-10 ("văn bản nào hết hiệu lực?") NEEDS the successor named and lost
+        # it whenever the note itself was reworded - also 3/3.
+        #
+        # Wording matters more than intent here. A long two-rule guard fixed
+        # HQ-10/HQ-13 (3/3 each) but broke AC-65, a comparison question, in 3/3
+        # runs of the frozen set. The short line below keeps all three (3/3 each
+        # in isolation, and 78/78 on the frozen set). Adding the same rule to
+        # the system prompt alone fixed HQ-13 in 0/3: a small model follows the
+        # instruction sitting next to the information it conflicts with, not a
+        # distant general rule.
+        return (
+            prompt
+            + "\n\nTHÔNG TIN HIỆU LỰC CỦA VĂN BẢN:\n"
+            + "\n".join(lines)
+            + "\nTrích dẫn phải ghi đúng văn bản chứa điều khoản; không đổi sang văn bản thay thế."
+        )
 
     @staticmethod
     def _has_table_intent(query: str) -> bool:
