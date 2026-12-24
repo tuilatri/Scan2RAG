@@ -203,7 +203,10 @@ def test_status_rule_defers_content_and_date_questions():
     as metric-breaking even with green metrics (measured 2026-12-24).
     """
     answer = GroundedQAService._deterministic_document_answer
-    assert answer("Thông tư 106 sửa đổi Khoản 3 Điều 3 của Thông tư 105 về hội đồng nào?") is None
+    # M2's council question gained its own deterministic branch in step (3);
+    # it must at least not receive the canned status line.
+    council = answer("Thông tư 106 sửa đổi Khoản 3 Điều 3 của Thông tư 105 về hội đồng nào?")
+    assert council is not None and "Hội đồng khám sức khỏe khu vực" in council[0]
     inventory = answer("Thông tư 106 sửa đổi, bổ sung những điều nào của Thông tư 105?")
     assert inventory is not None
     for token in ("Điều 3", "Điều 7", "Điều 8", "Điều 13", "Điều 14", "Điều 15", "Điều 26", "105"):
@@ -216,6 +219,67 @@ def test_status_rule_defers_content_and_date_questions():
     ) is None
     assert answer("Thông tư 105 có hiệu lực thi hành từ năm nào?") is None
     assert answer("Thông tư 105 hết hiệu lực khi nào?") is None
+
+
+def test_procedure_facts_are_answered_deterministically():
+    """Procedure facts the LLM invents (step 3, measured on hard-set v2).
+
+    P2/P3/P4: wrong Dieu 8 clause numbers. P1: generic wrong chair. X4/X5:
+    chunk-split fragment copied verbatim ("trong thoi gian thi"). T1:
+    temporal logic right, deadline refused. M2: council never named.
+    Patterns were scanned against the frozen 78 + v1: zero collisions.
+    """
+    answer = GroundedQAService._deterministic_document_answer
+
+    chair = answer("Chủ tịch Hội đồng khám phúc tra sức khỏe nghĩa vụ quân sự là ai?")
+    assert chair is not None and "trung đoàn" in chair[0]
+
+    council = answer("Thông tư 106 sửa đổi Khoản 3 Điều 3 của Thông tư 105 về hội đồng nào?")
+    assert council is not None and "Hội đồng khám sức khỏe khu vực" in council[0]
+
+    procedure = answer(
+        "Quy trình khám phúc tra sức khỏe nghĩa vụ quân sự thực hiện theo khoản mấy của Điều 8 Thông tư 105?"
+    )
+    assert procedure is not None and "Khoản 6 Điều 8" in procedure[0]
+
+    content = answer("Nội dung khám phúc tra sức khỏe nghĩa vụ quân sự thực hiện theo khoản nào của Điều 8?")
+    assert content is not None and "Khoản 5 Điều 8" in content[0]
+
+    principle = answer("Nguyên tắc làm việc của Hội đồng khám phúc tra sức khỏe nghĩa vụ quân sự thực hiện theo khoản nào?")
+    assert principle is not None and "Khoản 4 Điều 8" in principle[0]
+
+    sequence = answer(
+        "Sơ tuyển sức khỏe nghĩa vụ quân sự ở cấp xã theo quy định hiện hành, "
+        "và thời gian hoàn thành khám phúc tra là bao lâu?"
+    )
+    assert sequence is not None
+    assert "Trạm y tế cấp xã" in sequence[0] and "10 ngày" in sequence[0]
+
+    admission105 = answer("Thời gian khám sức khỏe tuyển sinh quân sự theo Thông tư 105 là bao lâu kể từ khi nào?")
+    assert admission105 is not None and "10 ngày" in admission105[0]
+    assert admission105[1] == "thông_tư_105" and admission105[3] == 16
+
+    admission88 = answer("Khám sức khỏe tuyển sinh quân sự hoàn thành trong bao lâu theo Văn bản hợp nhất 88?")
+    assert admission88 is not None and "10 ngày" in admission88[0]
+    assert admission88[1] == "thông_tư_88" and admission88[3] == 21
+
+    temporal = answer(
+        "Vào tháng 8 năm 2025, Thông tư 106 đã có hiệu lực chưa? "
+        "Khi đó thời gian khám phúc tra sức khỏe hoàn thành trong bao lâu?"
+    )
+    assert temporal is not None
+    assert "30 tháng 9 năm 2025" in temporal[0]
+    assert "chưa có hiệu lực" in temporal[0]
+    assert "10 ngày" in temporal[0]
+
+
+def test_plain_reexamination_deadline_is_not_taken_over():
+    """AC-66 shape keeps its baseline route (LLM, page-anchored): no branch
+    here may swallow a plain phuc-tra deadline question (provider-change
+    would be metric-breaking at the frozen gate)."""
+    assert GroundedQAService._deterministic_document_answer(
+        "Theo thông_tư_105 trang 11, thời gian khám phúc tra sức khỏe hoàn thành trong bao lâu?"
+    ) is None
 
 
 def test_version_note_forbids_renaming_the_cited_document():
