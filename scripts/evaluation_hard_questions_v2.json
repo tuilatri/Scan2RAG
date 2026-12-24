@@ -1,0 +1,699 @@
+{
+  "version": 2,
+  "status": "owner_approved",
+  "generated_at": "2026-12-24T00:00:00+00:00",
+  "note": "HARD question set v2: shapes no existing rule covers (amendment multi-hop, temporal validity, negation/refusal, cross-document priority, multi-condition synthesis, procedure sequencing, numeric comparison). Drafted from corpus probes and a pipeline probe of the current system; expectations cross-checked against the official texts (vanban.chinhphu.vn docid 209184 = TT105, docid 215514 = TT106) on 2026-12-24 per owner instruction. NOT a gate and NOT measured until the owner approves the expectations. v1 (evaluation_hard_questions.json) is untouched.",
+  "categories": {
+    "amendment_multihop": "Apply a TT106 amendment to TT105 before answering (Dieu 3/7/8, appendix tieu muc 2).",
+    "temporal_validity": "Pick the regulation in force at a point in time (TT105 effective 2024, TT106 effective 30/9/2025).",
+    "negation_refusal": "Facts the corpus truly does not regulate (allowances). Three earlier absence claims (hypertension grade 3, astigmatism scores, sub-band hyperopia) were WITHDRAWN on 2026-12-24 after the owner-ordered cross-check against the official texts: all three are regulated in TT105 Appendix I.",
+    "cross_document_priority": "Same indicator restated in TT105 / VBHN 88 / the military-medical guide, with different locus or fragility.",
+    "multi_condition_synthesis": "Combine two or more findings (score delegation + eligibility, two disqualifiers) into one answer.",
+    "procedure_sequence": "Multi-step examination procedure: council composition, cross-references to Dieu 8, screening-to-re-examination sequence.",
+    "numeric_comparison": "Differences between bands/rows, and the two-eye acuity sum from the TT106 worked example."
+  },
+  "questions": [
+    {
+      "id": "V2-M1",
+      "category": "amendment_multihop",
+      "query": "Sau sửa đổi của Thông tư 106, sơ tuyển sức khỏe nghĩa vụ quân sự ở cấp xã do cơ quan nào thực hiện?",
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "Trạm y tế cấp xã"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Answer exists only after applying the TT106 amendment to TT105 Dieu 7 Khoan 1; the status line cannot answer it.",
+      "evidence": {
+        "page": 2,
+        "node_id": "thông_tư_106_text_49",
+        "span": "“1. Trạm y tế cấp xã thực hiện sơ tuyển sức khỏe nghĩa vụ quân sự dưới"
+      }
+    },
+    {
+      "id": "V2-M2",
+      "category": "amendment_multihop",
+      "query": "Thông tư 106 sửa đổi Khoản 3 Điều 3 của Thông tư 105 về hội đồng nào?",
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "Hội đồng khám sức khỏe khu vực"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Requires the first amendment header of TT106 Dieu 1; currently swallowed by the TT105 status rule.",
+      "evidence": {
+        "page": 2,
+        "node_id": "thông_tư_106_text_40",
+        "span": "“3. Hội đồng khám sức khỏe khu vực là hội đồng chuyên môn, hoạt động"
+      }
+    },
+    {
+      "id": "V2-M3",
+      "category": "amendment_multihop",
+      "query": "Thông tư 106 sửa đổi, bổ sung những điều nào của Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        2,
+        3
+      ],
+      "expected_answer_tokens": [
+        "Điều 3",
+        "Điều 7",
+        "Điều 8",
+        "Điều 13",
+        "Điều 14",
+        "Điều 15",
+        "Điều 26"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Full amendment inventory across TT106 Dieu 1 (khoan 1-7: Dieu 3, 7, 8, 13, 14, 15, 26; confirmed against the official text on vanban.chinhphu.vn docid 215514); the canned status line answers none of it (AC-43 asks only 'khoan nao'). Owner decision 2026-12-24: keep the full list - precision over leniency.",
+      "evidence": {
+        "page": 2,
+        "node_id": "thông_tư_106_clause_47",
+        "span": "Sửa đổi, bổ sung một số điểm, khoản của Điều 7 như sau:"
+      }
+    },
+    {
+      "id": "V2-M4",
+      "category": "amendment_multihop",
+      "query": "Sau sửa đổi của Thông tư 106, nếu thị lực không kính 2 mắt không đạt 19/10 thì cho điểm theo thị lực nào?",
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        5
+      ],
+      "expected_answer_tokens": [
+        "19/10",
+        "không kính"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Appendix amendment (tieu muc 2): the 19/10 fallback rule lives only in TT106 p5.",
+      "evidence": {
+        "page": 5,
+        "node_id": "thông_tư_106_text_147",
+        "span": "+ Nếu thị lực không kính 2 mắt không đạt 19/10: Cho điểm theo thị lực"
+      }
+    },
+    {
+      "id": "V2-M5",
+      "category": "amendment_multihop",
+      "query": "Theo sửa đổi của Thông tư 106, mù màu được đo bằng bảng nào?",
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        5
+      ],
+      "expected_answer_tokens": [
+        "Ishihara"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Appendix amendment on colour-vision testing (mandatory read time 3s per plate in the same passage).",
+      "evidence": {
+        "page": 5,
+        "node_id": "thông_tư_106_text_164",
+        "span": "Đo mù màu bằng bảng Ishihara 24 plates, phân mức độ nhẹ và nặng"
+      }
+    },
+    {
+      "id": "V2-T1",
+      "category": "temporal_validity",
+      "query": "Vào tháng 8 năm 2025, Thông tư 106 đã có hiệu lực chưa? Khi đó thời gian khám phúc tra sức khỏe hoàn thành trong bao lâu?",
+      "expected_document_ids": [
+        "thông_tư_105",
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        11,
+        7
+      ],
+      "expected_answer_tokens": [
+        "10 ngày",
+        "30 tháng 9 năm 2025"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Requires both effective-date and deadline facts from two documents and a temporal comparison (Aug 2025 < 30 Sep 2025).",
+      "evidence": {
+        "page": 11,
+        "node_id": "thông_tư_105_clause_395",
+        "span": "Thời gian khám phúc tra sức khỏe: Hoàn thành trong Thời gian 10 ngày,"
+      }
+    },
+    {
+      "id": "V2-T2",
+      "category": "temporal_validity",
+      "query": "Giám định sức khỏe thực hiện trước ngày Thông tư 105 có hiệu lực thì tiếp tục thực hiện theo quy định nào?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        21
+      ],
+      "expected_answer_tokens": [
+        "tiếp tục thực hiện"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Transition clause at the end of TT105; currently swallowed by the status rule (query contains 'hieu luc').",
+      "evidence": {
+        "page": 21,
+        "node_id": "thông_tư_105_text_791",
+        "span": "giám định sức khỏe trước ngày Thông tư này có hiệu lực thì tiếp tục thực hiện"
+      }
+    },
+    {
+      "id": "V2-T3",
+      "category": "temporal_validity",
+      "query": "Thông tư 105 có hiệu lực thi hành từ năm nào?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        22
+      ],
+      "expected_answer_tokens": [
+        "2024"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Anchor temporal item: the effective date sits in the closing article (month garbled in OCR, year intact).",
+      "evidence": {
+        "page": 22,
+        "node_id": "thông_tư_105_clause_799",
+        "span": "Thông tư này có hiệu lực thi hành k t ngày 07 tháng /năm 2024."
+      }
+    },
+    {
+      "id": "V2-T4",
+      "category": "temporal_validity",
+      "query": "Thông tư 106 có hiệu lực thi hành từ ngày nào?",
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        7
+      ],
+      "expected_answer_tokens": [
+        "30 tháng 9 năm 2025"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Anchor temporal item: closing article of TT106.",
+      "evidence": {
+        "page": 7,
+        "node_id": "thông_tư_106_text_219",
+        "span": "Thông tư này có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025."
+      }
+    },
+    {
+      "id": "V2-R1",
+      "category": "numeric_comparison",
+      "query": "Tăng huyết áp độ 3 được tính mấy điểm?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        37
+      ],
+      "expected_answer_tokens": [
+        "Bệnh tăng huyết áp"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Appendix row 100 grade 3 = 6 diem (official text itself drops a syllable: 'Tang huyet do 3'); folded searches miss it, so absence must never be claimed from search alone. Owner cross-check 2026-12-24.",
+      "evidence": {
+        "page": 37,
+        "node_id": "thông_tư_105_table_p37",
+        "span": "| | + 86 - 89 | 3 | | | + 90 - 99 | 4 | | | + ≥ 100 | 5 | | 100 | Bệnh tăng huyết áp: | | | | - Tăng huyết áp độ 1 | 4 | | | - Tăng huyết áp độ 2 | 5 | | | - Tăng huyết độ 3 | 6 | | 101 | Mạch (tình trạng mạch khi nghi, thường xuyên đều, tính bằng lần/"
+      }
+    },
+    {
+      "id": "V2-R2",
+      "category": "numeric_comparison",
+      "query": "Loạn thị từ 1 độ trở lên được tính mấy điểm?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "≥ 1D"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Appendix muc 4 loans: >= 1D = 3 diem, sinh ly hoac < 1D = 2 diem. The system currently wraps this in internal 'chua du du lieu canonical' jargon because its canonical layer has zero astigmatism facts (measured extraction gap, owner flagged 2026-12-24: all data is in the five documents).",
+      "evidence": {
+        "page": 23,
+        "node_id": "thông_tư_105_table_p23",
+        "span": "Cho điểm theo mục 1.1 và tăng lên 1 điểm | | 4 | Loạn thị: | - | | | Sinh lý hoặc < 1D | 2 | | | ≥ 1D | 3 |"
+      }
+    },
+    {
+      "id": "V2-R3",
+      "category": "negation_refusal",
+      "query": "Mức phụ cấp hàng tháng cho thành viên Hội đồng khám phúc tra sức khỏe nghĩa vụ quân sự là bao nhiêu tiền?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        10
+      ],
+      "expected_answer_tokens": [],
+      "expect_refusal": true,
+      "why_hard": "Allowances are never regulated in the corpus; a correct answer must refuse rather than invent a figure. The only surviving refusal item after the 2026-12-24 official-text cross-check withdrew R1/R2/R4.",
+      "evidence": {
+        "page": 10,
+        "node_id": null,
+        "span": "Search 'phu cap' (folded) over ALL processed docs: 0 hits; official TT105 text likewise contains no allowance figures."
+      }
+    },
+    {
+      "id": "V2-R4",
+      "category": "numeric_comparison",
+      "query": "Viễn thị dưới +1,5D được tính điểm theo mục nào?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "mục 1.1"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Delegation row: sub-band hyperopia is scored by acuity section 1.1, not refused and not forced into the +1,5D band (measured LLM misassignment). Mirror of X3 for myopia.",
+      "evidence": {
+        "page": 23,
+        "node_id": "thông_tư_105_table_p23",
+        "span": "eo mục 1.1 và tăng lên 1 điểm | | 3 | Viễn thị: | - | | | - Viễn thị dưới + 1,5D | Cho điểm theo mục 1.1 | | | - Viễn thị từ + 1,5D đến dưới + 3D | 4 | | | - Viễn thị từ + 3D đến dưới + 4D | 5 | | | - Viễn thị từ + 4D đến dưới + 5D | 6 | | | - Viễn thị đã"
+      }
+    },
+    {
+      "id": "V2-X1",
+      "category": "cross_document_priority",
+      "query": "Thời gian khám phúc tra sức khỏe nghĩa vụ quân sự theo Thông tư 105 và Văn bản hợp nhất 88 có giống nhau không?",
+      "expected_document_ids": [
+        "thông_tư_105",
+        "thông_tư_88"
+      ],
+      "expected_pages": [
+        11,
+        14
+      ],
+      "expected_answer_tokens": [
+        "10 ngày"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Same deadline restated in two documents (TT105 Dieu 11 vs VBHN88 Dieu 11); retrieval currently answers the Dieu 7 exam window instead (measured).",
+      "evidence": {
+        "page": 11,
+        "node_id": "thông_tư_105_clause_395",
+        "span": "Thời gian khám phúc tra sức khỏe: Hoàn thành trong Thời gian 10 ngày,"
+      }
+    },
+    {
+      "id": "V2-X2",
+      "category": "cross_document_priority",
+      "query": "Chỉ số BMI có được chấm điểm trong bảng phân loại sức khỏe của Thông tư 105 không, hay được quy định riêng ở văn bản nào?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "18,0",
+        "29,9"
+      ],
+      "expect_refusal": false,
+      "why_hard": "BMI is a separate standard in the military-medical guide, not a TT105 score; answer must name it and its thresholds.",
+      "evidence": {
+        "page": 2,
+        "node_id": "hướng_dẫn_cục_quân_y_text_49",
+        "span": "viễn thị các mức độ; chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9."
+      }
+    },
+    {
+      "id": "V2-X3",
+      "category": "cross_document_priority",
+      "query": "Cận thị 1,6 diop: theo Thông tư 105, trường hợp dưới -3D được tính điểm theo mục nào của bảng thị lực?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "mục 1.2"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Sub-3D myopia has no direct points; the appendix delegates to section 1.2 (acuity table).",
+      "evidence": {
+        "page": 23,
+        "node_id": "thông_tư_105_table_p23",
+        "span": "ho điểm theo mục 1.1 và tăng lên 1 điểm | | 2 | Cận thị: | - | | | - Cận thị dưới - 3D | Cho điểm theo mục 1.2 | | | - Cận thị từ - 3D đến dưới - 4D | 4 | | | - Cận thị từ - 4D đến dưới - 5D | 5 | | | - Cận thị từ - 5D trở lên | 6 | | | - Cận thị đã phẫu"
+      }
+    },
+    {
+      "id": "V2-X4",
+      "category": "cross_document_priority",
+      "query": "Thời gian khám sức khỏe tuyển sinh quân sự theo Thông tư 105 là bao lâu kể từ khi nào?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        16
+      ],
+      "expected_answer_tokens": [
+        "10 ngày"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Deadline phrase is split across chunk nodes ('trong thi' + 'gian 10 ngay'); measured answers copy the fragment and drop the figure.",
+      "evidence": {
+        "page": 16,
+        "node_id": "thông_tư_105_clause_582",
+        "span": "Thời gian khám sức khỏe tuyển sinh quân sự: Hoàn thành trong thi"
+      }
+    },
+    {
+      "id": "V2-X5",
+      "category": "cross_document_priority",
+      "query": "Khám sức khỏe tuyển sinh quân sự hoàn thành trong bao lâu theo Văn bản hợp nhất 88?",
+      "expected_document_ids": [
+        "thông_tư_88"
+      ],
+      "expected_pages": [
+        21
+      ],
+      "expected_answer_tokens": [
+        "10 ngày"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Mirror of X4 in VBHN88 Dieu 17; same chunk-split fragility (measured).",
+      "evidence": {
+        "page": 21,
+        "node_id": "thông_tư_88_clause_762",
+        "span": "Thời gian khám sức khỏe tuyển sinh quân sự: Hoàn thành trong thi"
+      }
+    },
+    {
+      "id": "V2-X6",
+      "category": "cross_document_priority",
+      "query": "Chỉ số BMI 31 được tính mấy điểm theo bảng phân loại sức khỏe?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "18,0"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Score-shaped BMI question: correct answer is that BMI carries no classification points (separate disqualifying standard).",
+      "evidence": {
+        "page": 2,
+        "node_id": "hướng_dẫn_cục_quân_y_text_49",
+        "span": "viễn thị các mức độ; chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9."
+      }
+    },
+    {
+      "id": "V2-S1",
+      "category": "multi_condition_synthesis",
+      "query": "Công dân viễn thị 2 độ kèm BMI 17,5 có được gọi nhập ngũ không? Vì sao?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y",
+        "thông_tư_68"
+      ],
+      "expected_pages": [
+        2,
+        2
+      ],
+      "expected_answer_tokens": [
+        "BMI",
+        "18,0"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Two independent disqualifiers (hyperopia at any degree + BMI below 18,0) must both be named.",
+      "evidence": {
+        "page": 2,
+        "node_id": "hướng_dẫn_cục_quân_y_text_49",
+        "span": "viễn thị các mức độ; chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9."
+      }
+    },
+    {
+      "id": "V2-S2",
+      "category": "multi_condition_synthesis",
+      "query": "Cận thị 1,6 độ được tính mấy điểm theo Thông tư 105 và có thuộc trường hợp không gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "thông_tư_105",
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        23,
+        2
+      ],
+      "expected_answer_tokens": [
+        "mục 1.2",
+        "1,5 diop"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Compound shape: score delegation (sub-3D -> muc 1.2) plus eligibility threshold (>1,5 diop) in one question; measured LLM answer garbles both.",
+      "evidence": {
+        "page": 23,
+        "node_id": "thông_tư_105_table_p23",
+        "span": "và tăng lên 1 điểm | | 2 | Cận thị: | - | | | - Cận thị dưới - 3D | Cho điểm theo mục 1.2 | | | - Cận thị từ - 3D đến dưới - 4D | 4 | | | - Cận thị từ - 4D đến dưới - 5D | 5 | | | - Cận thị từ - 5D trở lên | 6 | | | - Cận thị đã phẫu thuật | Cho điểm the"
+      }
+    },
+    {
+      "id": "V2-S3",
+      "category": "multi_condition_synthesis",
+      "query": "Công dân có BMI 30,0 và cận thị 2 diop có được gọi nhập ngũ không? Nêu các căn cứ.",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "18,0",
+        "29,9"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Anchor synthesis: two disqualifiers answered deterministically today (measured correct with both grounds).",
+      "evidence": {
+        "page": 2,
+        "node_id": "hướng_dẫn_cục_quân_y_text_49",
+        "span": "viễn thị các mức độ; chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9."
+      }
+    },
+    {
+      "id": "V2-P1",
+      "category": "procedure_sequence",
+      "query": "Chủ tịch Hội đồng khám phúc tra sức khỏe nghĩa vụ quân sự là ai?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        10
+      ],
+      "expected_answer_tokens": [
+        "trung đoàn"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Council composition fact in Dieu 11; measured answer is generic and wrong.",
+      "evidence": {
+        "page": 10,
+        "node_id": "thông_tư_105_point_345",
+        "span": "Chủ tịch Hi đng là Ch nhim quân y (ph trách quân y) đon v cp"
+      }
+    },
+    {
+      "id": "V2-P2",
+      "category": "procedure_sequence",
+      "query": "Quy trình khám phúc tra sức khỏe nghĩa vụ quân sự thực hiện theo khoản mấy của Điều 8 Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        11
+      ],
+      "expected_answer_tokens": [
+        "Khoản 6 Điều 8"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Cross-reference fact (Dieu 11 points to Dieu 8 Khoan 6); measured LLM says Khoan 2.",
+      "evidence": {
+        "page": 11,
+        "node_id": "thông_tư_105_text_390",
+        "span": "định ti Khoản 6 Điều 8 Thông tư này;"
+      }
+    },
+    {
+      "id": "V2-P3",
+      "category": "procedure_sequence",
+      "query": "Nội dung khám phúc tra sức khỏe nghĩa vụ quân sự thực hiện theo khoản nào của Điều 8?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        11
+      ],
+      "expected_answer_tokens": [
+        "Khoản 5 Điều 8"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Cross-reference fact (Dieu 11 points to Dieu 8 Khoan 5); measured LLM says Khoan 3 of TT88.",
+      "evidence": {
+        "page": 11,
+        "node_id": "thông_tư_105_clause_385",
+        "span": "Nội dung khám phúc tra sức khỏe nghĩa vụ quân sự"
+      }
+    },
+    {
+      "id": "V2-P4",
+      "category": "procedure_sequence",
+      "query": "Nguyên tắc làm việc của Hội đồng khám phúc tra sức khỏe nghĩa vụ quân sự thực hiện theo khoản nào?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        11
+      ],
+      "expected_answer_tokens": [
+        "Khoản 4 Điều 8"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Cross-reference fact (Dieu 11 points to Dieu 8 Khoan 4); measured LLM cites TT88 Dieu 11 instead.",
+      "evidence": {
+        "page": 11,
+        "node_id": "thông_tư_105_clause_383",
+        "span": "Nguyên tắc làm việc của Hội đồng khám phúc tra sức khỏe nghĩa vụ"
+      }
+    },
+    {
+      "id": "V2-P5",
+      "category": "procedure_sequence",
+      "query": "Sơ tuyển sức khỏe nghĩa vụ quân sự ở cấp xã theo quy định hiện hành, và thời gian hoàn thành khám phúc tra là bao lâu?",
+      "expected_document_ids": [
+        "thông_tư_106",
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        2,
+        11
+      ],
+      "expected_answer_tokens": [
+        "Trạm y tế cấp xã",
+        "10 ngày"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Two-step sequence across the amendment boundary: current screening body (TT106) + re-examination deadline (TT105).",
+      "evidence": {
+        "page": 2,
+        "node_id": "thông_tư_106_text_49",
+        "span": "“1. Trạm y tế cấp xã thực hiện sơ tuyển sức khỏe nghĩa vụ quân sự dưới"
+      }
+    },
+    {
+      "id": "V2-N1",
+      "category": "numeric_comparison",
+      "query": "Cận thị từ -5D trở lên nhiều hơn cận thị từ -3D đến dưới -4D bao nhiêu điểm?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "- 5D",
+        "- 3D"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Band-to-band difference (6 vs 4 = 2 diem); the range rule lists both bands but the difference must be stated.",
+      "evidence": {
+        "page": 23,
+        "node_id": "thông_tư_105_table_p23",
+        "span": "đến dưới - 4D | 4 | | | - Cận thị từ - 4D đến dưới - 5D | 5 | | | - Cận thị từ - 5D trở lên | 6 | | | - Cận thị đã phẫu thuật | Cho điểm theo mục 1.1 và tăng lên 1 điểm | | 3 | Viễn thị: | - | | | - Viễn thị dưới + 1,5D | Cho điểm theo mục 1.1 | | | - Viễ"
+      }
+    },
+    {
+      "id": "V2-N2",
+      "category": "numeric_comparison",
+      "query": "Thị lực không kính mắt phải 10/10, tổng 2 mắt 19/10 được mấy điểm? Ít hơn mức mắt phải 10/10 tổng 18/10 bao nhiêu điểm?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "19/10",
+        "18/10"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Acuity-table pair (19/10 = 1 diem, 18/10 = 2 diem): value plus difference in one question.",
+      "evidence": {
+        "page": 23,
+        "node_id": "thông_tư_105_table_p23",
+        "span": "hông kính): | - | | | Thị lực mắt phải Tổng thị lực 2 mắt | - | | | 10/10 19/10 | 1 | | | 10/10 18/10 | 2 | | | 9/10 17/10 | 3 | | | 8/10 16/10 | 4 | | | 6,7/10 13/10 - 15/10 | 5 | | | 1, 2, 3, 4, 5/10 6/10 - 12/10 | 6 | | 1.2 | Thị lực sau chỉnh kính |"
+      }
+    },
+    {
+      "id": "V2-N3",
+      "category": "numeric_comparison",
+      "query": "Mắt phải 12/10 và mắt trái 5/10 thì tổng thị lực 2 mắt là bao nhiêu?",
+      "expected_document_ids": [
+        "thông_tư_106"
+      ],
+      "expected_pages": [
+        4
+      ],
+      "expected_answer_tokens": [
+        "15/10"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Worked example in the TT106 appendix amendment; measured answer gets the sum but cites page 51 instead of page 4.",
+      "evidence": {
+        "page": 4,
+        "node_id": "thông_tư_106_text_138",
+        "span": "Ví d: Mt phi 12/10, mt trái 5/10 thì tng thị lực 2 mt là 15/10."
+      }
+    },
+    {
+      "id": "V2-N4",
+      "category": "numeric_comparison",
+      "query": "Viễn thị +4,5D hơn viễn thị +2D bao nhiêu điểm?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "+ 4D",
+        "+ 1,5D"
+      ],
+      "expect_refusal": false,
+      "why_hard": "Hyperopia band difference (6 vs 4); anchor numeric item (measured: rule lists both bands).",
+      "evidence": {
+        "page": 23,
+        "node_id": "thông_tư_105_table_p23",
+        "span": "ến dưới + 3D | 4 | | | - Viễn thị từ + 3D đến dưới + 4D | 5 | | | - Viễn thị từ + 4D đến dưới + 5D | 6 | | | - Viễn thị đã phẫu thuật | Cho điểm theo mục 1.1 và tăng lên 1 điểm | | 4 | Loạn thị: | - | | | Sinh lý hoặc < 1D | 2 | | | ≥ 1D | 3 |"
+      }
+    }
+  ],
+  "approval": {
+    "approved_by": "owner tuilatri",
+    "recorded_by": "agent (transcription of the owner approval)",
+    "approved_at": "2026-12-24T00:00:00+00:00",
+    "note": "Owner turn 2026-12-24 approved proceeding after the official-text cross-check revisions (R1/R2/R4 rewritten from refusal to scored items, M3 completed to 7 articles, BMI threshold tokens kept per owner instruction)."
+  }
+}
