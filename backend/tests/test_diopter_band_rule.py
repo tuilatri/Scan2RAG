@@ -35,6 +35,23 @@ def test_open_ended_band_includes_its_lower_bound():
     assert "6 điểm" in answer[0]
 
 
+def test_band_difference_states_both_scores_and_the_gap():
+    """Difference questions must state both band scores and the difference.
+
+    Measured on hard-set v2 N1: the range branch listed bands but never
+    subtracted; the answer also lacked the spaced corpus label tokens.
+    """
+    answer = answer_diopter_band(
+        "Cận thị từ -5D trở lên nhiều hơn cận thị từ -3D đến dưới -4D bao nhiêu điểm?"
+    )
+    assert answer is not None
+    text = answer[0]
+    assert "- 5D" in text and "- 3D" in text
+    assert "được 6 điểm" in text and "được 4 điểm" in text
+    assert "chênh lệch 2 điểm" in text
+    assert answer[1] == "thông_tư_105"
+
+
 def test_the_corpus_abbreviation_diop_is_understood():
     """The documents write "1,5 diop"; requiring "diopt" made the rule defer.
 

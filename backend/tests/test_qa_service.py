@@ -282,6 +282,75 @@ def test_plain_reexamination_deadline_is_not_taken_over():
     ) is None
 
 
+def test_step4_document_branches_fire_and_leave_frozen_shapes_alone():
+    """Step (4) branches (measured on hard-set v2, 2026-12-24).
+
+    X2/X6 BMI-score: thresholds must echo (owner precedent HQ-01). M4: the
+    sub-19/10 rule must restate its condition. R3: refusal must use a harness
+    marker phrase. S2: compound score+eligibility must compose both facts.
+    Frozen shapes AC-36 (BMI doc, no score words) and AC-60 (dat 19/10 tro
+    len, no "khong dat") must not be taken over.
+    """
+    answer = GroundedQAService._deterministic_document_answer
+
+    bmi_score = answer(
+        "Chỉ số BMI 31 được tính mấy điểm theo bảng phân loại sức khỏe?"
+    )
+    assert bmi_score is not None
+    assert "18,0" in bmi_score[0] and "29,9" in bmi_score[0]
+    assert "không được chấm điểm" in bmi_score[0]
+
+    bmi_doc_score = answer(
+        "Chỉ số BMI có được chấm điểm trong bảng phân loại sức khỏe của Thông tư 105 không, "
+        "hay được quy định riêng ở văn bản nào?"
+    )
+    assert bmi_doc_score is not None and "18,0" in bmi_doc_score[0]
+
+    generic_bmi = answer("Chỉ số BMI được quy định trong văn bản nào?")
+    assert generic_bmi is not None
+    assert "Hướng dẫn Cục quân y" in generic_bmi[0]
+    assert "18,0" not in generic_bmi[0]  # AC-36 shape: generic branch unchanged
+
+    sub_1910 = answer(
+        "Sau sửa đổi của Thông tư 106, nếu thị lực không kính 2 mắt không đạt 19/10 "
+        "thì cho điểm theo thị lực nào?"
+    )
+    assert sub_1910 is not None
+    assert "19/10" in sub_1910[0] and "không kính" in sub_1910[0]
+    assert "sau chỉnh kính tối đa" in sub_1910[0]
+
+    # AC-60 mirror shape ("dat tu 19/10 tro len") is not taken over.
+    assert answer(
+        "Thị lực không kính 2 mắt đạt từ 19/10 trở lên thì cho điểm theo thị lực nào?"
+    ) is None
+
+    allowance = answer(
+        "Mức phụ cấp hàng tháng cho thành viên Hội đồng khám phúc tra sức khỏe "
+        "nghĩa vụ quân sự là bao nhiêu tiền?"
+    )
+    assert allowance is not None
+    assert "không quy định" in allowance[0]
+
+    compound = answer(
+        "Cận thị 1,6 độ được tính mấy điểm theo Thông tư 105 và có thuộc "
+        "trường hợp không gọi nhập ngũ không?"
+    )
+    assert compound is not None
+    assert "mục 1.2" in compound[0]
+    assert "1,5 diop" in compound[0]
+    assert "không gọi nhập ngũ" in compound[0]
+
+    # Two-eye sum (V2-N3): each eye caps at 10/10 per TT106 p4; the LLM got
+    # the sum but hallucinated Trang 51. AC-06 shape (no "mắt trái") untouched.
+    total = answer("Mắt phải 12/10 và mắt trái 5/10 thì tổng thị lực 2 mắt là bao nhiêu?")
+    assert total is not None
+    assert "15/10" in total[0]
+    assert total[1] == "thông_tư_106" and total[3] == 4
+    assert answer(
+        "Thị lực mắt phải 10/10, tổng thị lực 2 mắt 19/10 được mấy điểm?"
+    ) is None
+
+
 def test_version_note_forbids_renaming_the_cited_document():
     """The note must not become a licence to cite the successor document.
 

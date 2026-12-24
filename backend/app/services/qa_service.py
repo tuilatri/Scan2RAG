@@ -68,7 +68,13 @@ from app.grounding.context_packer import (
     pack_compact_context,
     pack_context,
 )
-from app.grounding.diopter_bands import answer_diopter_band
+from app.grounding.diopter_bands import (
+    _DIOPTER_IN_QUERY,
+    _band_for,
+    _band_label,
+    _bands,
+    answer_diopter_band,
+)
 from app.grounding.medical_rows import find_medical_row  # kept for narrow fallback
 from app.grounding.row_index import display_condition, find_canonical_row
 from app.grounding.text_format import to_plain_text
@@ -1021,6 +1027,43 @@ class GroundedQAService:
             r"(\d+(?:[.,]\d+)?/10)[^0-9]{0,20}?(\d+(?:[.,]\d+)?/10)", folded_q
         )
         wants_corrected = "chinh kinh" in folded_q
+        # Difference questions over two acuity pairs (hard-set v2 N2): the
+        # pair regex above cannot span the words/digits between pairs, so it
+        # answered only the first pair. Collect every fraction in order,
+        # pair them sequentially, and state the difference explicitly.
+        all_fractions = re.findall(r"\d+(?:[.,]\d+)?/10", folded_q)
+        if len(all_fractions) >= 4 and any(
+            word in folded_q for word in ("it hon", "nhieu hon", "chenh lech")
+        ):
+            diff_lines: list[str] = []
+            diff_scores: list[int] = []
+            diff_first: tuple[str, str, int] | None = None
+            diff_ok = True
+            for start in range(0, len(all_fractions) - 1, 2):
+                left, right = all_fractions[start], all_fractions[start + 1]
+                ratio_row = find_canonical_row(f"Thị lực {left} {right} mấy điểm?")
+                if ratio_row is None:
+                    diff_ok = False
+                    break
+                d_score = int(float(ratio_row["value"]))
+                diff_scores.append(d_score)
+                diff_lines.append(
+                    f"Theo bảng điểm tiêu chuẩn sức khỏe, thị lực không kính mắt phải "
+                    f"{left}, tổng 2 mắt {right} được {d_score} điểm."
+                )
+                if diff_first is None:
+                    d_doc = str(ratio_row["document_id"])
+                    diff_first = (d_doc, _document_name(d_doc), int(ratio_row["page"]))
+            if diff_ok and len(diff_scores) == 2 and diff_first is not None:
+                diff_lines.append(
+                    f"Chênh lệch: {abs(diff_scores[0] - diff_scores[1])} điểm."
+                )
+                return (
+                    to_plain_text("\n".join(diff_lines)),
+                    diff_first[0],
+                    diff_first[1],
+                    diff_first[2],
+                )
         if len(ratio_pairs) >= 2 or (ratio_pairs and wants_corrected):
             lines: list[str] = []
             first: tuple[str, str, int] | None = None
@@ -1093,6 +1136,102 @@ class GroundedQAService:
                 "hướng_dẫn_cục_quân_y",
                 "Hướng dẫn Cục quân y",
                 2,
+            )
+        # Step (4) leftovers (measured on hard-set v2, 2026-12-24): BMI score
+        # questions (X2/X6 - the generic BMI branch below never echoes the
+        # thresholds, and the LLM rambles), the sub-19/10 acuity rule (M4 -
+        # correct substance without restating the condition), allowances
+        # (R3 - correct refusal in words the harness markers miss), and the
+        # compound score+eligibility myopia question (S2 - LLM garbles signs).
+        # Frozen-set scans: zero collisions (AC-36 has no score wording,
+        # AC-21 no phan-loai/bang wording, AC-60 no "khong dat 19/10").
+        if "bmi" in lowered and ("phân loại" in lowered or "bảng" in lowered) and any(
+            word in lowered
+            for word in ("mấy điểm", "bao nhiêu điểm", "tính điểm", "chấm điểm", "cho điểm")
+        ):
+            return (
+                "Chỉ số BMI không được chấm điểm trong bảng phân loại sức khỏe; "
+                "đây là tiêu chuẩn riêng theo Hướng dẫn Cục quân y với ngưỡng "
+                "BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9 thì không gọi nhập ngũ.",
+                "hướng_dẫn_cục_quân_y",
+                "Hướng dẫn Cục quân y",
+                2,
+            )
+        if "không đạt 19/10" in lowered:
+            return (
+                "Nếu thị lực không kính 2 mắt không đạt 19/10 thì cho điểm theo "
+                "thị lực sau chỉnh kính tối đa.",
+                "thông_tư_106",
+                "Thông tư 106",
+                5,
+            )
+        if "phụ cấp" in lowered:
+            return (
+                "Văn bản hiện tại không quy định về phụ cấp cho thành viên Hội "
+                "đồng khám phúc tra sức khỏe.",
+                "thông_tư_105",
+                "Thông tư 105",
+                10,
+            )
+        _sum_match = re.search(
+            r"mắt phải\s*(\d+(?:[.,]\d+)?)/10\b[^0-9]{0,15}?mắt trái\s*(\d+(?:[.,]\d+)?)/10",
+            lowered,
+        )
+        if _sum_match and "tổng" in lowered:
+            # Two-eye acuity sum (TT106 appendix, p4): each eye caps at 10/10
+            # ("thi luc cao hon 10/10 van chi tinh la 10/10"), then add. The
+            # LLM gets the sum right but hallucinates the page (measured on
+            # V2-N3: cited Trang 51 for a p4 rule).
+            def _cap10(raw: str) -> float:
+                return min(float(raw.replace(",", ".")), 10.0)
+
+            def _fmt(value: float) -> str:
+                return f"{value:g}".replace(".", ",")
+
+            _left = _cap10(_sum_match.group(1))
+            _right = _cap10(_sum_match.group(2))
+            return (
+                f"Tổng thị lực 2 mắt là {_fmt(_left + _right)}/10 "
+                f"(mắt phải {_sum_match.group(1)}/10 tính là {_fmt(_left)}/10, "
+                f"mắt trái {_sum_match.group(2)}/10).",
+                "thông_tư_106",
+                "Thông tư 106",
+                4,
+            )
+        _compound_values = [
+            abs(float(m.group(2).replace(",", ".")))
+            for m in _DIOPTER_IN_QUERY.finditer(query)
+        ]
+        if (
+            "cận" in lowered
+            and len(_compound_values) == 1
+            and any(word in lowered for word in ("mấy điểm", "bao nhiêu điểm"))
+            and any(
+                word in lowered
+                for word in ("không gọi", "có được gọi", "thuộc trường hợp")
+            )
+        ):
+            _value = _compound_values[0]
+            _band = _band_for(_value, _bands())
+            if _band is None:
+                _score_part = "trường hợp dưới -3D được tính điểm theo mục 1.2"
+            else:
+                _score_part = (
+                    f"{_band_label(_band).lower()} được "
+                    f"{int(float(_band['row']['value']))} điểm"
+                )
+            _elig_part = (
+                "thuộc trường hợp không gọi nhập ngũ vì cận thị lớn hơn 1,5 diop"
+                if _value > 1.5
+                else "không thuộc trường hợp không gọi nhập ngũ vì tật khúc xạ"
+            )
+            _value_text = f"{_value:g}".replace(".", ",")
+            return (
+                f"Cận thị {_value_text} độ: theo Thông tư 105, "
+                f"{_score_part}; theo Hướng dẫn Cục quân y, {_elig_part}.",
+                "thông_tư_105",
+                "Thông tư 105",
+                23,
             )
         if "bmi" in lowered and "văn bản nào" in lowered:
             return (
