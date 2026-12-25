@@ -10,8 +10,14 @@ import re
 from dataclasses import dataclass
 
 _DEGREE_RE = r"(\d+(?:[.,]\d+)?)\s*(?:D|độ|diop)"
+# The separator is LAZY on purpose. With a greedy [^0-9]{0,20} the engine eats
+# " nhỏ " and then matches the bare "hơn" alternative, so "BMI nhỏ hơn 18,0"
+# parsed as direction "trên" (measured: AC-21 fell through to a stale BMI branch
+# and was answered with the opposite of the rule). Lazy gives the alternation
+# first chance at the earliest position, so "nhỏ hơn" is captured and the
+# normalisation below maps it to "dưới".
 _BMI_RE = re.compile(
-    r"bmi[^0-9]{0,20}(dưới|nhỏ hơn|thấp hơn|<|trên|lớn hơn|hơn|>)\s*"
+    r"bmi[^0-9]{0,20}?(dưới|nhỏ hơn|thấp hơn|<|trên|lớn hơn|hơn|>)\s*"
     r"(\d+(?:[.,]\d+)?)",
     re.IGNORECASE,
 )
