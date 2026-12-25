@@ -72,6 +72,8 @@ data/processed/*
 data/exports/*
 !data/exports/.gitkeep
 data/canonical/*
+data/idf_snapshot.json
+data/tools/
 data/vl18_evidence/*
 data/_backup/*
 data/bm25_index.json
