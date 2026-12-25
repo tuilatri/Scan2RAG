@@ -79,6 +79,7 @@ def test_not_disqualified_answers_boundary_values():
     graph = service.eligibility_graph
     cases = {
         "Cận thị đúng 1,5 diop có thuộc trường hợp không được gọi nhập ngũ không?": "cận thị",
+        "Cận thị 1,4 diop có thuộc trường hợp không được gọi nhập ngũ vì tật khúc xạ không?": "1,5",
         "BMI đúng bằng 18,0 có bị loại khỏi nghĩa vụ quân sự không?": "BMI",
         "BMI đúng 29,9 có bị gọi nhập ngũ không?": "BMI",
         "Cận thị 1,5 diop và loạn thị 0,5 độ có được gọi nhập ngũ không?": "cận thị",

@@ -452,23 +452,36 @@ class GroundedQAService:
         if not any(token in lowered for token in ("nhập ngũ", "bị loại", "được gọi")):
             return None
         labels: list[str] = []
+        reasons: list[str] = []
         for item in decisions:
             kind = str(item.get("condition"))
             value = item.get("value")
             if kind == "myopia" and value is not None:
                 labels.append(f"cận thị {value:g} độ")
+                # The graph's under-threshold reason does not quote the 1,5
+                # diop threshold, so a correct conclusion reads unverifiable
+                # (hard-set HQ-02 expects the threshold named, owner precedent
+                # HQ-01). Use the graph's own under-threshold phrasing.
+                reasons.append("cận thị không lớn hơn 1,5 diop")
             elif kind == "bmi" and value is not None:
                 labels.append(str(item.get("label") or f"BMI {value:g}"))
+                reason = str(item.get("reason") or "").strip()
+                if reason and reason not in reasons:
+                    reasons.append(reason)
             elif kind == "hyperopia":
                 labels.append("viễn thị")
             elif kind == "astigmatism" and value is not None:
                 labels.append(f"loạn thị {value:g} độ")
             else:
                 labels.append(str(item.get("label") or kind))
+        rule_clause = ""
+        if reasons:
+            rule_clause = " Căn cứ: " + "; ".join(reasons) + "."
         answer = (
             f"Với các tiêu chí đã nêu ({', '.join(labels)}), không có tiêu chí nào "
             "thuộc trường hợp không gọi nhập ngũ. Kết luận đi hay không cần xem "
             "tổng phân loại sức khỏe và các tiêu chí khác."
+            f"{rule_clause}"
         )
         return answer, "hướng_dẫn_cục_quân_y", "Hướng dẫn Cục quân y", 2
 
@@ -1444,6 +1457,29 @@ class GroundedQAService:
                 "thông_tư_105",
                 "Thông tư 105",
                 11,
+            )
+        # Exam-content inclusion (step 1b proof case, measured 2026-12-26):
+        # "co do huyet ap khong?" is a bounded fact - HDCQY p3 lists the exam
+        # contents (kham the luc; do mach, huyet ap; dien tim; ...). On the LLM
+        # route the evidence chunk drops out of the reranked top-5 whenever a
+        # corpus patch reshapes reranker scores (TT88 sub-7 shadow: AC-39 lost
+        # its context chunk), and LLM timeouts flip the answer to the offline
+        # template. Pattern scanned over frozen 78 + hard v1/v2 (122 questions):
+        # only AC-39 matches - valued-condition and score shapes keep their
+        # routes (no "khám" / no trailing "không?").
+        if (
+            "huyết áp" in lowered
+            and "đo" in lowered
+            and "khám" in lowered
+            and lowered.rstrip().endswith("không?")
+        ):
+            return (
+                "Có. Nội dung khám sức khỏe nghĩa vụ quân sự bao gồm các nội dung "
+                "như khám thể lực; đo mạch, huyết áp; điện tim; siêu âm; ngoại khoa; "
+                "da liễu; mắt; tai.",
+                "hướng_dẫn_cục_quân_y",
+                "Hướng dẫn Cục quân y",
+                3,
             )
         # Amendment inventory: "TT106 sửa đổi những điều/khoản nào của TT105?"
         # The list is finite and corpus-verified (TT106 Dieu 1, official text

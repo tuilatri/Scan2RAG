@@ -1,0 +1,56 @@
+{
+  "ruling_id": "P71.X2-TT88-sub7",
+  "decision": "apply_sub7_offset210_35nodes_under_measured_cycle",
+  "summary": "TT88 sub-batch 7 applies the next untouched slice of the X2 sentence-level repair (offset 210, 35 nodes / 7 lots) under the established measured cycle: byte-exact snapshot first, 0 validate_lot refusals, shadow gate, then the 3-run acceptance gate as referee. Offset 210-280 was never attempted; the historically failing range 70-140 stays untouched in this cycle.",
+  "owner_decision": "Owner turn 2026-12-24/25 approved continuing the deterministic-first program ('ok, bạn tiến hành đi', 'bạn tiếp tục đi') including finishing the TT88 X2 remainder under the plan in drafts/plans/122526_02_draft. Signing below is agent-transcribed under that delegation.",
+  "decided_by": "agent, under owner-delegated authority",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-25T15:42:00+00:00",
+  "scope": {
+    "document_id": "thông_tư_88",
+    "offset": 210,
+    "max_entries": 35,
+    "lots": 7,
+    "entries": 35,
+    "risk_class": "G2",
+    "manifest": "data/exports/analysis/p71_x2_manifest_tt88_sub7.json",
+    "snapshot": "data/_backup/p71_pre_x2tt88sub7_20261225_154244",
+    "builder_report": "data/exports/analysis/p71_x2_manifest_tt88_sub7_report.json"
+  },
+  "measured_evidence": {
+    "builder": "35 entries / 7 lots, validate_lot refusals: 0 (dry inventory over all 280 eligible TT88 entries also 0 refusals; skipped 44 validator-lock entries are outside the eligible list).",
+    "snapshot": "Byte-exact pre-apply snapshot created (runtime 6 files, experiment 5, clean corpus, bm25_index.json, 14 manifests, qdrant_db copy, hashes.json 27 entries, RESTORE.md)."
+  },
+  "conditions": [
+    "Snapshot before applying (done: data/_backup/p71_pre_x2tt88sub7_20261225_154244/); a failing sub-batch restores only that snapshot byte-exact.",
+    "0 validate_lot refusals required before signing (measured: 0).",
+    "After applying: rebuild BM25, re-ingest Qdrant, verify counts (BM25 7173 chunks, Qdrant 7176 points) and index consistency.",
+    "Shadow gate capture/compare against the sub6-era capture must show any changed questions explicitly; a metric_breaking attributable to these lots triggers rollback.",
+    "Acceptance gate 3 runs against the active baseline (b13146_boundary_fixes_acceptance1.json) is the referee; signed budget numbers untouched.",
+    "On PASS or bounded-only: keep, promote baseline, then (separately) consider sub8 (offset 245). On metric_breaking FAIL: roll back byte-exact, re-verify, stop.",
+    "A semantically wrong answer is never accepted, whatever the budget says."
+  ],
+  "budget_unchanged": "max_changed_questions (2) and max_citation_delta_per_question (2) are NOT edited.",
+  "outcome": {
+    "status": "ROLLED_BACK_metric_breaking_stop_chain",
+    "recorded_at": "2026-12-25T16:25:21+00:00",
+    "sub7_applied_evidence": {
+      "shadow_vs_sub6_capture": "13/78 questions changed context (p71_shadow_compare_x2tt88sub7.json); AC-39 lost thông_tư_88 chunk from context, replaced by thông_tư_105 chunk - same displacement signature as sub-4.",
+      "acceptance_gate": "FAIL 3 runs (p71_acceptance_gate.json, sub7-on capture): AC-39 refusal_marker_on in ALL 3 runs with provider lm_studio_local (real regression, not timeout flake) + 8 metric_breaking total incl. deterministic_offline timeout flips in runs 2-3, budget_exceeded 1. Attributable to these lots => rollback per conditions."
+    },
+    "rollback": {
+      "snapshot": "data/_backup/p71_pre_x2tt88sub7_20261225_154244",
+      "hashes_verified": "13/13 files OK (runtime 6, experiment 5, clean corpus, bm25_index.json)",
+      "index_consistency": "PASS (7173 BM25 chunks, 7176 Qdrant points, errors [])"
+    },
+    "post_rollback_gate_evidence": {
+      "clean_runs": "2 runs at baseline metrics exactly: 78/78 answer, 29/29 semantic, 68/68 citation_doc, 43/43 citation_page, refusal 10/78, cloud 0 - AC-39 recovered (no refusal_marker_on while provider=lm_studio_local).",
+      "remaining_fail_causes_not_established_attributable_to_sub7": [
+        "budget_exceeded wording 4>2 (AC-27/39/45/66) vs active baseline b13146_boundary_fixes_acceptance1.json in all runs - drift predates sub7 (present at HEAD after PR #104); absorb into baseline promotion is the pending owner policy decision, budget numbers NOT edited here.",
+        "run 3 timeout flake: server degraded to 15.5 tok/s (avg latency 2974ms), 5 questions flipped to deterministic_offline (AC-39/60/65/66/68) - known flake class, reproduced on fresh pinned server restart."
+      ]
+    },
+    "corpus_state": "Sub7 lots remain status=approved in the gitignored manifest (signature record) but content was reverted byte-exact in the corpus - MUST NOT re-apply without a new ruling. Totals unchanged: G1 1954 + X2 547 = 2501 nodes patched; 140 TT88 eligible nodes remain unpatched (70-140 known-bad, 210-245 bad-on-AC39, 245-280 never tried).",
+    "next_step": "Chain STOPPED per ruling conditions. Owner decides before any retry: fix retrieval-side fragility (trap S97) and/or absorb policy for wording drift, then optionally try offset 245-280."
+  }
+}

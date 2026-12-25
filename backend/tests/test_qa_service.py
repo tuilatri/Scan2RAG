@@ -282,6 +282,27 @@ def test_plain_reexamination_deadline_is_not_taken_over():
     ) is None
 
 
+def test_blood_pressure_measurement_inclusion_branch():
+    """Step 1b proof case (2026-12-26): the exam-contents fact (HDCQY p3 lists
+    "do mach, huyet ap" among the exam contents) answers deterministically
+    instead of riding the reranked LLM context that corpus patches reshuffle
+    (AC-39 flipped under TT88 sub-7). Valued-condition and score shapes keep
+    their routes."""
+    answer = GroundedQAService._deterministic_document_answer
+
+    hit = answer("Khám sức khỏe nghĩa vụ quân sự có đo huyết áp không?")
+    assert hit is not None
+    assert "đo mạch, huyết áp" in hit[0]
+    assert hit[1] == "hướng_dẫn_cục_quân_y" and hit[3] == 3
+
+    variant = answer("Có đo huyết áp trong khám sức khỏe nghĩa vụ quân sự không?")
+    assert variant is not None and "huyết áp" in variant[0]
+
+    assert answer("Huyết áp 160/100 có bị loại không?") is None
+    assert answer("Tăng huyết áp độ 1 được mấy điểm?") is None
+    assert answer("Đo huyết áp có được chấm điểm không?") is None
+
+
 def test_step4_document_branches_fire_and_leave_frozen_shapes_alone():
     """Step (4) branches (measured on hard-set v2, 2026-12-24).
 
