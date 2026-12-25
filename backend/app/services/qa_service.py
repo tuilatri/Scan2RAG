@@ -363,6 +363,17 @@ class GroundedQAService:
             return undecided_answer
         decision = self.eligibility_graph.decide_multi(query)
         if not decision.get("disqualified"):
+            # A condition that is present, valued and simply under the threshold
+            # still deserves a conclusion. Measured on the boundary probe
+            # (2026-12-25) these fell to the LLM, which hedged without concluding
+            # ("cận thị đúng 1,5 diop ...") or - worse - asserted a
+            # disqualification the rule does not support ("cận thị 1,5 diop và
+            # loạn thị 0,5 độ có được gọi nhập ngũ không?" -> "không gọi nhập
+            # ngũ", measured wrong). The graph already knows these are not
+            # disqualifying; surface that, scoped to the criteria named.
+            not_disqualified = self._not_disqualified_answer(query, decision)
+            if not_disqualified is not None:
+                return not_disqualified
             return None
 
         decisions = list(decision.get("decisions", []))
@@ -413,6 +424,52 @@ class GroundedQAService:
             f"{rule_clause}{notes} [Hướng dẫn Cục quân y, Trang 2]"
         )
 
+        return answer, "hướng_dẫn_cục_quân_y", "Hướng dẫn Cục quân y", 2
+
+    def _not_disqualified_answer(
+        self, query: str, decision: dict[str, Any]
+    ) -> tuple[str, str, str, int] | None:
+        """Conclude that the named criteria do not disqualify, when they fully do.
+
+        The eligibility graph only had a disqualifying answer, so a condition
+        that is present, valued and simply under the threshold ("cận thị đúng
+        1,5 diop", "BMI đúng 29,9") returned None and fell to the LLM. Measured
+        on the boundary probe (2026-12-25) the LLM either hedged without
+        concluding or asserted a disqualification the rule does not support. The
+        graph already knows these are not disqualifying; this surfaces that,
+        scoped to the criteria actually named and hedged on everything else.
+        """
+        decisions = list(decision.get("decisions") or [])
+        if not decisions:
+            return None
+        # Every named condition must carry a concrete value: a value-less
+        # condition means the graph could not evaluate it, so no conclusion is
+        # safe. This also keeps the path off the frozen visual-acuity / bare
+        # astigmatism questions that carry no number (AC-14/AC-52/AC-60).
+        if any(item.get("value") is None for item in decisions):
+            return None
+        lowered = query.lower()
+        if not any(token in lowered for token in ("nhập ngũ", "bị loại", "được gọi")):
+            return None
+        labels: list[str] = []
+        for item in decisions:
+            kind = str(item.get("condition"))
+            value = item.get("value")
+            if kind == "myopia" and value is not None:
+                labels.append(f"cận thị {value:g} độ")
+            elif kind == "bmi" and value is not None:
+                labels.append(str(item.get("label") or f"BMI {value:g}"))
+            elif kind == "hyperopia":
+                labels.append("viễn thị")
+            elif kind == "astigmatism" and value is not None:
+                labels.append(f"loạn thị {value:g} độ")
+            else:
+                labels.append(str(item.get("label") or kind))
+        answer = (
+            f"Với các tiêu chí đã nêu ({', '.join(labels)}), không có tiêu chí nào "
+            "thuộc trường hợp không gọi nhập ngũ. Kết luận đi hay không cần xem "
+            "tổng phân loại sức khỏe và các tiêu chí khác."
+        )
         return answer, "hướng_dẫn_cục_quân_y", "Hướng dẫn Cục quân y", 2
 
     def _authoritative_score_answer(
@@ -881,8 +938,17 @@ class GroundedQAService:
             doc_id = str(scope["document_id"])
             doc_name = _document_name(doc_id)
             page = int(scope["page"])
+            # Corpus-true fallback (measured 2026-12-25): the previous text said
+            # BMI under 18.0 is "not excluded but scored" - the opposite of HDCQY
+            # p2 ("không gọi nhập ngũ ... chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn
+            # 29,9") and p4 (BMI is a separate standard, not scored for
+            # classification). It only ever passed AC-21 because "bị loại" is a
+            # substring of "không bị loại"; AC-21 is now answered correctly by
+            # the eligibility graph, and this branch is a last-resort fallback.
             answer = (
-                f"Chỉ số BMI dưới 18,0 không bị loại mà được chấm điểm theo {doc_name}, trang {page}."
+                f"Theo {doc_name}, chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9 thì "
+                f"không gọi nhập ngũ; BMI là tiêu chuẩn riêng, không cho điểm "
+                f"phân loại sức khỏe (trang {page})."
             )
             return to_plain_text(answer), doc_id, doc_name, page
 

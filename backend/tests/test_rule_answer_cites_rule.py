@@ -54,11 +54,19 @@ def test_conclusion_and_citation_are_unchanged_by_the_reason():
     assert page == 2
 
 
-def test_a_condition_that_does_not_disqualify_is_not_answered_by_this_rule():
-    # 1,4 diop is below the threshold: the rule must defer, not answer.
-    assert _service()._deterministic_decision_answer(
+def test_a_condition_that_does_not_disqualify_gets_the_not_disqualified_answer():
+    # 1,4 diop is below the threshold: it must NOT get the disqualifying answer.
+    # Before the boundary fix (2026-12-25) it returned None and fell to the LLM;
+    # it is now answered by the scoped not-disqualified path. The point of this
+    # test is unchanged: a sub-threshold condition never receives the
+    # "Không gọi nhập ngũ ..." disqualifying answer.
+    answer = _service()._deterministic_decision_answer(
         "Cận thị 1,4 diop có thuộc trường hợp không được gọi nhập ngũ vì tật khúc xạ không?"
-    ) is None
+    )
+    assert answer is not None
+    text = answer[0]
+    assert not text.startswith("Không gọi nhập ngũ")
+    assert "không có tiêu chí nào thuộc trường hợp không gọi nhập ngũ" in text
 
 
 def test_reason_is_not_duplicated_when_several_conditions_share_it():

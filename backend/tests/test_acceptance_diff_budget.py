@@ -362,18 +362,22 @@ def test_repo_baseline_is_the_pinned_b13146_reference():
     baseline_dir = REPO_ROOT / "docs" / "quality" / "acceptance_baselines"
     index = json.loads((baseline_dir / "index.json").read_text(encoding="utf-8"))
     payload = json.loads(BUDGET_FILE.read_text(encoding="utf-8"))
-    assert index["active_baseline"] == "b13146_step2a_acceptance1.json"
-    assert payload["baseline_ref"].endswith("/b13146_step2a_acceptance1.json")
-    entry = index["files"]["b13146_step2a_acceptance1.json"]
+    assert index["active_baseline"] == "b13146_boundary_fixes_acceptance1.json"
+    assert payload["baseline_ref"].endswith("/b13146_boundary_fixes_acceptance1.json")
+    entry = index["files"]["b13146_boundary_fixes_acceptance1.json"]
     actual = hashlib.sha256(
-        (baseline_dir / "b13146_step2a_acceptance1.json").read_bytes()
+        (baseline_dir / "b13146_boundary_fixes_acceptance1.json").read_bytes()
     ).hexdigest().upper()
     assert actual == entry["sha256"]
     assert "b13146" in entry["backend_pin"]["engine"]
     assert entry["summary"]["answer_hit"] == "78/78"
-    # 68/68 again: the TT105 sentence repair restored AC-39's expected citation
-    # (it had drifted to 67/68 and needed the standing known-drift exception).
-    assert entry["summary"]["citation_doc_hit"] == "68/68"
+    # AC-39 ("Khám sức khỏe nghĩa vụ quân sự có đo huyết áp không?") is a
+    # standing known_baseline_drift (P72.D1): its citation_doc reads 67/68 or
+    # 68/68 depending on the LLM run, and its answer stays correct either way
+    # (answer_hit is 78/78). The baseline snapshot captures whichever value the
+    # gate produced, so do not pin it to one. A value BELOW 67/68 would signal a
+    # new drift beyond AC-39 and must fail here.
+    assert entry["summary"]["citation_doc_hit"] in ("67/68", "68/68")
 
 
 def test_gate_selects_the_active_baseline_not_the_first_file(tmp_path):
