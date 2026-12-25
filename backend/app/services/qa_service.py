@@ -76,7 +76,7 @@ from app.grounding.diopter_bands import (
     answer_diopter_band,
 )
 from app.grounding.medical_rows import find_medical_row  # kept for narrow fallback
-from app.grounding.row_index import display_condition, find_canonical_row
+from app.grounding.row_index import _rows, display_condition, find_canonical_row
 from app.grounding.text_format import to_plain_text
 from app.grounding.vl18_evidence import evidence_for
 from app.guards.scope_guard import SCOPE_REFUSAL_MESSAGE, scope_refusal_message
@@ -1167,6 +1167,43 @@ class GroundedQAService:
             band_answer = answer_diopter_band(query)
             if band_answer is not None:
                 return band_answer
+            # Single two-eye total ("thị lực không kính 2 mắt đúng 19/10 được
+            # mấy điểm?"): pair matching needs both numbers, so a lone total
+            # fell to the LLM, which misread the acuity table (measured
+            # 2026-12-25: answered 2 points for 19/10; the row says 1). Totals
+            # are unique across the acuity rows, so match the total element(s)
+            # only - never the right-eye element, which alone decides nothing.
+            # AC-60 shape ("đạt từ 19/10 trở lên thì cho điểm theo...") has no
+            # score intent and stays on its route (verified by test).
+            if (
+                len(all_fractions) == 1
+                and "thi luc" in folded_q
+                and self._has_score_intent(query)
+                and ("tong" in folded_q or "2 mat" in folded_q)
+            ):
+                def _frac_value(text: str) -> float:
+                    return float(text[:-3].replace(",", "."))
+
+                _target = _frac_value(all_fractions[0])
+                _exact: dict[str, Any] | None = None
+                _ranged: dict[str, Any] | None = None
+                for _candidate in _rows():
+                    _cond_fracs = re.findall(
+                        r"\d+(?:[.,]\d+)?/10", str(_candidate.get("condition") or "")
+                    )
+                    if len(_cond_fracs) < 2:
+                        continue
+                    _totals = [_frac_value(f) for f in _cond_fracs[1:]]
+                    if len(_totals) == 1 and _target == _totals[0]:
+                        _exact = _candidate
+                        break
+                    if (
+                        _ranged is None
+                        and len(_totals) >= 2
+                        and min(_totals) <= _target <= max(_totals)
+                    ):
+                        _ranged = _candidate
+                row = _exact or _ranged
         if row is not None:
             score = int(float(row["value"]))
             condition = display_condition(str(row["condition"]))
