@@ -35,6 +35,44 @@ def test_acuity_difference_states_both_pairs_and_the_gap():
     assert page == 23
 
 
+def test_single_two_eye_total_matches_its_acuity_row():
+    """Lone two-eye totals must resolve to their acuity row (measured B-04).
+
+    "Thị lực không kính 2 mắt đúng 19/10 được mấy điểm?" fell to the LLM, which
+    answered 2 points; the appendix row (10/10, 19/10) says 1. Totals are
+    unique across rows, so the total element alone identifies the row - the
+    right-eye element alone must never match (it decides nothing).
+    """
+    service = GroundedQAService(
+        hybrid_searcher=Mock(), reranker=Mock(), model_router=Mock(), corpus_graph=Mock()
+    )
+    cases = [
+        ("Thị lực không kính 2 mắt đúng 19/10 được mấy điểm?", 1),
+        ("Thị lực không kính 2 mắt đạt 18/10 được mấy điểm?", 2),
+        ("Thị lực không kính 2 mắt đạt 14/10 được mấy điểm?", 5),
+        ("Thị lực không kính 2 mắt đạt 8/10 được mấy điểm?", 6),
+    ]
+    for query, expected in cases:
+        result = service._medical_row_answer(query)
+        assert result is not None, query
+        answer, doc_id, _doc_name, page = result
+        assert f"được {expected} điểm" in answer, query
+        assert doc_id == "thông_tư_105" and page == 23, query
+
+
+def test_single_total_does_not_take_over_other_shapes():
+    """AC-60 (no score intent) and right-eye-only queries stay off this path."""
+    service = GroundedQAService(
+        hybrid_searcher=Mock(), reranker=Mock(), model_router=Mock(), corpus_graph=Mock()
+    )
+    assert service._medical_row_answer(
+        "Thị lực không kính 2 mắt đạt từ 19/10 trở lên thì cho điểm theo thị lực nào?"
+    ) is None
+    assert service._medical_row_answer(
+        "Thị lực mắt phải 9/10 được mấy điểm?"
+    ) is None
+
+
 def test_medical_row_answer_cites_real_page_and_has_no_placeholder():
     service = GroundedQAService(
         hybrid_searcher=Mock(), reranker=Mock(), model_router=Mock(), corpus_graph=Mock()
