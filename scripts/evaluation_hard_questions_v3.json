@@ -1,0 +1,461 @@
+{
+  "generated_at": "2026-12-26T06:00:45.653784+00:00",
+  "status": "owner_approved",
+  "note": "Hard set v3 - boundary probes around numeric thresholds (plan 122626_04). 19 questions owner-approved 2026-12-26; every expectation traces to a corpus fact_id / rule chunk in source. BP-01..06 (myopia concrete values naming TT105) are verified by the 4b fix and will join after owner confirmation; BP-17/18 (acuity band-range values) wait for canonical (2b) band containment.",
+  "questions": [
+    {
+      "id": "BP-07",
+      "category": "boundary_probe_hyperopia_score",
+      "query": "Người bị viễn thị 1,5 độ được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "4 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_010",
+        "band": [
+          1.5,
+          3.0
+        ],
+        "value_type": "score"
+      },
+      "note": "boundary: band start (inclusive) expecting 4 points"
+    },
+    {
+      "id": "BP-08",
+      "category": "boundary_probe_hyperopia_score",
+      "query": "Người bị viễn thị 2,25 độ được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "4 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_010",
+        "band": [
+          1.5,
+          3.0
+        ],
+        "value_type": "score"
+      },
+      "note": "interior of band expecting 4 points"
+    },
+    {
+      "id": "BP-09",
+      "category": "boundary_probe_hyperopia_score",
+      "query": "Người bị viễn thị 3 độ được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "5 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_011",
+        "band": [
+          3.0,
+          4.0
+        ],
+        "value_type": "score"
+      },
+      "note": "boundary: band start (inclusive) expecting 5 points"
+    },
+    {
+      "id": "BP-10",
+      "category": "boundary_probe_hyperopia_score",
+      "query": "Người bị viễn thị 3,5 độ được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "5 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_011",
+        "band": [
+          3.0,
+          4.0
+        ],
+        "value_type": "score"
+      },
+      "note": "interior of band expecting 5 points"
+    },
+    {
+      "id": "BP-11",
+      "category": "boundary_probe_hyperopia_score",
+      "query": "Người bị viễn thị 4 độ được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "6 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_012",
+        "band": [
+          4.0,
+          5.0
+        ],
+        "value_type": "score"
+      },
+      "note": "boundary: band start (inclusive) expecting 6 points"
+    },
+    {
+      "id": "BP-12",
+      "category": "boundary_probe_hyperopia_score",
+      "query": "Người bị viễn thị 4,5 độ được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "6 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_012",
+        "band": [
+          4.0,
+          5.0
+        ],
+        "value_type": "score"
+      },
+      "note": "interior of band expecting 6 points"
+    },
+    {
+      "id": "BP-13",
+      "category": "boundary_probe_acuity",
+      "query": "Thị lực mắt phải 10/10 và tổng thị lực 2 mắt 19/10 được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "1 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_001",
+        "pair": [
+          10.0,
+          19.0
+        ],
+        "value_type": "score"
+      },
+      "note": "exact corpus pair expecting 1 points"
+    },
+    {
+      "id": "BP-14",
+      "category": "boundary_probe_acuity",
+      "query": "Thị lực mắt phải 10/10 và tổng thị lực 2 mắt 18/10 được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "2 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_002",
+        "pair": [
+          10.0,
+          18.0
+        ],
+        "value_type": "score"
+      },
+      "note": "exact corpus pair expecting 2 points"
+    },
+    {
+      "id": "BP-15",
+      "category": "boundary_probe_acuity",
+      "query": "Thị lực mắt phải 9/10 và tổng thị lực 2 mắt 17/10 được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "3 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_003",
+        "pair": [
+          9.0,
+          17.0
+        ],
+        "value_type": "score"
+      },
+      "note": "exact corpus pair expecting 3 points"
+    },
+    {
+      "id": "BP-16",
+      "category": "boundary_probe_acuity",
+      "query": "Thị lực mắt phải 8/10 và tổng thị lực 2 mắt 16/10 được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "4 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_004",
+        "pair": [
+          8.0,
+          16.0
+        ],
+        "value_type": "score"
+      },
+      "note": "exact corpus pair expecting 4 points"
+    },
+    {
+      "id": "BP-19",
+      "category": "boundary_probe_myopia_eligibility",
+      "query": "Công dân cận thị 1,4 diop có được gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "không có tiêu chí nào"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "rule_chunk": "hướng_dẫn_cục_quân_y p2 (cận thị lớn hơn 1,5 diop)",
+        "value": 1.4
+      },
+      "note": "boundary 1,4 diop (under)"
+    },
+    {
+      "id": "BP-20",
+      "category": "boundary_probe_myopia_eligibility",
+      "query": "Công dân cận thị 1,5 diop có được gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "không có tiêu chí nào"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "rule_chunk": "hướng_dẫn_cục_quân_y p2 (cận thị lớn hơn 1,5 diop)",
+        "value": 1.5
+      },
+      "note": "boundary 1,5 diop (at)"
+    },
+    {
+      "id": "BP-21",
+      "category": "boundary_probe_myopia_eligibility",
+      "query": "Công dân cận thị 1,6 diop có được gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "cận thị lớn hơn 1,5 diop"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "rule_chunk": "hướng_dẫn_cục_quân_y p2 (cận thị lớn hơn 1,5 diop)",
+        "value": 1.6
+      },
+      "note": "boundary 1,6 diop (over)"
+    },
+    {
+      "id": "BP-22",
+      "category": "boundary_probe_bmi_eligibility",
+      "query": "Chỉ số BMI 17,9 có được gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "BMI ngoài ngưỡng"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "rule_chunks": [
+          "thông_tư_68 p1 chunk_0037-0038",
+          "hướng_dẫn_cục_quân_y p2 chunk_0049"
+        ],
+        "value": 17.9
+      },
+      "note": "boundary BMI 17,9 (under)"
+    },
+    {
+      "id": "BP-23",
+      "category": "boundary_probe_bmi_eligibility",
+      "query": "Chỉ số BMI 18 có được gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "không có tiêu chí nào"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "rule_chunks": [
+          "thông_tư_68 p1 chunk_0037-0038",
+          "hướng_dẫn_cục_quân_y p2 chunk_0049"
+        ],
+        "value": 18.0
+      },
+      "note": "boundary BMI 18 (at_low)"
+    },
+    {
+      "id": "BP-24",
+      "category": "boundary_probe_bmi_eligibility",
+      "query": "Chỉ số BMI 25 có được gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "không có tiêu chí nào"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "rule_chunks": [
+          "thông_tư_68 p1 chunk_0037-0038",
+          "hướng_dẫn_cục_quân_y p2 chunk_0049"
+        ],
+        "value": 25.0
+      },
+      "note": "boundary BMI 25 (interior)"
+    },
+    {
+      "id": "BP-25",
+      "category": "boundary_probe_bmi_eligibility",
+      "query": "Chỉ số BMI 29,9 có được gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "không có tiêu chí nào"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "rule_chunks": [
+          "thông_tư_68 p1 chunk_0037-0038",
+          "hướng_dẫn_cục_quân_y p2 chunk_0049"
+        ],
+        "value": 29.9
+      },
+      "note": "boundary BMI 29,9 (at_high)"
+    },
+    {
+      "id": "BP-26",
+      "category": "boundary_probe_bmi_eligibility",
+      "query": "Chỉ số BMI 30 có được gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "BMI ngoài ngưỡng"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "rule_chunks": [
+          "thông_tư_68 p1 chunk_0037-0038",
+          "hướng_dẫn_cục_quân_y p2 chunk_0049"
+        ],
+        "value": 30.0
+      },
+      "note": "boundary BMI 30 (over)"
+    },
+    {
+      "id": "BP-27",
+      "category": "boundary_probe_hyperopia_eligibility",
+      "query": "Công dân bị viễn thị 2 độ có được gọi nhập ngũ không?",
+      "expected_document_ids": [
+        "hướng_dẫn_cục_quân_y"
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_answer_tokens": [
+        "viễn thị"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "rule_chunk": "hướng_dẫn_cục_quân_y p2 (viễn thị các mức độ)",
+        "value": 2.0
+      },
+      "note": "rule without numeric threshold: any level disqualifies"
+    }
+  ]
+}

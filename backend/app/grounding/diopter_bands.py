@@ -44,6 +44,16 @@ _SCORE_INTENT = (
 # while the document-agnostic one cites Thông tư 105 p23 (measured on the
 # acceptance dataset). Answering either from a hardcoded document would be wrong.
 _DOCUMENT_MENTION = re.compile(r"(thong\s*tu|thông\s*tư|vbhn|hop\s*nhat|hợp\s*nhất)")
+# Boundary probes BP-01..06 (2026-12-26) showed the blanket deferral above also
+# blocks the natural "theo Thông tư 105" phrasing of a concrete-value question,
+# which then timed out on the LLM path into the refusal template. The band rows
+# this rule reads ARE Thông tư 105 p23 rows, so naming TT105 makes the citation
+# correct: answer those deterministically. Any other naming (VBHN-88/TT88/TT106,
+# or several documents at once) keeps the deferral.
+_TT105_MENTION = re.compile(r"thong[\s_]*tu[\s_]*105", re.IGNORECASE)
+_OTHER_DOC_MENTION = re.compile(
+    r"thong[\s_]*tu[\s_]*(?:88|106)|vbhn|hop[\s_]*nhat", re.IGNORECASE
+)
 
 
 def _magnitude(raw: str) -> float:
@@ -146,8 +156,13 @@ def answer_diopter_band(query: str) -> tuple[str, str, str, int] | None:
     folded = normalize_query(query).replace("đ", "d")
     if _MYOPIC_TOKEN not in folded:
         return None
+    tt105_named = False
     if _DOCUMENT_MENTION.search(folded) or _DOCUMENT_MENTION.search(str(query)):
-        return None
+        # Only the TT105-only naming may be answered here (see _TT105_MENTION
+        # above); every other document naming keeps the retrieval/LLM path.
+        if _OTHER_DOC_MENTION.search(folded) or not _TT105_MENTION.search(folded):
+            return None
+        tt105_named = True
     if not any(token in folded for token in _SCORE_INTENT):
         return None
 
@@ -156,6 +171,11 @@ def answer_diopter_band(query: str) -> tuple[str, str, str, int] | None:
         return None
 
     bands = _bands()
+    if tt105_named:
+        # Guarantee the citation: keep only the TT105 rows (the question names
+        # TT105, so a TT88 row - if the index ever carries one - would cite the
+        # wrong document).
+        bands = [b for b in bands if str(b["row"].get("document_id")) == "thông_tư_105"]
     if not bands:
         return None
 
