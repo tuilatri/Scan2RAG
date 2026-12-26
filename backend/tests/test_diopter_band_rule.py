@@ -164,6 +164,32 @@ def test_question_naming_a_document_is_deferred():
     assert answer_diopter_band("Cận thị từ -5D trở lên theo văn bản hợp nhất 88 mấy điểm?") is None
 
 
+def test_concrete_value_naming_tt105_is_answered_deterministically():
+    """Boundary probes BP-01..06 (2026-12-26): the natural "theo Thông tư 105"
+    phrasing of a concrete-value myopia question used to defer unconditionally
+    and measurably timed out on the LLM path into the refusal template. The
+    band rows ARE TT105 p23 rows, so naming TT105 makes the citation correct."""
+    for query, token in (
+        ("Người cận thị 3 diop được tính mấy điểm theo Thông tư 105?", "4"),
+        ("Người cận thị 3,5 diop được tính mấy điểm theo Thông tư 105?", "4"),
+        ("Người cận thị 4 diop được tính mấy điểm theo Thông tư 105?", "5"),
+        ("Người cận thị 5,5 diop được tính mấy điểm theo Thông tư 105?", "6"),
+    ):
+        answer = answer_diopter_band(query)
+        assert answer is not None, query
+        _text, doc, _name, page = answer
+        assert (doc, page) == ("thông_tư_105", 23), query
+        assert token in _text, query
+
+
+def test_document_namings_other_than_tt105_stay_deferred():
+    """The frozen AC-11/12/13 citation expectations (VBHN-88 -> TT88 p29) and
+    the TT106/multi-document shapes must keep deferring to retrieval+LLM."""
+    assert answer_diopter_band("Người cận thị 3 diop theo văn bản hợp nhất 88 được mấy điểm?") is None
+    assert answer_diopter_band("Người cận thị 3 diop theo Thông tư 106 được mấy điểm?") is None
+    assert answer_diopter_band("Cận thị 3 diop giữa Thông tư 105 và Thông tư 106 mấy điểm?") is None
+
+
 def test_frozen_band_questions_the_rule_makes_deterministic():
     """AC-03 and AC-78 keep their frozen citations (TT105 p23) deterministically."""
     frozen = {
