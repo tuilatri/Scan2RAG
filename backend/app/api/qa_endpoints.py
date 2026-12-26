@@ -35,11 +35,28 @@ router = APIRouter(prefix="/api/v1", tags=["Question Answering"])
 
 
 # Pydantic Schemas
+class ChatTurn(BaseModel):
+    """One conversation turn, oldest first (multi-turn step 7).
+
+    The client owns the conversation (stateless server); history is used ONLY
+    to resolve elliptical follow-ups into standalone questions - the answer
+    cascade never sees it, so single-turn behaviour is unchanged.
+    """
+
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., min_length=1, max_length=2000)
+
+
 class QueryRequest(BaseModel):
     query: str = Field(..., min_length=2, max_length=1000, description="User question in Vietnamese")
     top_k_retrieval: int = Field(default=15, ge=1, le=50, description="Candidate chunks to retrieve")
     top_k_rerank: int = Field(default=5, ge=1, le=10, description="Top chunks after reranking")
     filter_superseded: bool = Field(default=True, description="Filter out superseded articles")
+    history: list[ChatTurn] = Field(
+        default_factory=list,
+        max_length=12,
+        description="Previous turns (oldest first) for follow-up resolution; empty = single-turn",
+    )
 
 
 class CitationItem(BaseModel):
@@ -63,6 +80,10 @@ class QueryResponse(BaseModel):
     latency_retrieval_ms: float
     latency_rerank_ms: float
     latency_total_ms: float
+    # Multi-turn transparency (step 7): set when an elliptical follow-up was
+    # resolved against history; absent/False on the single-turn path.
+    resolved_query: str | None = None
+    query_resolved: bool = False
 
 
 class CompareRequest(BaseModel):
@@ -184,6 +205,7 @@ def query_legal_rag(
             top_k_retrieval=payload.top_k_retrieval,
             top_k_rerank=payload.top_k_rerank,
             filter_superseded=payload.filter_superseded,
+            history=[turn.model_dump() for turn in payload.history],
         )
         return result
     except Exception:
@@ -203,6 +225,7 @@ def query_legal_rag_stream(
             top_k_retrieval=payload.top_k_retrieval,
             top_k_rerank=payload.top_k_rerank,
             filter_superseded=payload.filter_superseded,
+            history=[turn.model_dump() for turn in payload.history],
         )
         return StreamingResponse(
             generator,

@@ -43,6 +43,8 @@ export interface QueryRequest {
   top_k_retrieval?: number
   top_k_rerank?: number
   filter_superseded?: boolean
+  /** Previous turns (oldest first) for follow-up resolution; empty = single-turn. */
+  history?: { role: "user" | "assistant"; content: string }[]
 }
 
 export interface QueryResponse {
@@ -55,4 +57,7 @@ export interface QueryResponse {
   latency_retrieval_ms: number
   latency_rerank_ms: number
   latency_total_ms: number
+  /** Set when an elliptical follow-up was resolved against history (multi-turn step 7). */
+  resolved_query?: string | null
+  query_resolved?: boolean
 }
