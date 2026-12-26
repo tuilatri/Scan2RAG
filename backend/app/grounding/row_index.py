@@ -73,7 +73,18 @@ def _has_numeric_match(row_text: str, query_text: str) -> bool:
 def _normalize_label(text: str) -> str:
     """Fold a corpus row label but do not reinterpret legitimate words."""
     folded = _fold(text)
+    # Mirror normalize_query's synonym folding so rows containing these words
+    # stay reachable by queries phrased with them. The folding used to be
+    # asymmetric (query side: khong/mat/mot folded; row side: only thiu),
+    # which made rows like "Khong anh huong den thi luc" unreachable - and
+    # worse, let a sibling row WITHOUT the word win with a different score
+    # (measured by the coverage map: value 2 answered as 4). Same order as
+    # normalize_query so both sides land on the same tokens.
+    folded = re.sub(r"\bkhong co\b", "thieu", folded)
+    folded = re.sub(r"\bmat\b", "thieu", folded)
     folded = re.sub(r"\bthiu\b", "thieu", folded)
+    folded = re.sub(r"\bmot\b", "1", folded)
+    folded = re.sub(r"\bkhong\b", "thieu", folded)
     return folded
 
 
@@ -161,6 +172,16 @@ def find_canonical_row(query: str) -> dict[str, Any] | None:
     rows = _rows()
     exact = [row for row in rows if row["normalized"] in normalized]
     if exact:
-        return exact[0]
+        # A query naming a specific row also contains the shorter labels of
+        # its parents/siblings ("block nhi that do II" contains the label of
+        # the grade-I row), and first-match used to answer with the SHORTER
+        # row's score - confidently wrong (measured by the coverage map:
+        # grade II answered 4 instead of 5; a cured-valve continuation row
+        # answered 3 instead of 2). Most specific (longest) label wins.
+        return max(exact, key=lambda row: len(row["normalized"]))
     matched = [row for row in rows if _match(row, normalized)]
-    return matched[0] if matched else None
+    if not matched:
+        return None
+    # Token-subset matches: prefer the row carrying the most content, same
+    # specificity principle as the exact branch.
+    return max(matched, key=lambda row: len(row["normalized"].split()))
