@@ -1547,9 +1547,18 @@ class GroundedQAService:
                 "Thông tư 106",
                 1,
             )
-        if ("vbhn 88" in lowered or "văn bản hợp nhất 88" in lowered) and (
-            "trang" in lowered or "phụ lục" in lowered
-        ):
+        # "Thông tư 88" naming added 2026-12-26 (multi-turn probe S5-T2): the
+        # corpus document thông_tư_88 IS the consolidated 88/VBHN-BQP text, so
+        # a page question phrased with either name gets the same grounded
+        # answer (appendix table at p29, identical to TT105 p23 - AC-42
+        # grounding). Collision scan over frozen 78 + v1/v2/v3: zero hits
+        # beyond the intended follow-up shape.
+        if (
+            "vbhn 88" in lowered
+            or "văn bản hợp nhất 88" in lowered
+            or "thông tư 88" in lowered
+            or "thông_tư_88" in lowered
+        ) and ("trang" in lowered or "phụ lục" in lowered):
             return (
                 "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang 29 của "
                 "Văn bản hợp nhất số 88/VBHN-BQP.",
@@ -1946,6 +1955,8 @@ class GroundedQAService:
             token in lowered
             for token in ("mấy điểm", "bao nhiêu điểm", "chấm mấy", "chấm bao nhiêu", "cho mấy điểm")
         )
+
+
 
     def _visual_acuity_fact(self, query: str) -> dict[str, Any] | None:
         """Find the single canonical score row matching a visual-acuity question."""

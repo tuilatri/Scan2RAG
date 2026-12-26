@@ -145,6 +145,44 @@ def _load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+_ARTIFACT_CHARS = " \t\r\n+-\u00a0\u2002\u2003\u200b.,;:!?\"'`^~"
+
+
+def _is_signal_token(token: str) -> bool:
+    """True when a folded label token can actually discriminate a row.
+
+    Table cells carry OCR artifacts - lone '+', a leading ' E', stray single
+    letters, range symbols - that never appear in clean user wording. The
+    subset check used to require them, so a clean query missed its own row
+    (measured 2026-12-26 by the multi-turn probe: the clean phrasing of a
+    maxillofacial-tumor row whose label starts with an ' E' artifact fell to
+    the LLM, while the artifact-carrying phrasing matched). A token carries
+    signal when its artifact-free core has at least 2 characters or is a
+    digit; digits stay because numeric bands discriminate rows.
+    """
+    core = token.strip(_ARTIFACT_CHARS)
+    return len(core) >= 2 or core.isdigit()
+
+
+_FRAGMENT_PREFIXES = ("+", "•", "*")
+
+
+def _is_fragment_row(row: dict[str, Any]) -> bool:
+    """Table continuation cells ('+ Đã điều trị ổn định', '+ Hoàn toàn', ...).
+
+    A fragment label only means something under its parent disease row, so a
+    standalone query must not be answered from it - measured 2026-12-26: the
+    legal question 'Văn bản hợp nhất 88 thay thế HOÀN TOÀN Thông tư 105 phải
+    không?' subset-matched the fragment '+ Hoàn toàn' once the artifact-token
+    filter removed its '+' blocker, and the frozen gate caught the wrong
+    score answer (AC-44). The coverage map already classifies these rows as
+    fragments; this enforces the same boundary in the matcher. The exact
+    substring branch is untouched, so artifact-carrying probes (which contain
+    the '+' itself) still resolve.
+    """
+    return str(row.get("condition") or "").lstrip().startswith(_FRAGMENT_PREFIXES)
+
+
 def _match(row: dict[str, Any], normalized_query: str) -> bool:
     if _has_numeric_match(row["condition"], normalized_query):
         return True
@@ -160,9 +198,13 @@ def _match(row: dict[str, Any], normalized_query: str) -> bool:
     if any(variant in normalized_query for variant in row_variants):
         return True
 
+    if _is_fragment_row(row):
+        # Continuation cells never answer a standalone query via token subset.
+        return False
+
     row_tokens = {
         token for token in row["normalized"].split()
-        if token not in {"-", "va", "hoac"}
+        if token not in {"va", "hoac"} and _is_signal_token(token)
     }
     return len(row_tokens) >= 2 and row_tokens.issubset(query_tokens)
 

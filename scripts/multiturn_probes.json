@@ -1,0 +1,159 @@
+{
+  "generated_at": "2026-12-26T00:00:00+00:00",
+  "status": "draft_pending_owner_review",
+  "note": "Multi-turn probe sequences (plan 122626_07). Each turn: raw = the elliptical follow-up as the current stateless system receives it; resolved_query = the hand-resolved standalone question (upper bound of what a resolver could achieve); expected_tokens = tokens the deterministic answer must state. Sequences grounded in corpus rows/facts already proven answerable standalone (coverage map 100%, both shapes). Hard cases (S6 effective-date carry-over, S8 legal-basis carry-over) are included on purpose: they measure where rule-based resolution must stop and defer.",
+  "sequences": [
+    {
+      "id": "S1",
+      "topic": "myopia eligibility value substitution",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Công dân cận thị 1,6 diop có được gọi nhập ngũ không?",
+          "resolved_query": "Công dân cận thị 1,6 diop có được gọi nhập ngũ không?",
+          "expected_tokens": ["không gọi nhập ngũ", "1,5"]
+        },
+        {
+          "turn": 2,
+          "query": "vậy 1,4 diop thì sao?",
+          "resolved_query": "Công dân cận thị 1,4 diop có được gọi nhập ngũ không?",
+          "expected_tokens": ["không có tiêu chí nào", "1,5"]
+        },
+        {
+          "turn": 3,
+          "query": "còn BMI 17,9?",
+          "resolved_query": "Chỉ số BMI 17,9 có được gọi nhập ngũ không?",
+          "expected_tokens": ["BMI ngoài ngưỡng", "không gọi nhập ngũ"]
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "topic": "astigmatism score substitution",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?",
+          "resolved_query": "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?",
+          "expected_tokens": ["2 điểm"]
+        },
+        {
+          "turn": 2,
+          "query": "còn 1,5 độ?",
+          "resolved_query": "Loạn thị 1,5 độ được tính mấy điểm theo Thông tư 105?",
+          "expected_tokens": ["3 điểm"]
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "topic": "hypertension grade substitution",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Tăng huyết áp độ 3 được tính mấy điểm?",
+          "resolved_query": "Tăng huyết áp độ 3 được tính mấy điểm?",
+          "expected_tokens": ["6 điểm"]
+        },
+        {
+          "turn": 2,
+          "query": "độ 2 thì?",
+          "resolved_query": "Tăng huyết áp độ 2 được tính mấy điểm?",
+          "expected_tokens": ["5 điểm"]
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "topic": "acuity pair substitution",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Thị lực mắt phải 10/10 và tổng thị lực 2 mắt 19/10 được tính mấy điểm?",
+          "resolved_query": "Thị lực mắt phải 10/10 và tổng thị lực 2 mắt 19/10 được tính mấy điểm?",
+          "expected_tokens": ["1 điểm"]
+        },
+        {
+          "turn": 2,
+          "query": "còn tổng 18/10?",
+          "resolved_query": "Thị lực mắt phải 10/10 và tổng thị lực 2 mắt 18/10 được tính mấy điểm?",
+          "expected_tokens": ["2 điểm"]
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "topic": "document topic substitution (appendix page)",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang nào của Thông tư 105?",
+          "resolved_query": "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang nào của Thông tư 105?",
+          "expected_tokens": ["23"]
+        },
+        {
+          "turn": 2,
+          "query": "còn của Thông tư 88?",
+          "resolved_query": "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang nào của Thông tư 88?",
+          "expected_tokens": ["29"]
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "topic": "document topic substitution (effective date) - HARD CASE",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Thông tư 106 có hiệu lực thi hành từ ngày nào?",
+          "resolved_query": "Thông tư 106 có hiệu lực thi hành từ ngày nào?",
+          "expected_tokens": ["30 tháng 9 năm 2025"]
+        },
+        {
+          "turn": 2,
+          "query": "văn bản hợp nhất 88 thì sao?",
+          "resolved_query": "Văn bản hợp nhất 88/VBHN-BQP có hiệu lực thi hành từ ngày nào?",
+          "expected_tokens": ["17 tháng 11 năm 2025"],
+          "note": "hard case: carries over the question SHAPE (effective date) to a document whose deterministic branch answers issuance date; measures where resolution must stop or the branch must widen"
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "topic": "possessive reference to a disease",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "U ác tính vùng hàm mặt được tính mấy điểm?",
+          "resolved_query": "U ác tính vùng hàm mặt được tính mấy điểm?",
+          "expected_tokens": ["6 điểm"]
+        },
+        {
+          "turn": 2,
+          "query": "bệnh đó có được gọi nhập ngũ không?",
+          "resolved_query": "U ác tính vùng hàm mặt có được gọi nhập ngũ không?",
+          "expected_tokens": ["6 điểm"]
+        }
+      ]
+    },
+    {
+      "id": "S8",
+      "topic": "legal-basis carry-over - HARD CASE",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Thời gian khám phúc tra sức khỏe hoàn thành trong bao lâu?",
+          "resolved_query": "Thời gian khám phúc tra sức khỏe hoàn thành trong bao lâu?",
+          "expected_tokens": ["10 ngày"]
+        },
+        {
+          "turn": 2,
+          "query": "căn cứ khoản nào?",
+          "resolved_query": "Căn cứ khoản nào của Thông tư 105 quy định thời gian khám phúc tra sức khỏe hoàn thành?",
+          "expected_tokens": ["Điều 11"],
+          "note": "hard case: the resolved question keeps the branch keywords (thời gian khám phúc tra + hoàn thành) so the existing deterministic answer states the basis; measures whether basis-carry-over resolves"
+        }
+      ]
+    }
+  ]
+}
