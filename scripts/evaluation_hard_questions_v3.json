@@ -1,8 +1,160 @@
 {
   "generated_at": "2026-12-26T06:00:45.653784+00:00",
   "status": "owner_approved",
-  "note": "Hard set v3 - boundary probes around numeric thresholds (plan 122626_04). 19 questions owner-approved 2026-12-26; every expectation traces to a corpus fact_id / rule chunk in source. BP-01..06 (myopia concrete values naming TT105) are verified by the 4b fix and will join after owner confirmation; BP-17/18 (acuity band-range values) wait for canonical (2b) band containment.",
+  "note": "Hard set v3 - boundary probes around numeric thresholds (plan 122626_04). 19 questions owner-approved 2026-12-26; BP-01..06 (myopia concrete values naming TT105, verified deterministic-correct after the 4b guard fix, owner confirmed same turn) joined making 25. Every expectation traces to a corpus fact_id / rule chunk in source. BP-01/02 use the -5D threshold inferred from sibling-band continuity (garbled row label), owner-confirmed. BP-17/18 (acuity band-range values) stay in the draft analysis file as regression targets for canonical (2b) band containment.",
   "questions": [
+    {
+      "id": "BP-01",
+      "category": "boundary_probe_myopia_score",
+      "query": "Người cận thị 5 diop được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "6 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_009",
+        "band": [
+          -105.0,
+          -5.0
+        ],
+        "value_type": "score",
+        "threshold_inferred": true
+      },
+      "note": "boundary with threshold INFERRED (-5) from sibling-band continuity; condition text garbled ('can thi tu - sd tro len'); value 6 from the fact row"
+    },
+    {
+      "id": "BP-02",
+      "category": "boundary_probe_myopia_score",
+      "query": "Người cận thị 5,5 diop được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "6 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_009",
+        "band": [
+          -105.0,
+          -5.0
+        ],
+        "value_type": "score",
+        "threshold_inferred": true
+      },
+      "note": "interior just past the inferred edge expecting 6 points"
+    },
+    {
+      "id": "BP-03",
+      "category": "boundary_probe_myopia_score",
+      "query": "Người cận thị 3 diop được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "4 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_007",
+        "band": [
+          -4.0,
+          -3.0
+        ],
+        "value_type": "score"
+      },
+      "note": "boundary: value at band start (inclusive) expecting 4 points"
+    },
+    {
+      "id": "BP-04",
+      "category": "boundary_probe_myopia_score",
+      "query": "Người cận thị 3,5 diop được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "4 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_007",
+        "band": [
+          -4.0,
+          -3.0
+        ],
+        "value_type": "score"
+      },
+      "note": "interior of band expecting 4 points"
+    },
+    {
+      "id": "BP-05",
+      "category": "boundary_probe_myopia_score",
+      "query": "Người cận thị 4 diop được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "5 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_008",
+        "band": [
+          -5.0,
+          -4.0
+        ],
+        "value_type": "score"
+      },
+      "note": "boundary: value at band start (inclusive) expecting 5 points"
+    },
+    {
+      "id": "BP-06",
+      "category": "boundary_probe_myopia_score",
+      "query": "Người cận thị 4,5 diop được tính mấy điểm theo Thông tư 105?",
+      "expected_document_ids": [
+        "thông_tư_105"
+      ],
+      "expected_pages": [
+        23
+      ],
+      "expected_answer_tokens": [
+        "5 điểm"
+      ],
+      "expect_refusal": false,
+      "status": "owner_approved_2026_12_26",
+      "source": {
+        "fact_id": "docx_thông_tư_105_p23_score_008",
+        "band": [
+          -5.0,
+          -4.0
+        ],
+        "value_type": "score"
+      },
+      "note": "interior of band expecting 5 points"
+    },
     {
       "id": "BP-07",
       "category": "boundary_probe_hyperopia_score",

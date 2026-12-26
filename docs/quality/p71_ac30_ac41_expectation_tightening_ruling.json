@@ -1,0 +1,31 @@
+{
+  "ruling_id": "P71-AC30-AC41-EXPECTATION-TIGHTENING",
+  "decision": "tighten_frozen_expectations_ac30_ac41",
+  "summary": "Second and third frozen-expectation amendments of the program (after AC-53), both authorised by the owner decision record p71_owner_decision_record_20261226.json. AC-30 gained the token '17 tháng 11 năm 2025' and AC-41 gained 'không sửa bảng'; both questions were previously graded 'weak' because a semantically wrong LLM answer could pass them (AC-30: the LLM quoted TT105's own issuance date 06/12/2023 for the VBHN; AC-41: the LLM claimed TT105 gives 3 myopia points when the corpus table says 4). The deterministic answers now in place contain both new tokens verbatim, so the tightened expectations grade the corrected answers and would fail the old wrong ones.",
+  "owner_decision": "Owner turn 2026-12-26 ('ok, bạn tiến hành đi') approving the agent's enumerated pending items, recorded in p71_owner_decision_record_20261226.json with the agent's interpretation stated explicitly.",
+  "decided_by": "owner turn, agent-transcribed",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-26T07:25:02+00:00",
+  "amendments": [
+    {
+      "question_id": "AC-30",
+      "field": "expected_answer_tokens",
+      "before": ["88"],
+      "after": ["88", "17 tháng 11 năm 2025"],
+      "weak_flag": "true -> false",
+      "grounding": "Official gazette congbao.chinhphu.vn docid 59892 and bqp.vn: VBHN 88/VBHN-BQP issued 17/11/2025 (cross-checked 2026-12-26 in step 2; the deterministic branch cites this grounding)."
+    },
+    {
+      "question_id": "AC-41",
+      "field": "expected_answer_tokens",
+      "before": ["cận thị (garbled row label as stored)"],
+      "after": ["cận thị (unchanged)", "không sửa bảng"],
+      "weak_flag": "true -> false",
+      "grounding": "TT105 p23 chunk_0863_w2/w3 (myopia bands -3D..-4D = 4 points) and the TT106 Điều 1 amendment inventory (procedure clauses; no myopia-table amendment). The added token is the decisive correction clause of the deterministic answer."
+    }
+  ],
+  "gate_requirement": "Frozen gate re-run after the amendment must PASS with green metrics; if token matching fails, the amendment is reverted.",
+  "gate_result": "PASS 2026-12-26: 3 runs, empty diff, metrics green (78/78 · 29/29 · 67/68 · 43/43, refusal 10/78, cloud 0). AC-30 and AC-41 both answer_hit with the new tokens present verbatim in the deterministic answers. The old semantically-wrong LLM answers ('06/12/2023' for AC-30; 'TT105 gives 3 points' for AC-41) would now fail these expectations. No revert needed.",
+  "budget_unchanged": "No signed budget number is edited by this ruling.",
+  "invariant_unchanged": "A semantically wrong answer is never accepted whatever the budget says - this amendment exists precisely to ENFORCE that invariant on these two questions."
+}
