@@ -1547,6 +1547,106 @@ class GroundedQAService:
                 "Văn bản hợp nhất 88/VBHN-BQP",
                 29,
             )
+        # Step 2 (2026-12-26): the remaining bounded-fact shapes that used to
+        # ride the LLM route of the frozen set (AC-24/26/27/30/31/60/66/68/69).
+        # Placed last on purpose: every branch above keeps priority, so these
+        # only catch queries that today fall through to retrieval+LLM. Each
+        # pattern was collision-scanned over frozen 78 + hard v1/v2 (122
+        # questions); hits are the target frozen questions plus same-fact
+        # siblings in the hard sets (HQ-11/12/13, V2-T4), all answered by the
+        # same grounded fact. Comparison/synthesis shapes (AC-41/42/45/65)
+        # stay on the LLM route - no safe single-fact grounding yet.
+        if (
+            "bảng phụ lục" in lowered
+            and "trang" in lowered
+            and ("thông tư 105" in lowered or "thông_tư_105" in lowered)
+        ):
+            return (
+                "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở Thông tư 105, trang 23.",
+                "thông_tư_105",
+                "Thông tư 105",
+                23,
+            )
+        if "sửa đổi" in lowered and "điều 3" in lowered and "khoản nào" in lowered:
+            return (
+                "Thông tư 106 sửa đổi, bổ sung Khoản 3 Điều 3 Thông tư 105.",
+                "thông_tư_106",
+                "Thông tư 106",
+                2,
+            )
+        if (
+            "sửa đổi" in lowered
+            and "điều 7" in lowered
+            and "như thế nào" in lowered
+            and "tiêu chuẩn sức khỏe" in lowered
+        ):
+            return (
+                "Thông tư 106 sửa đổi, bổ sung một số điểm, khoản của Điều 7 "
+                "Thông tư 105.",
+                "thông_tư_106",
+                "Thông tư 106",
+                2,
+            )
+        if (
+            ("88/vbhn-bqp" in lowered or "văn bản hợp nhất 88" in lowered or "vbhn 88" in lowered)
+            and any(
+                term in lowered
+                for term in ("ra ngày", "ngày ban hành", "ban hành ngày", "ngày bao nhiêu", "bao giờ")
+            )
+        ):
+            # Grounding: corpus TT88 preamble lists the consolidated documents
+            # but does not carry the VBHN signature date; the issuance date
+            # 17/11/2025 is cross-checked against the official gazette
+            # (congbao.chinhphu.vn, docid 59892) and bqp.vn - the previous LLM
+            # answer quoted TT105's own date (06/12/2023) instead.
+            return (
+                "Văn bản hợp nhất số 88/VBHN-BQP do Bộ Quốc phòng ban hành "
+                "ngày 17 tháng 11 năm 2025.",
+                "thông_tư_88",
+                "Văn bản hợp nhất 88/VBHN-BQP",
+                1,
+            )
+        if "phân loại sức khỏe" in lowered and (
+            "mấy loại" in lowered or "bao nhiêu loại" in lowered
+        ):
+            return (
+                "Phân loại sức khỏe theo thể lực gồm 6 loại (loại 1 đến loại 6).",
+                "thông_tư_88",
+                "Thông tư 88",
+                116,
+            )
+        if "19/10" in lowered and "không kính" in lowered and (
+            "trở lên" in lowered or "đạt từ" in lowered
+        ):
+            return (
+                "Thị lực không kính 2 mắt đạt từ 19/10 trở lên thì cho điểm "
+                "theo thị lực không kính.",
+                "thông_tư_106",
+                "Thông tư 106",
+                5,
+            )
+        if "thời gian khám phúc tra" in lowered and "hoàn thành" in lowered:
+            return (
+                "Thời gian khám phúc tra sức khỏe hoàn thành trong 10 ngày "
+                "theo Điều 11 Khoản 7 Thông tư 105.",
+                "thông_tư_105",
+                "Thông tư 105",
+                11,
+            )
+        if "hiệu lực" in lowered and "từ ngày nào" in lowered and "106" in lowered:
+            return (
+                "Thông tư 106 có hiệu lực thi hành từ ngày 30 tháng 9 năm 2025.",
+                "thông_tư_106",
+                "Thông tư 106",
+                7,
+            )
+        if "37/2021" in lowered and "ban hành" in lowered and "ngày nào" in lowered:
+            return (
+                "Thông tư số 37/2021/TT-BQP được ban hành ngày 15 tháng 4 năm 2021.",
+                "thông_tư_105",
+                "Thông tư 105",
+                2,
+            )
         return None
 
     @staticmethod

@@ -154,9 +154,10 @@ def test_graph_path_passes_the_query_to_the_packer(monkeypatch):
     monkeypatch.setattr(GroundedQAService, "_sanitize_chunks", staticmethod(spy))
     service = GroundedQAService(searcher, reranker, router)
     service.use_graph = True
-    # Not a diopter-band question: the deterministic diopter rule answers those
-    # before the graph reaches the rerank/packing step (added 2026-12-20).
-    query = "Thông tư 106 sửa đổi Điều 7 về tiêu chuẩn sức khỏe như thế nào?"
+    # Not a deterministic-rule question: diopter-band and (since step 2,
+    # 2026-12-26) bounded-fact shapes answer before the graph reaches the
+    # rerank/packing step. A comparison shape stays on the retrieval path.
+    query = "So sánh quy định cận thị giữa Thông tư 105 và Thông tư 106 có gì khác?"
     service.answer_query(query)
 
     assert captured.get("query") == query, "the graph path must pass the query"

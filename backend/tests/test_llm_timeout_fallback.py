@@ -50,11 +50,13 @@ OFFLINE_RESULT = {
     "fallback_reason": "local_timeout",
 }
 
-# Deliberately NOT a diopter-band question: since 2026-12-20 the deterministic
-# diopter rule answers those before the LLM is ever called, which would stop
-# these tests from exercising the timeout policy they exist for. This query is
-# answered by the model in every acceptance run (provider lm_studio_local).
-QUERY = "Thông tư 106 sửa đổi Điều 7 về tiêu chuẩn sức khỏe như thế nào?"
+# Deliberately NOT a deterministic-rule question: since 2026-12-20 the diopter
+# rule answers band questions before the LLM is ever called, and since step 2
+# (2026-12-26) the bounded-fact shapes (incl. the former AC-27 query used here)
+# answer deterministically too, which would stop these tests from exercising
+# the timeout policy they exist for. A comparison shape stays on the LLM route
+# by design (deferred in step 2 pending dual-document grounding).
+QUERY = "So sánh quy định cận thị giữa Thông tư 105 và Thông tư 106 có gì khác?"
 
 
 def _timeout_error() -> APITimeoutError:

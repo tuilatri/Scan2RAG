@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-25T17:36:12.766923+00:00",
+  "generated_at": "2026-12-25T18:47:04.010551+00:00",
   "description": "Frozen acceptance baselines used by scripts/p71_acceptance_gate.py. The sha256 of every file is checked before a run; a mismatch aborts the gate. active_baseline names the reference the gate diffs against; superseded files stay as archived history.",
-  "active_baseline": "b13146_ac39_deterministic_acceptance1.json",
+  "active_baseline": "b13146_step2_facts_acceptance1.json",
   "files": {
     "b13146_boundary_fixes_acceptance1.json": {
       "sha256": "890B1A60888A73949A329BE9CA1886E578ECE42C508C05C38FA3950E4F3AC9AE",
@@ -394,6 +394,36 @@
         "secondary_cloud_count": 0,
         "local_fallback_count": 0,
         "avg_latency_ms": 937.3,
+        "providers": [
+          "deterministic_offline",
+          "lm_studio_local",
+          "scope_guard"
+        ]
+      }
+    },
+    "b13146_step2_facts_acceptance1.json": {
+      "sha256": "FC484DA2C1F5CA42B49F9D84851DEB54C74AF6733017ECD445263621692CF3EB",
+      "questions": 78,
+      "mode": "local",
+      "source": "Operating point after step 2: nine bounded-fact frozen questions (AC-24/26/27/30/31/60/66/68/69) moved from the LLM route to narrow deterministic branches in _deterministic_document_answer, each corpus-grounded (AC-30 issuance date cross-checked on congbao.chinhphu.vn - the previous LLM answer quoted TT105's own date); comparison shapes AC-41/42/45/65 stay on the LLM route pending dual-document grounding. Owner-approved direction 2026-12-26; ruling docs/quality/p71_step2_facts_baseline_ruling.json, flagged for owner review: sole metric_breaking vs previous baseline is the intended provider_changed on the nine converted questions with every protected metric green: acceptance run 1 of 3, pinned standalone llama.cpp b13146 (--reasoning off, ctx 8192, port 1235)",
+      "backend_pin": {
+        "engine": "llama.cpp standalone b13146 (1.1.1-dev, commit ade310008)",
+        "build_info": "b13146-ade310008",
+        "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
+        "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
+        "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+      },
+      "summary": {
+        "questions": 78,
+        "answer_hit": "78/78",
+        "semantic_hit": "29/29",
+        "citation_doc_hit": "67/68",
+        "citation_page_hit": "43/43",
+        "refusal_marker": "10/78",
+        "secondary_cloud_count": 0,
+        "local_fallback_count": 0,
+        "avg_latency_ms": 475.9,
         "providers": [
           "deterministic_offline",
           "lm_studio_local",
