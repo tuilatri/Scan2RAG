@@ -14,7 +14,12 @@ def test_decide_multi_compound_query():
     }
     assert ("myopia", "disqualified") in statuses
     assert ("bmi", "disqualified") in statuses
-    assert ("astigmatism", "undecided_missing_fact") in statuses
+    # 2026-12-26 (canonical 2b): the astigmatism facts are signed, so the
+    # containment branch scores "loạn thị 3 độ" (≥1D -> 3 điểm) instead of
+    # reporting a missing fact.
+    assert ("astigmatism", "scored") in statuses
+    asth = next(i for i in result["decisions"] if i["condition"] == "astigmatism")
+    assert asth["conclusion"] == "3 điểm"
 
 
 def _graph(tmp_path):

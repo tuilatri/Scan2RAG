@@ -22,6 +22,7 @@ from app.grounding.answer_evidence_selector import (
     fold_text,
     select_cited_evidence,
 )
+from app.grounding.astigmatism_bands import answer_astigmatism_band
 from app.grounding.authoritative_answer_selector import (
     document_ids_from_query,
     is_bmi_query,
@@ -1180,6 +1181,15 @@ class GroundedQAService:
             band_answer = answer_diopter_band(query)
             if band_answer is not None:
                 return band_answer
+            # Same shape for astigmatism (canonical 2b, owner-approved
+            # 2026-12-26): a concrete value ("loạn thị 0,5 độ") matched no row
+            # label and fell through to the section listing, which showed BOTH
+            # bands without concluding (measured: probe ASTH05). The signed
+            # facts carry band boundaries; answer the single band that holds
+            # the value instead.
+            asth_answer = answer_astigmatism_band(query)
+            if asth_answer is not None:
+                return asth_answer
             # Single two-eye total ("thị lực không kính 2 mắt đúng 19/10 được
             # mấy điểm?"): pair matching needs both numbers, so a lone total
             # fell to the LLM, which misread the acuity table (measured

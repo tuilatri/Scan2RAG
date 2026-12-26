@@ -108,22 +108,29 @@ class EligibilityGraph:
                         "reason": "không đủ ngưỡng BMI để chốt loại",
                     }
             elif condition.kind == "astigmatism":
-                facts = self.supporting_facts("loạn thị")
-                exact = [
-                    fact for fact in facts
-                    if "loạn thị" in str(fact.get("condition", "")).lower()
-                    and fact.get("value") == value
-                ]
-                if exact:
+                # Canonical (2b), owner-approved 2026-12-26: the old exact
+                # match compared the SCORE (2/3) against the queried DIOPTER
+                # value (0.5/1.5) - band semantics make exact-match wrong by
+                # construction, and the store had no matchable fact anyway.
+                # Band containment over the signed facts mirrors
+                # diopter_bands._band_for; values still come from the store.
+                from app.grounding.astigmatism_bands import (
+                    astigmatism_bands,
+                    band_for,
+                    band_label,
+                )
+
+                band = band_for(value, astigmatism_bands()) if value is not None else None
+                if band is not None:
                     decision = {
                         "decided": True,
                         "condition": condition.kind,
                         "value": value,
                         "status": "scored",
-                        "conclusion": f"{int(float(exact[0]['value']))} điểm",
-                        "reason": "canonical DOCX",
-                        "fact_ids": [exact[0].get("id")],
-                        "pages": [exact[0].get("page")],
+                        "conclusion": f"{band['score']} điểm",
+                        "reason": f"{band_label(band)} theo canonical fact đã ký {band['fact_id']}",
+                        "fact_ids": [band["fact_id"]],
+                        "pages": [band["page"]],
                     }
                 else:
                     decision = {

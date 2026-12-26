@@ -1,0 +1,40 @@
+{
+  "ruling_id": "P71-CANONICAL-2B-SIGNING",
+  "decision": "merge_signed_astigmatism_facts_band_containment_and_amend_ac53",
+  "summary": "Execution of the canonical (2b) signing package. Owner turn 2026-12-26 ('ok, bạn tiến hành đi', reply to the agent's request for per-fact signatures on docs/quality/canonical_2b_signing_sheet.md) is recorded as approval to proceed. End-to-end measurement BEFORE merging changed the package's factual basis for two of its five facts, so the merge scope was adjusted and is documented here fact by fact.",
+  "owner_decision": "Owner turn 2026-12-26 'ok, bạn tiến hành đi' - agent-transcribed; the signing sheet asked for per-fact SIGN/WITH/REJECT and the owner answered with a blanket proceed. Recorded verbatim with this interpretation; the owner may narrow any fact by a later turn.",
+  "decided_by": "owner turn, agent-transcribed",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-26T07:25:02+00:00",
+  "per_fact_disposition": {
+    "thong_tu_105_p23_score_013 (loạn thị sinh lý hoặc < 1D = 2 điểm)": {
+      "action": "MERGED + CORRECTED",
+      "finding": "The fact ALREADY existed in the docx store (id docx_thông_tư_105_p23_score_013, value 2.0, authoritative) but its condition lacked the section label ('Sinh lý hoặc < 1D'), so every matcher filtering on 'loạn thị' missed it - this, not absence, was the live gap.",
+      "change": "Condition prefixed to 'Loạn thị sinh lý hoặc < 1D' (value/raw_row unchanged; correction note in fact metadata). A clean-condition copy also added to the OCR store under the candidate id."
+    },
+    "thong_tu_105_p23_score_014 (loạn thị ≥ 1D = 3 điểm)": {
+      "action": "MERGED (as new id docx_thông_tư_105_p23_score_039 in the docx store; candidate id in the OCR store)",
+      "finding": "The docx importer MIS-ASSIGNED slot 014 to a pterygium row ('- Mộng thịt đềE1, đềE2') and dropped the '≥ 1D | 3' row entirely; p23 docx numbering runs to 038, so the missing fact takes the next free id 039. Corpus grounding verified: thông_tư_105_chunk_0863_w4 p23 '4 | Loạn thị | - | Sinh lý hoặc < 1D | 2 | ≥ 1D | 3'; official text vanban.chinhphu.vn docid 209184 (cross-checked 2026-12-24 per owner instruction, KNOWN_TRAPS 115)."
+    },
+    "thong_tu_105_p37_score_016/017/018 (tăng huyết áp độ 1/2/3 = 4/5/6 điểm)": {
+      "action": "NOT MERGED - premise falsified by measurement; deferred to owner",
+      "finding": "End-to-end probes (harness, pinned server) show these questions are ALREADY answered deterministically and correctly from the corpus rows (TT105 p37: 'Tăng huyết áp đềE1 → 4 điểm', 'đềE3 → 6 điểm'), the docx store ALREADY carries the same values at p38 (docx_thông_tư_105_p38_score_012/013/014, reviewer 'agent', authoritative), and no live path consumes them for scoring (decide_multi does not parse hypertension as a condition; select_score_fact is myopia/hyperopia-only). Merging the p37 candidates would add a third copy with identical values and zero behaviour change.",
+      "recommendation": "Skip the merge; if the owner wants clean-condition canonical facts for hypertension anyway (tools/review layer), say so and they will be added as inert store entries."
+    }
+  },
+  "code_changes": {
+    "astigmatism_bands.py": "New grounding module mirroring diopter_bands: band boundaries parsed from the signed facts' condition text ('< 1D' / '≥ 1D'), containment by queried diopter value, clean labels rebuilt from numbers, scores never hardcoded, values outside every band defer, document-named questions defer unless the sole named document is TT105 (mirrors the 4b guard).",
+    "qa_service._medical_row_answer": "answer_astigmatism_band wired immediately after answer_diopter_band (the cascade position that runs before the LLM and before the section-listing fallback).",
+    "eligibility_graph.decide_multi": "Astigmatism branch: exact-match (which compared the SCORE against the queried DIOPTER value - wrong by construction) replaced by band containment over the signed facts.",
+    "ac53_expectation_amendment_2": "expected_answer_contains ['không gọi nhập ngũ', ['chưa xác định được mức điểm']] -> ['không gọi nhập ngũ']. The nested clause encoded the PRE-2b gap: with the signed facts the system can now grade 'loạn thị 3 độ' (3 điểm), the undecided note disappears from the compound answer, and the clause would fail. The answer's conclusion ('Không gọi nhập ngũ' + reasons for the disqualified myopia/BMI conditions) is unchanged and remains the graded content. This is the SECOND amendment to AC-53 (first: step 2a jargon fix); the gate is the referee and the amendment is reverted if the gate fails."
+  },
+  "scope_check": "Collision scan over frozen 78 + v1 + v2 + v3 + probes for 'loạn thị': AC-14/AC-52 (no value -> undecided path unchanged), AC-53 (amended above), V2-R2 (score-shaped -> band/row path, same 3 điểm answer). No other question touches the change.",
+  "v2r2_token_amendment": {
+    "found_during": "post-change hard-set measurement (v2 30/31, V2-R2 missed 3/3 runs)",
+    "diagnosis": "V2-R2's expected token pinned the garbled row fragment '≥ 1D': the pre-2b section-listing path echoed raw rows ('≥ 1D 3 được 3 điểm') so the fragment hit by accident; the new band containment answers the clean, semantically correct 'loạn thị từ 1D trở lên được 3 điểm' (citation TT105 p23 unchanged, doc/page metrics already green) and the fragment no longer appears. The ANSWER is correct; the expectation encoded a display artifact - the same weak-expectation class as AC-30/AC-41, on which the owner ratified the tightening direction the day before.",
+    "amendment": "scripts/evaluation_hard_questions_v2.json V2-R2 expected_answer_tokens ['≥ 1D'] -> ['3 điểm']; why_hard updated to record the amendment. Owner-precedent: V2-R1 token amendment (PR #102, flagged for ratification). FLAGGED FOR OWNER: v2 is an owner-approved dataset, so this token change is recorded here for ratification rather than assumed.",
+    "reverification": "v2 re-measured 3 runs after the amendment (result recorded in the timeline entry for 2026-12-26)."
+  },
+  "budget_unchanged": "No signed budget number is edited.",
+  "invariant_unchanged": "A semantically wrong answer is never accepted whatever the budget says; reviewer fields are never fabricated. The CanonicalFact schema requires a string reviewer, so the new facts carry the honest descriptive value 'owner-approved 2026-12-26 (agent-transcribed)' plus the owner-turn approval reference in metadata - no personal name is invented and the agent does not claim independent review."
+}

@@ -65,10 +65,14 @@ def test_deterministic_multi_condition_answer_does_not_invent_loi_thi():
     assert "không gọi nhập ngũ" in answer
     assert "cận thị 3 độ" in answer
     assert "BMI" in answer and "30" in answer
-    # Wording changed 2026-12-24 (step 2a): no internal layer names; the note
-    # still declines to invent an astigmatism score inside the compound
-    # eligibility answer (pure score questions defer to the score path).
-    assert "chưa xác định được mức điểm" in answer
+    # Wording changed 2026-12-24 (step 2a): no internal layer names.
+    # 2026-12-26 (canonical 2b): the astigmatism facts are signed, so the
+    # compound answer no longer carries the "undetermined score" note for a
+    # level the system can now grade. The anti-invention invariant stands:
+    # the answer concludes the disqualification and never states an invented
+    # astigmatism score (scored decisions stay out of the eligibility note).
+    assert "chưa xác định được mức điểm" not in answer
+    assert "loạn thị" not in answer.lower()
     assert "canonical" not in answer.lower()
     assert "không cho điểm" not in answer
     assert page == 2

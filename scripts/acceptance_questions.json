@@ -869,10 +869,7 @@
         "không gọi nhập ngũ"
       ],
       "expected_answer_contains": [
-        "không gọi nhập ngũ",
-        [
-          "chưa xác định được mức điểm"
-        ]
+        "không gọi nhập ngũ"
       ],
       "expected_document_ids": [
         "hướng_dẫn_cục_quân_y"
