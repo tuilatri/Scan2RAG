@@ -13,7 +13,7 @@
     "citation_page_hit"
   ],
   "forbidden_question_ids": [],
-  "baseline_ref": "docs/quality/acceptance_baselines/b13146_step3_comparisons_acceptance1.json",
+  "baseline_ref": "docs/quality/acceptance_baselines/b13146_2b_astigmatism_acceptance1.json",
   "known_baseline_drift": [
     {
       "question_id": "AC-39",

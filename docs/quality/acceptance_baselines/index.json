@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-26T04:42:49.000330+00:00",
+  "generated_at": "2026-12-26T09:46:28.098430+00:00",
   "description": "Frozen acceptance baselines used by scripts/p71_acceptance_gate.py. The sha256 of every file is checked before a run; a mismatch aborts the gate. active_baseline names the reference the gate diffs against; superseded files stay as archived history.",
-  "active_baseline": "b13146_step3_comparisons_acceptance1.json",
+  "active_baseline": "b13146_2b_astigmatism_acceptance1.json",
   "files": {
     "b13146_boundary_fixes_acceptance1.json": {
       "sha256": "890B1A60888A73949A329BE9CA1886E578ECE42C508C05C38FA3950E4F3AC9AE",
@@ -454,6 +454,35 @@
         "secondary_cloud_count": 0,
         "local_fallback_count": 0,
         "avg_latency_ms": 49.3,
+        "providers": [
+          "deterministic_offline",
+          "scope_guard"
+        ]
+      }
+    },
+    "b13146_2b_astigmatism_acceptance1.json": {
+      "sha256": "8DE5F0FE93C9CEC28016CEB2F946976AC353AA0A89B0B4E8E5AD3732CDA3212D",
+      "questions": 78,
+      "mode": "local",
+      "source": "Operating point after canonical (2b): the two signed astigmatism facts (TT105 p23: sinh lý/<1D = 2 điểm, ≥1D = 3 điểm) now back a band-containment branch (astigmatism_bands.py) wired into _medical_row_answer, and decide_multi's astigmatism exact-match was replaced by containment. AC-53's expectation was amended (second amendment of AC-53, documented in docs/quality/p71_canonical_2b_signing_ruling.json): the 'chưa xác định được mức điểm' clause encoded the pre-2b gap and is gone; the answer now concludes the disqualification with reasons and stays within the bounded budget (1 ≤ 2). Owner-approved direction 2026-12-26; ninth-ratified absorb policy applied (intended change + green metrics + reviewed diff): acceptance run 1 of 3, pinned standalone llama.cpp b13146 (--reasoning off, ctx 8192, port 1235)",
+      "backend_pin": {
+        "engine": "llama.cpp standalone b13146 (1.1.1-dev, commit ade310008)",
+        "build_info": "b13146-ade310008",
+        "bin_zip_sha256": "E37933603B409A1E0D92E13AE335A8E06986300C72E930D7571174141DFF4CA0",
+        "cudart_zip_sha256": "8C79A9B226DE4B3CACFD1F83D24F962D0773BE79F1E7B75C6AF4DED7E32AE1D6",
+        "params": "--host 127.0.0.1 --port 1235 --alias qwen3.5-2b --reasoning off --ctx-size 8192 -ngl 99",
+        "binary_preserved_at": "data/tools/llama-b13146/bin/ (on-machine, gitignored)"
+      },
+      "summary": {
+        "questions": 78,
+        "answer_hit": "78/78",
+        "semantic_hit": "29/29",
+        "citation_doc_hit": "67/68",
+        "citation_page_hit": "43/43",
+        "refusal_marker": "10/78",
+        "secondary_cloud_count": 0,
+        "local_fallback_count": 0,
+        "avg_latency_ms": 121.1,
         "providers": [
           "deterministic_offline",
           "scope_guard"

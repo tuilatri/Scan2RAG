@@ -1,5 +1,10 @@
 # Gói ký canonical (2b) — 5 fact, chờ owner ký từng fact
 
+> **CẬP NHẬT 2026-12-26 — đã thực thi theo owner turn "ok, bạn tiến hành đi" (kết quả đo lường: `docs/quality/p71_canonical_2b_signing_ruling.json`):**
+> - **2 fact loạn thị: ĐÃ MERGE** — phát hiện trước khi merge: fact "sinh lý <1D = 2" **đã tồn tại** trong docx store nhưng thiếu nhãn mục ("Sinh lý hoặc < 1D") nên mọi matcher lọc theo "loạn thị" bỏ qua; fact "≥ 1D = 3" **thật sự thiếu** (importer gán nhầm slot 014 cho hàng mộng thịt). Đã sửa: thêm nhãn mục vào 013 + thêm 039 (số p23 trống kế tiếp). Kèm `astigmatism_bands.py` (band-containment) + thay exact-match trong `decide_multi` + tu chính kỳ vọng AC-53 lần 2 (clause "chưa xác định được mức điểm" ghi lại khoảng trống pre-2b, nay hệ thống chấm được). Probe đo lại: "loạn thị 0,5 độ" → **một kết luận sạch "dưới 1D (sinh lý) được 2 điểm"** (trước: liệt kê cả hai dải không kết luận).
+> - **3 fact tăng huyết áp: CHƯA MERGE — premise bị bác bằng số đo, chờ owner quyết.** Probe end-to-end cho thấy câu hỏi huyết áp **đã được trả deterministic đúng** từ hàng corpus (TT105 p37: "đềE1 → 4 điểm", "đềE3 → 6 điểm"); docx store **đã có** cùng giá trị tại p38 (score_012/013/014); không live path nào tiêu thụ fact huyết áp cho chấm điểm (`decide_multi` không parse huyết áp; `select_score_fact` chỉ cận/viễn). Merge 3 fact p37 = thêm bản sao thứ ba, giá trị trùng, không đổi hành vi. Owner muốn thêm (cho tầng review/công cụ) cứ nói — sẽ thêm như entry trơ.
+> - Câu hỏi schema (3 hàng rule-text): vẫn chờ owner.
+
 > Nguồn chi tiết: `data/exports/analysis/canonical_candidates_2b.json` (status `draft_pending_owner_signoff`).
 > Mọi fact đã đối chiếu văn bản chính thức `vanban.chinhphu.vn` (TT105, docid 209184) theo chỉ đạo owner 2026-12-24.
 > **Quy tắc: không bao giờ bịa trường reviewer/chữ ký — owner ký từng fact trong turn tới.**

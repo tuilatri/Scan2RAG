@@ -245,10 +245,10 @@
         23
       ],
       "expected_answer_tokens": [
-        "≥ 1D"
+        "3 điểm"
       ],
       "expect_refusal": false,
-      "why_hard": "Appendix muc 4 loans: >= 1D = 3 diem, sinh ly hoac < 1D = 2 diem. The system currently wraps this in internal 'chua du du lieu canonical' jargon because its canonical layer has zero astigmatism facts (measured extraction gap, owner flagged 2026-12-24: all data is in the five documents).",
+      "why_hard": "Appendix muc 4 loans: >= 1D = 3 diem, sinh ly hoac < 1D = 2 diem. AMENDED 2026-12-26 (canonical 2b): the token used to pin the garbled row fragment \"≥ 1D\" (the section-listing path echoed raw rows); the signed astigmatism facts + band containment now answer with the clean score, so the graded token is the meaningful \"3 diem\" (owner-precedent V2-R1 token amendment; recorded in p71_canonical_2b_signing_ruling.json).",
       "evidence": {
         "page": 23,
         "node_id": "thông_tư_105_table_p23",
