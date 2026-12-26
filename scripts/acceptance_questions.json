@@ -519,10 +519,11 @@
       ],
       "expected_pages": [],
       "expected_answer_tokens": [
-        "88"
+        "88",
+        "17 tháng 11 năm 2025"
       ],
       "expect_refusal": false,
-      "weak": true,
+      "weak": false,
       "expected_answer_contains": [
         "88/VBHN-BQP"
       ]
@@ -709,10 +710,11 @@
       ],
       "expected_pages": [],
       "expected_answer_tokens": [
-        "cận thị"
+        "cận thị",
+        "không sửa bảng"
       ],
       "expect_refusal": false,
-      "weak": true
+      "weak": false
     },
     {
       "id": "AC-42",
