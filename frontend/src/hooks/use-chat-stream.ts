@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { Citation, StreamEvent } from '@/types/chat';
 import { API_BASE_URL, apiHeaders } from '@/lib/api-config';
 
@@ -30,6 +30,14 @@ export function useChatStream({
   const [error, setError] = useState<string | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Mirror of `messages` for building the request history without stale
+  // closures (multi-turn step 7): the client owns the conversation; the
+  // stateless server only uses history to resolve elliptical follow-ups.
+  const messagesRef = useRef<Message[]>([]);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const stopStream = useCallback(() => {
     if (abortControllerRef.current) {
@@ -110,6 +118,14 @@ export function useChatStream({
       resetWatchdog();
 
       try {
+        // Last 6 finished turns (3 exchanges), oldest first - enough context
+        // for follow-up resolution, bounded payload. Empty on the first
+        // question => single-turn pass-through.
+        const historyPayload = messagesRef.current
+          .filter((msg) => !msg.isStreaming && msg.content.trim().length > 0)
+          .slice(-6)
+          .map((msg) => ({ role: msg.role, content: msg.content.trim() }));
+
         const response = await fetch(`${apiBaseUrl}/api/v1/query/stream`, {
           method: 'POST',
           headers: apiHeaders(true),
@@ -118,6 +134,7 @@ export function useChatStream({
             top_k_retrieval: options?.topKRetrieval ?? 15,
             top_k_rerank: options?.topKRerank ?? 5,
             filter_superseded: options?.filterSuperseded ?? true,
+            ...(historyPayload.length > 0 ? { history: historyPayload } : {}),
           }),
           signal: controller.signal,
         });

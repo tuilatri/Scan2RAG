@@ -2199,6 +2199,44 @@ class GroundedQAService:
         top_k_retrieval: int = 15,
         top_k_rerank: int = 5,
         filter_superseded: bool = True,
+        history: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Resolve an elliptical follow-up against history, then answer.
+
+        Without history - or without an exact pattern match - the query passes
+        through untouched: the single-turn path is byte-identical to the
+        pre-multi-turn behaviour (the frozen gate proves it). When resolved,
+        the result carries ``resolved_query`` + ``query_resolved`` for
+        transparency; ``query`` stays the user's original wording.
+        """
+        from app.grounding.conversation import resolve_conversational_query
+
+        resolved, was_resolved = resolve_conversational_query(query, history)
+        if not was_resolved:
+            return self._answer_query_impl(
+                query,
+                top_k_retrieval=top_k_retrieval,
+                top_k_rerank=top_k_rerank,
+                filter_superseded=filter_superseded,
+            )
+        result = self._answer_query_impl(
+            resolved,
+            top_k_retrieval=top_k_retrieval,
+            top_k_rerank=top_k_rerank,
+            filter_superseded=filter_superseded,
+        )
+        if isinstance(result, dict):
+            result["query"] = query
+            result["resolved_query"] = resolved
+            result["query_resolved"] = True
+        return result
+
+    def _answer_query_impl(
+        self,
+        query: str,
+        top_k_retrieval: int = 15,
+        top_k_rerank: int = 5,
+        filter_superseded: bool = True,
     ) -> dict[str, Any]:
         """Execute end-to-end grounded legal QA.
 
@@ -2614,6 +2652,59 @@ class GroundedQAService:
         yield f"data: {json.dumps({'event': 'done', 'provider': 'scope_guard', 'model': 'rule-based', 'complexity': 'simple', 'latency_total_ms': 0.0}, ensure_ascii=False)}\n\n"
 
     def stream_answer_query(
+        self,
+        query: str,
+        top_k_retrieval: int = 15,
+        top_k_rerank: int = 5,
+        filter_superseded: bool = True,
+        history: list[dict[str, Any]] | None = None,
+    ) -> Any:
+        """Stream wrapper: resolve follow-ups, attach transparency to 'done'.
+
+        Resolution happens BEFORE either answer path starts, so the resolved
+        question flows through both the chat_graph spine and the cascade -
+        KNOWN_TRAPS §117 (a guard on one path is a blind fix on the other).
+        The 'done' event gains ``resolved_query``/``query_resolved``/``query``
+        when a follow-up was resolved; every other event is untouched.
+        Without history (or without an exact match) the stream is
+        byte-identical to the pre-multi-turn behaviour.
+        """
+        import json as _json
+
+        from app.grounding.conversation import resolve_conversational_query
+
+        resolved, was_resolved = resolve_conversational_query(query, history)
+        if not was_resolved:
+            yield from self._stream_answer_query_impl(
+                query,
+                top_k_retrieval=top_k_retrieval,
+                top_k_rerank=top_k_rerank,
+                filter_superseded=filter_superseded,
+            )
+            return
+        for event in self._stream_answer_query_impl(
+            resolved,
+            top_k_retrieval=top_k_retrieval,
+            top_k_rerank=top_k_rerank,
+            filter_superseded=filter_superseded,
+        ):
+            if event.startswith("data: "):
+                try:
+                    payload = _json.loads(event[len("data: "):].strip())
+                except (ValueError, TypeError):
+                    payload = None
+                if isinstance(payload, dict) and payload.get("event") == "done":
+                    payload["query"] = query
+                    payload["resolved_query"] = resolved
+                    payload["query_resolved"] = True
+                    event = (
+                        "data: "
+                        + _json.dumps(payload, ensure_ascii=False)
+                        + "\n\n"
+                    )
+            yield event
+
+    def _stream_answer_query_impl(
         self,
         query: str,
         top_k_retrieval: int = 15,
