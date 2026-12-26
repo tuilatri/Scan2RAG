@@ -15,6 +15,18 @@ found two latent wrong-answer classes that no graded question covered:
    sibling row WITHOUT the word could win with a different score. Fix:
    _normalize_label mirrors the same folding.
 
+Step 7 (multi-turn probes, 2026-12-26) added two more findings:
+
+3. OCR artifact tokens ('+', leading ' E', stray single letters) were required
+   by the subset check, so CLEAN user wording missed its own row. Fix:
+   _is_signal_token filtering in _match - combined with a fragment boundary
+   ('+'/'•'/'*' continuation cells never answer standalone queries), because
+   dropping the '+' blocker alone let a legal question match the fragment
+   '+ Hoàn toàn' (AC-44, caught by the frozen gate twice).
+4. The appendix-page branch only matched 'vbhn 88'/'văn bản hợp nhất 88'
+   naming; 'Thông tư 88' (the same consolidated document) fell to the LLM.
+   Fix: branch extended in _deterministic_document_answer.
+
 Rows are selected from the frozen corpus by keyword + score (never by hardcoded
 garbled strings, which render differently across consoles), so the tests stay
 tied to the data they protect.
@@ -77,3 +89,60 @@ def test_rows_with_negation_words_stay_reachable():
     matched = find_canonical_row(_probe(row))
     assert matched is not None, row["condition"]
     assert int(float(matched["value"])) == 2, matched["condition"]
+
+
+def test_clean_user_wording_matches_rows_with_ocr_artifacts():
+    """Step 7 probe finding (2026-12-26): table labels carry leading OCR
+    artifacts (' E') that clean user wording never contains. The subset check
+    used to require them, so the clean phrasing fell to the LLM while the
+    artifact-carrying phrasing matched. Signal-token filtering fixes it
+    without weakening numeric or word discrimination."""
+    row = _row_by("thông_tư_88", 32, 6.0, "hàm mặt")
+    # The raw label carries the ' E - ' artifact; the clean query does not.
+    assert "hàm mặt" in str(row["condition"])
+    matched = find_canonical_row("U ác tính vùng hàm mặt được tính mấy điểm?")
+    assert matched is not None
+    assert int(float(matched["value"])) == 6, matched["condition"]
+
+
+def test_fragment_rows_do_not_answer_standalone_queries():
+    """AC-44 regression guard (2026-12-26, frozen gate caught it twice):
+
+    1. The legal question 'Văn bản hợp nhất 88 thay thế HOÀN TOÀN Thông tư
+       105 phải không?' subset-matched the continuation fragment '+ Hoàn
+       toàn' once the artifact-token filter removed its '+' blocker, and the
+       score answer preempted the document-relationship answer (77/78, 3/3
+       runs). Fragments only mean something under their parent disease row,
+       so the subset branch now refuses them entirely.
+    2. Colloquial eligibility questions about REAL rows must keep working -
+       AC-54/55 ('nếu bị mất 1 bên tinh hoàn thì có đi không?' / '...thì
+       sao?') carry no score/eligibility keyword, and an earlier intent-gate
+       attempt broke them; the fragment boundary is the correct discriminator,
+       not query wording.
+    """
+    ac44 = "Văn bản hợp nhất 88 thay thế hoàn toàn Thông tư 105 phải không?"
+    assert find_canonical_row(ac44) is None
+    # The colloquial eligibility shape still resolves to its real row.
+    for q in (
+        "nếu bị mất 1 bên tinh hoàn thì có đi không?",
+        "nếu bị mất một bên tinh hoàn thì sao?",
+    ):
+        matched = find_canonical_row(q)
+        assert matched is not None, q
+        assert int(float(matched["value"])) == 3, matched["condition"]
+
+
+def test_tt88_appendix_page_question_answers_deterministically():
+    """Step 7 probe finding (S5-T2): the appendix-page branch only matched
+    'vbhn 88'/'văn bản hợp nhất 88'; the 'Thông tư 88' naming (same document)
+    fell to the LLM. Both namings answer the grounded p29."""
+    from app.services.qa_service import GroundedQAService
+
+    for naming in (
+        "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang nào của Thông tư 88?",
+        "Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang nào của Văn bản hợp nhất 88/VBHN-BQP?",
+    ):
+        answer = GroundedQAService._deterministic_document_answer(naming)
+        assert answer is not None, naming
+        text, doc_id, _name, page = answer
+        assert "29" in text and doc_id == "thông_tư_88" and page == 29, naming
