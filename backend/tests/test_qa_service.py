@@ -273,13 +273,20 @@ def test_procedure_facts_are_answered_deterministically():
     assert "10 ngày" in temporal[0]
 
 
-def test_plain_reexamination_deadline_is_not_taken_over():
-    """AC-66 shape keeps its baseline route (LLM, page-anchored): no branch
-    here may swallow a plain phuc-tra deadline question (provider-change
-    would be metric-breaking at the frozen gate)."""
-    assert GroundedQAService._deterministic_document_answer(
+def test_reexamination_deadline_branch_answers_deterministically():
+    """Step 2 (2026-12-26): the AC-66 shape converts deliberately from the LLM
+    route to this narrow branch (10 ngay, Dieu 11 Khoan 7, TT105 p11). The
+    earlier guard existed to stop accidental swallowing by unrelated branches;
+    converting on purpose is absorbed by baseline promotion at the gate. The
+    pattern still requires the deadline shape (thoi gian kham phuc tra +
+    hoan thanh), so the temporal compound keeps priority earlier in the
+    function for month/year questions."""
+    hit = GroundedQAService._deterministic_document_answer(
         "Theo thông_tư_105 trang 11, thời gian khám phúc tra sức khỏe hoàn thành trong bao lâu?"
-    ) is None
+    )
+    assert hit is not None
+    assert "10 ngày" in hit[0] and "Điều 11" in hit[0]
+    assert hit[1] == "thông_tư_105" and hit[3] == 11
 
 
 def test_blood_pressure_measurement_inclusion_branch():
@@ -301,6 +308,42 @@ def test_blood_pressure_measurement_inclusion_branch():
     assert answer("Huyết áp 160/100 có bị loại không?") is None
     assert answer("Tăng huyết áp độ 1 được mấy điểm?") is None
     assert answer("Đo huyết áp có được chấm điểm không?") is None
+
+
+def test_step2_bounded_fact_branches():
+    """Step 2 (2026-12-26): nine bounded-fact shapes that rode the LLM route
+    on the frozen set now answer deterministically, each grounded in a corpus
+    chunk (AC-30 date cross-checked on the official gazette - the corpus
+    preamble carries no VBHN signature date). Neighbouring shapes keep their
+    routes: HQ-08 (bang cach nao) is not taken by the Dieu 7 branch, the
+    status whitelist still answers status shapes, and the comparison shapes
+    AC-41/42/45/65 stay on the LLM route for a later grounded batch."""
+    answer = GroundedQAService._deterministic_document_answer
+    cases = [
+        ("Bảng phụ lục tiêu chuẩn sức khỏe nằm ở trang nào của Thông tư 105?", "trang 23", "thông_tư_105", 23),
+        ("Thông tư 106 sửa đổi bổ sung khoản nào của Điều 3?", "Khoản 3 Điều 3", "thông_tư_106", 2),
+        ("Thông tư 106 sửa đổi Điều 7 về tiêu chuẩn sức khỏe như thế nào?", "Điều 7", "thông_tư_106", 2),
+        ("Văn bản hợp nhất 88/VBHN-BQP ra ngày bao giờ?", "17 tháng 11 năm 2025", "thông_tư_88", 1),
+        ("Phân loại sức khỏe theo thể lực gồm mấy loại?", "6 loại", "thông_tư_88", 116),
+        ("Thị lực không kính 2 mắt đạt từ 19/10 trở lên thì cho điểm theo thị lực nào?", "19/10", "thông_tư_106", 5),
+        ("Thông tư 106 có hiệu lực thi hành từ ngày nào?", "30 tháng 9 năm 2025", "thông_tư_106", 7),
+        ("Theo thông_tư_105 trang 2, Thông tư số 37/2021/TT-BQP được ban hành ngày nào?", "15 tháng 4 năm 2021", "thông_tư_105", 2),
+    ]
+    for query, fragment, doc_id, page in cases:
+        hit = answer(query)
+        assert hit is not None, query
+        assert fragment in hit[0], query
+        assert hit[1] == doc_id and hit[3] == page, query
+
+    assert answer(
+        "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? "
+        "Nêu cụ thể điều khoản được bổ sung."
+    ) is None
+    status = answer("Thông tư 105 còn hiệu lực không?")
+    assert status is not None and "sửa đổi, thay thế bởi Thông tư 106" in status[0]
+    assert answer(
+        "So sánh quy định cận thị giữa Thông tư 105 và Thông tư 106 có gì khác?"
+    ) is None
 
 
 def test_step4_document_branches_fire_and_leave_frozen_shapes_alone():
@@ -340,10 +383,14 @@ def test_step4_document_branches_fire_and_leave_frozen_shapes_alone():
     assert "19/10" in sub_1910[0] and "không kính" in sub_1910[0]
     assert "sau chỉnh kính tối đa" in sub_1910[0]
 
-    # AC-60 mirror shape ("dat tu 19/10 tro len") is not taken over.
-    assert answer(
+    # AC-60 mirror shape ("dat tu 19/10 tro len"): taken over deliberately in
+    # step 2 (2026-12-26) with its own branch - the mirror rule must stay
+    # distinct from the "khong dat" branch above (sau chinh kinh toi da).
+    mirror = answer(
         "Thị lực không kính 2 mắt đạt từ 19/10 trở lên thì cho điểm theo thị lực nào?"
-    ) is None
+    )
+    assert mirror is not None and "theo thị lực không kính" in mirror[0]
+    assert "sau chỉnh kính tối đa" not in mirror[0]
 
     allowance = answer(
         "Mức phụ cấp hàng tháng cho thành viên Hội đồng khám phúc tra sức khỏe "
