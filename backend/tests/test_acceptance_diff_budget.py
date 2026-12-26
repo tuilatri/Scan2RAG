@@ -362,11 +362,11 @@ def test_repo_baseline_is_the_pinned_b13146_reference():
     baseline_dir = REPO_ROOT / "docs" / "quality" / "acceptance_baselines"
     index = json.loads((baseline_dir / "index.json").read_text(encoding="utf-8"))
     payload = json.loads(BUDGET_FILE.read_text(encoding="utf-8"))
-    assert index["active_baseline"] == "b13146_step2_facts_acceptance1.json"
-    assert payload["baseline_ref"].endswith("/b13146_step2_facts_acceptance1.json")
-    entry = index["files"]["b13146_step2_facts_acceptance1.json"]
+    assert index["active_baseline"] == "b13146_step3_comparisons_acceptance1.json"
+    assert payload["baseline_ref"].endswith("/b13146_step3_comparisons_acceptance1.json")
+    entry = index["files"]["b13146_step3_comparisons_acceptance1.json"]
     actual = hashlib.sha256(
-        (baseline_dir / "b13146_step2_facts_acceptance1.json").read_bytes()
+        (baseline_dir / "b13146_step3_comparisons_acceptance1.json").read_bytes()
     ).hexdigest().upper()
     assert actual == entry["sha256"]
     assert "b13146" in entry["backend_pin"]["engine"]

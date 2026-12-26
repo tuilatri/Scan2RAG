@@ -72,6 +72,24 @@ def test_server_build_info_is_none_without_the_field(monkeypatch):
     assert gate.server_build_info() is None
 
 
+def test_server_build_info_uses_explicit_url_over_env(monkeypatch):
+    """The post-run guard fires after .env is restored to production (port
+    1234, not running), so it must probe the swapped URL captured during the
+    run - otherwise a healthy server is reported as unreachable (hit
+    2026-12-26: probe returned None while the pinned server was up)."""
+    monkeypatch.setattr(gate, "local_base_url", lambda: "http://localhost:1234/v1")
+    captured: dict = {}
+
+    def fake_urlopen(url, timeout=None):  # noqa: ANN001, ANN202
+        captured["url"] = url
+        return _FakeResponse({"build_info": "b13146-ade310008"})
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    assert gate.server_build_info(url="http://localhost:1235/v1") == "b13146-ade310008"
+    assert captured["url"].startswith("http://localhost:1235")
+    assert captured["url"].endswith("/props")
+
+
 def test_active_baseline_pins_a_build_info():
     """The guard needs the pin on the ACTIVE baseline.
 
@@ -97,3 +115,22 @@ def test_baseline_entry_exposes_the_pin_to_the_guard():
     )
     assert entry_path.is_file()
     assert meta["entry"]["backend_pin"]["build_info"]
+
+
+def test_zero_llm_questions_with_live_server_is_not_a_violation():
+    """Step 3 (2026-12-26): the frozen 78 route zero questions to the LLM, so
+    providers_seen can legitimately lack lm_studio_local while the server is
+    healthy - a live /props probe must suppress the violation."""
+    violation = gate.local_model_guard(
+        {"deterministic_offline", "scope_guard"}, "b13146-ade310008"
+    )
+    assert violation is None
+
+
+def test_missing_llm_provider_with_dead_server_stays_a_violation():
+    """The original trap (§112/§113) must still fail loudly when the probe
+    also fails."""
+    violation = gate.local_model_guard({"deterministic_offline"}, None)
+    assert violation is not None
+    assert violation["kind"] == "local_model_unavailable"
+    assert violation["providers_seen"] == ["deterministic_offline"]

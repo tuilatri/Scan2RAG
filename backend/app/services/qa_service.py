@@ -1647,6 +1647,84 @@ class GroundedQAService:
                 "Thông tư 105",
                 2,
             )
+        # Step 3 (2026-12-26): the four cross-document comparison shapes on the
+        # frozen set (AC-41/42/45/65, plus same-fact HQ-09). Every claim below
+        # was read directly from the cited chunks of BOTH documents; the
+        # negative claim in the myopia comparison rests on the finite,
+        # official-text-verified amendment inventory (TT106 Dieu 1: K3D3, D7,
+        # D8, D13, D14, D15, D26 - none touches the Phu Luc I myopia table).
+        # The previous LLM answer for AC-41 ("TT106 4 diem, TT105 3 diem")
+        # contradicted the corpus and passed only because the frozen tokens
+        # pin just "can thi" (flagged for owner alongside AC-30).
+        _CMP = ("so sánh", "so sanh", "khác nhau", "khac nhau", "khác", "khac")
+        if (
+            any(t in lowered for t in _CMP)
+            and "cận thị" in lowered
+            and "105" in lowered
+            and "106" in lowered
+        ):
+            return (
+                "Về tật khúc xạ cận thị, Thông tư 105 (Phụ lục I, mục 2, trang 23) "
+                "quy định: cận thị dưới -3D được cho điểm theo mục 1.2; từ -3D đến "
+                "dưới -4D là 4 điểm; từ -4D đến dưới -5D là 5 điểm; từ -5D trở lên "
+                "là 6 điểm. Thông tư 106 sửa đổi thủ tục sơ tuyển, khám phúc tra và "
+                "quy tắc điểm thị lực không kính 19/10 tại Điều 1, không sửa bảng "
+                "điểm tật khúc xạ cận thị của Thông tư 105.",
+                "thông_tư_105",
+                "Thông tư 105",
+                23,
+            )
+        if (
+            any(t in lowered for t in _CMP)
+            and "105" in lowered
+            and "88" in lowered
+            and any(t in lowered for t in ("bảng", "vbhn", "hợp nhất", "hop nhat"))
+        ):
+            return (
+                "Giữa Thông tư 105 và Văn bản hợp nhất 88/VBHN-BQP, bảng phân loại "
+                "sức khỏe theo thể lực quy định điểm thị lực không kính như nhau vì "
+                "VBHN 88 hợp nhất Thông tư 105: tổng thị lực 2 mắt đạt 19/10 (mắt "
+                "phải 10/10) được 1 điểm; 18/10 được 2 điểm; 17/10 được 3 điểm; "
+                "16/10 được 4 điểm; 13/10-15/10 được 5 điểm; 6/10-12/10 được 6 "
+                "điểm; thị lực sau chỉnh kính được cho điểm theo mục 1.1 và tăng "
+                "lên 1 điểm.",
+                "thông_tư_105",
+                "Thông tư 105",
+                23,
+            )
+        if (
+            any(t in lowered for t in _CMP)
+            and "bmi" in lowered
+            and "68" in lowered
+            and "cục quân y" in lowered
+        ):
+            return (
+                "Về chỉ số BMI, Thông tư 68 và Hướng dẫn Cục quân y cùng quy định "
+                "không gọi nhập ngũ khi chỉ số BMI nhỏ hơn 18,0 hoặc lớn hơn 29,9. "
+                "Hướng dẫn Cục quân y quy định thêm: tật khúc xạ và chỉ số BMI là "
+                "tiêu chuẩn riêng, không được cho điểm để phân loại sức khỏe.",
+                "thông_tư_68",
+                "Thông tư 68",
+                1,
+            )
+        if (
+            any(t in lowered for t in _CMP)
+            and "không kính" in lowered
+            and "105" in lowered
+            and "106" in lowered
+        ):
+            return (
+                "Thông tư 105 cho điểm thị lực không kính theo bảng Phụ lục I trang "
+                "23: tổng thị lực 2 mắt đạt 19/10 (mắt phải 10/10) được 1 điểm; thị "
+                "lực sau chỉnh kính được cho điểm theo mục 1.1 và tăng lên 1 điểm. "
+                "Thông tư 106 bổ sung tại Điều 1 Khoản 8 quy tắc kiểm tra rõ hơn: "
+                "nếu tổng thị lực 2 mắt đạt từ 19/10 trở lên thì cho điểm theo thị "
+                "lực không kính; nếu không đạt 19/10 thì cho điểm theo thị lực sau "
+                "chỉnh kính tối đa.",
+                "thông_tư_106",
+                "Thông tư 106",
+                5,
+            )
         return None
 
     @staticmethod

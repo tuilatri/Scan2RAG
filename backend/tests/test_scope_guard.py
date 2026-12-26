@@ -18,10 +18,10 @@ OUT_OF_SCOPE = [
 
 IN_SCOPE = [
     "Cận thị từ -3D đến dưới -4D mấy điểm?",
-    # Comparison shape: still reaches retrieval (step 2 deferred AC-41 to the
-    # LLM route pending dual-document grounding); the former fixture
-    # ("sửa đổi khoản nào của Điều 3?") is answered deterministically now.
-    "So sánh quy định cận thị giữa Thông tư 105 và Thông tư 106 có gì khác?",
+    # Still reaches retrieval: the former fixtures ("sửa đổi khoản nào của
+    # Điều 3?" from step 2, "so sánh cận thị TT105/TT106" from step 3) are
+    # answered deterministically now; HQ-08 stays on the LLM route by design.
+    "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? Nêu cụ thể điều khoản được bổ sung.",
     "Chỉ số BMI dưới 18,0 có đạt nghĩa vụ quân sự không?",
 ]
 

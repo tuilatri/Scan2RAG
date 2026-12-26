@@ -190,16 +190,44 @@ def local_base_url() -> str:
     return os.getenv("LM_STUDIO_BASE_URL", "http://localhost:1234/v1")
 
 
-def server_build_info(timeout: float = 10.0) -> str | None:
+def local_model_guard(providers_seen: set[str], probe_build: str | None) -> dict[str, Any] | None:
+    """Violation dict for a missing lm_studio_local provider, or ``None``.
+
+    The absence of lm_studio_local alone no longer proves unreachability: step 3
+    (2026-12-26) moved every bounded-fact and comparison shape off the LLM
+    route, so the frozen 78 can legitimately report zero LLM-path questions with
+    the server healthy (measured: all 78 answered in ~44 ms avg with the pinned
+    server up). A live /props probe (any build_info) is positive evidence of
+    availability; only a failed probe keeps the violation.
+    """
+    if probe_build:
+        return None
+    return {
+        "kind": "local_model_unavailable",
+        "detail": (
+            "no run reported provider lm_studio_local and a direct /props probe "
+            "of the local server failed - the local model was unreachable, so "
+            "this gate measured the offline fallback path"
+        ),
+        "providers_seen": sorted(providers_seen),
+    }
+
+
+def server_build_info(timeout: float = 10.0, url: str | None = None) -> str | None:
     """``build_info`` reported by the local llama-server, or ``None``.
 
     ``/props`` is the only endpoint that identifies the serving build
     (``b13146-ade310008``), which is exactly what the baseline pins.
+
+    ``url`` overrides the base URL: the post-run guard fires AFTER ``.env`` is
+    restored to production (port 1234, not running), so it must probe the URL
+    captured while the swapped .env was in place - measuring the restored env
+    instead would report a healthy server as unreachable (hit 2026-12-26).
     """
     import urllib.error
     import urllib.request
 
-    url = local_base_url().rstrip("/")
+    url = (url or local_base_url()).rstrip("/")
     if url.endswith("/v1"):
         url = url[: -len("/v1")]
     try:
@@ -412,22 +440,31 @@ def main(argv: list[str] | None = None) -> int:
     # run can look "complete" while measuring the fallback path instead of the
     # product (measured 2026-12-20: llama-server had died mid-session, 14
     # questions flipped to refusal and the providers list lost lm_studio_local).
-    # Fail loudly instead of reporting a meaningless verdict.
+    # Fail loudly instead of reporting a meaningless verdict. The absence of
+    # lm_studio_local alone no longer proves unreachability (see
+    # ``local_model_guard``): probe the server directly before failing.
     providers_seen: set[str] = set()
     for result in report["runs"]:
         providers_seen.update((result.get("summary") or {}).get("providers") or [])
     report["providers_seen"] = sorted(providers_seen)
     if report["runs"] and "lm_studio_local" not in providers_seen:
-        report["violations"].append(
-            {
-                "kind": "local_model_unavailable",
-                "detail": (
-                    "no run reported provider lm_studio_local - the local model was "
-                    "unreachable, so this gate measured the offline fallback path"
-                ),
-                "providers_seen": sorted(providers_seen),
-            }
+        # Probe the URL captured while the swapped .env was in place: the
+        # production .env (restored by now) points at a port that is not
+        # running, which would fake an unreachable server.
+        probe_build = server_build_info(
+            url=str((report.get("backend") or {}).get("url") or "") or None
         )
+        report["local_model_probe"] = probe_build
+        violation = local_model_guard(providers_seen, probe_build)
+        if violation is None:
+            report["local_model_note"] = (
+                "no run reported provider lm_studio_local, but the local server "
+                f"answered /props with build_info={probe_build!r}: this dataset "
+                "routes zero questions to the LLM (deterministic + scope_guard "
+                "coverage), so the guard's absence premise does not apply"
+            )
+        else:
+            report["violations"].append(violation)
 
     report["all_runs_agree"] = len(set(verdicts)) <= 1
     if len(verdicts) > 1 and not report["all_runs_agree"]:

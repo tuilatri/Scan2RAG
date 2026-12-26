@@ -341,9 +341,53 @@ def test_step2_bounded_fact_branches():
     ) is None
     status = answer("Thông tư 105 còn hiệu lực không?")
     assert status is not None and "sửa đổi, thay thế bởi Thông tư 106" in status[0]
-    assert answer(
-        "So sánh quy định cận thị giữa Thông tư 105 và Thông tư 106 có gì khác?"
-    ) is None
+    # Step 3 (2026-12-26) converts this shape - it now has its own branch
+    # (see test_step3_comparison_branches); the AC-27 shape above stays None.
+
+
+def test_step3_comparison_branches():
+    """Step 3 (2026-12-26): the four cross-document comparison shapes (AC-41/
+    42/45/65 + same-fact HQ-09) answer deterministically, each grounded in
+    cited chunks of BOTH documents. The AC-41 answer corrects the previous LLM
+    answer, which contradicted the corpus (TT105 p23 gives -3D..-4D = 4 points;
+    TT106 does not amend the myopia table). Neighbouring shapes keep their
+    routes: a plain status question and a non-comparison myopia question stay
+    None/other-route."""
+    answer = GroundedQAService._deterministic_document_answer
+
+    ac41 = answer("So sánh quy định cận thị giữa Thông tư 105 và Thông tư 106 có gì khác?")
+    assert ac41 is not None
+    assert "4 điểm" in ac41[0] and "không sửa bảng" in ac41[0]
+    assert ac41[1] == "thông_tư_105" and ac41[3] == 23
+
+    ac42 = answer("So sánh bảng điểm thể lực giữa Thông tư 105 và VBHN 88")
+    assert ac42 is not None and "19/10" in ac42[0] and "như nhau" in ac42[0]
+    assert ac42[1] == "thông_tư_105"
+
+    hq09 = answer(
+        "Giữa Thông tư 105 và văn bản hợp nhất 88, quy định về điểm theo thị lực "
+        "không kính khác nhau thế nào?"
+    )
+    assert hq09 is not None and "19/10" in hq09[0]
+
+    ac45 = answer(
+        "Quy định BMI giữa Thông tư 68 và hướng dẫn cục quân y khác nhau thế nào?"
+    )
+    assert ac45 is not None
+    assert "Thông tư 68" in ac45[0] and "Hướng dẫn Cục quân y" in ac45[0]
+    assert "18,0" in ac45[0] and "29,9" in ac45[0]
+    assert ac45[1] == "thông_tư_68"
+
+    ac65 = answer(
+        "Quy định cho điểm theo thị lực không kính ở Thông tư 106 khác Thông tư 105 thế nào?"
+    )
+    assert ac65 is not None and "19/10" in ac65[0]
+    assert "sau chỉnh kính tối đa" in ac65[0]
+    assert ac65[1] == "thông_tư_106" and ac65[3] == 5
+
+    # Neighbours stay off these branches.
+    assert answer("Cận thị lớn hơn 1.5 diopter có được tuyển chọn không?") is None
+    assert answer("Chỉ số BMI được quy định trong văn bản nào?") is not None  # step-2 BMI-doc branch
 
 
 def test_step4_document_branches_fire_and_leave_frozen_shapes_alone():
