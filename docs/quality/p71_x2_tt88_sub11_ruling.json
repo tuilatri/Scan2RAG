@@ -1,0 +1,45 @@
+{
+  "ruling_id": "P71.X2-TT88-sub11",
+  "decision": "apply_sub11_offset70_35nodes_under_measured_cycle",
+  "summary": "TT88 sub-batch 10 retries the LAST unpatched TT88 slice (offset 70-105, 35 nodes / 7 lots) under the established measured cycle: byte-exact snapshot first (hashes verified before apply), 0 validate_lot refusals, shadow gate vs a same-day capture, then the 3-run acceptance gate as referee. This is the highest-risk slice on record: it was rolled back TWICE under the old LLM-context mechanism (sub-2 flipped AC-60 citation + AC-39 refusal; sub-3 flipped AC-60 citation). AC-39 grounds in HDCQY p3 and AC-60 grounds in TT106 p5 - both OUTSIDE TT88 - so a TT88 text edit cannot affect them directly; the old failures were pure retrieval-context artifacts, and that mechanism is structurally removed (AC-39 deterministic since step 1b; sub-8/9/10 all passed with shadow 0/78). The gate remains the referee.",
+  "owner_decision": "Owner approved step 14 plan 2026-12-27 ('ok, bạn tiến hành đi' after the agent recommended completing the TT88 chain with the final slice 70-105, with the explicit condition that any metric_breaking means a permanent stop). Signing below is agent-transcribed under that delegation.",
+  "decided_by": "agent, under owner-delegated authority",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-27T15:34:02+00:00",
+  "scope": {
+    "document_id": "thông_tư_88",
+    "offset": 70,
+    "max_entries": 35,
+    "lots": 7,
+    "entries": 35,
+    "risk_class": "G2",
+    "manifest": "data/exports/analysis/p71_x2_manifest_tt88_sub11.json",
+    "snapshot": "data/_backup/p71_pre_x2tt88sub11_20261227_153034",
+    "builder_report": "data/exports/analysis/p71_x2_manifest_tt88_sub11_report.json",
+    "shadow_baseline_capture": "data/exports/analysis/p71_shadow_pre_sub11.json"
+  },
+  "measured_evidence": {
+    "builder": "35 entries / 7 lots, validate_lot refusals: 0 (44 validator-lock entries skipped outside the eligible list, as in every prior slice).",
+    "snapshot": "Byte-exact pre-apply snapshot created and verified BEFORE apply: data/_backup/p71_pre_x2tt88sub11_20261227_153034/ (33/33 hashes OK). A failing sub-batch restores only that snapshot byte-exact.",
+    "server_pin": "llama-server build_info b13146-ade310008 verified on :1235 before the cycle (trap S112).",
+    "risk_history": "Offset 70-105 rolled back twice (sub-2 at offset 70-140: AC-60 lost citation_doc+page, AC-39 refusal on; sub-3 at offset 70-105: AC-60 citation only). Both under the old operating point where AC-39/AC-60 were LLM-routed and corpus edits displaced grounding chunks from the top-5 context. AC-60 grounds in TT106 p5 and AC-39 in HDCQY p3 - outside TT88.",
+    "retrieval_demand_measurement": "Sub-8/9/10 (same day) all passed with shadow 0/78 and gate PASS empty diff 3/3 under the deterministic operating point; no retrieval-hardening demand is evidenced."
+  },
+  "conditions": [
+    "Snapshot before applying and hashes verified (done: data/_backup/p71_pre_x2tt88sub11_20261227_153034/, 33/33 OK); a failing sub-batch restores only that snapshot byte-exact.",
+    "0 validate_lot refusals required before signing (measured: 0).",
+    "After applying: rebuild BM25, re-ingest Qdrant, anchors SEQUENTIALLY (sub-9 lesson: concurrent access drops anchors and fakes a green diff), verify counts (BM25 7173, Qdrant 7176) and index consistency immediately.",
+    "Shadow gate compare against the same-day pre-sub11 capture; any metric-relevant change is classified explicitly (capture FILES, not replays - trap S116).",
+    "Acceptance gate 3 runs against the active baseline (b13146_tt88sub10_acceptance1.json, sha 304B0AB5...) is the referee; signed budget numbers untouched.",
+    "On PASS: keep, promote baseline under the ratified absorb policy - this completes the X2-TT88 chain (280/280 nodes attempted). On ANY metric_breaking FAIL: roll back byte-exact, re-verify, and STOP THE TT88-X2 CHAIN PERMANENTLY - no further retry of 70-105 in this program without a new owner ruling.",
+    "A semantically wrong answer is never accepted, whatever the budget says."
+  ],
+  "budget_unchanged": "max_changed_questions (2) and max_citation_delta_per_question (2) are NOT edited.",
+  "outcome": {
+    "status": "KEPT_PASS_empty_diff",
+    "recorded_at": "2026-12-27T15:45:00+00:00",
+    "shadow_vs_same_day_capture": "0/78 questions changed context (p71_shadow_compare_x2tt88sub11.json) - the slice rolled back TWICE under the old mechanism (sub-2 flipped AC-60 citation + AC-39 refusal; sub-3 flipped AC-60) now shows ZERO context changes: the strongest single piece of evidence that the flip mechanism was the old LLM-context routing, not the patch content.",
+    "acceptance_gate": "PASS 3 runs, empty diff vs baseline b13146_tt88sub10_acceptance1.json, metrics identical every run (78/78 answer, 29/29 semantic, 67/68 citation_doc - AC-39 known drift unchanged, 43/43 citation_page, refusal 10/78, cloud 0, 49.8-51.3ms avg). New operating point recorded as b13146_tt88sub11_acceptance1.json (sha 60D2740123F26859AC2EF7AABD7A69BB07494C7DADF807374EB03087B3302C08) under the ratified absorb policy.",
+    "corpus_state": "Sub11 kept. THIS COMPLETES THE X2-TT88 CHAIN: 280/280 TT88 nodes attempted (all 8 sub-batches + the two historical retries sub-9/sub-11 now kept). The ENTIRE eligible X2 set is patched: TT68 20 + HDCQY 2 + TT106 131 + TT105 254 + TT88 280 = 687 nodes. Corpus totals: G1 1954 + X2 687 = 2641 nodes patched. No TT88 X2 range remains unpatched."
+  }
+}
