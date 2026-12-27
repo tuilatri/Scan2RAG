@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Citation } from '@/types/chat';
 import { PdfCanvas } from './pdf-canvas';
 import { PdfOpenTabButton } from './pdf-open-tab-button';
@@ -10,6 +10,9 @@ interface PdfViewerPanelProps {
   activeDocId: string;
   activePage: number;
   activeCitation?: Citation | null;
+  /** Monotonic counter: bump when the user asks for the VL comparison
+   *  (evidence-first UI). Opening the panel never touches the PDF itself. */
+  evidenceRequestSeq?: number;
   apiBaseUrl?: string;
 }
 
@@ -17,10 +20,18 @@ export const PdfViewerPanel: React.FC<PdfViewerPanelProps> = ({
   activeDocId,
   activePage,
   activeCitation,
+  evidenceRequestSeq = 0,
   apiBaseUrl = API_BASE_URL,
 }) => {
   const [showEvidence, setShowEvidence] = useState(false);
   const pdfUrl = withApiKey(`${apiBaseUrl}/api/v1/documents/${activeDocId}/pdf`);
+
+  // Evidence-first: when the user picks a citation (or its "Đối chiếu VL"
+  // button), the comparison opens on that page. Manual toggle still wins
+  // afterwards; the request counter only ever opens, never closes.
+  useEffect(() => {
+    if (evidenceRequestSeq > 0) setShowEvidence(true);
+  }, [evidenceRequestSeq]);
 
   return (
     <div className="flex h-full flex-col bg-background border-l">

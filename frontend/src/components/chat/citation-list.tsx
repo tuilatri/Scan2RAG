@@ -20,7 +20,7 @@ export const CitationList: React.FC<CitationListProps> = ({
     <div className="mt-3 space-y-2 border-t pt-3">
       <div className="flex items-center space-x-1.5 text-xs font-medium text-foreground/90">
         <BookOpen className="h-3.5 w-3.5 text-primary" />
-        <span>Căn cứ Pháp lý & Trang Tra cứu ({citations.length}):</span>
+        <span>Bằng chứng cho đáp án này ({citations.length}):</span>
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {citations.map((citation, idx) => (

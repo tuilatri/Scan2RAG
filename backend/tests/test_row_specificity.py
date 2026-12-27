@@ -132,6 +132,31 @@ def test_fragment_rows_do_not_answer_standalone_queries():
         assert int(float(matched["value"])) == 3, matched["condition"]
 
 
+def test_citation_snippet_clips_at_sentence_boundary():
+    """Evidence-first UI (step 8): deterministic citations carry a short
+    excerpt of the answer's own source text. The helper normalizes whitespace,
+    repairs mojibake, and clips at a sentence boundary so the quote never
+    ends mid-phrase."""
+    from app.services.qa_service import GroundedQAService
+
+    snippet = GroundedQAService._citation_snippet
+    # Short text passes through unchanged (after normalization).
+    assert snippet("  Nhiều   khoảng trắng\nvà\txuống dòng  ") == (
+        "Nhiều khoảng trắng và xuống dòng"
+    )
+    # Long text clips at a sentence boundary, not mid-word.
+    long_text = (
+        "Thông tư 105 đã được Thông tư 106 sửa đổi, bổ sung. "
+        "Văn bản hợp nhất số 88/VBHN-BQP là văn bản hợp nhất được ưu tiên. "
+        "Thông tư 105 không còn hiệu lực độc lập từ ngày 30 tháng 9 năm 2025. "
+        "Phần thừa này phải bị cắt bỏ khỏi trích đoạn bằng chứng ngắn gọn."
+    )
+    out = snippet(long_text, limit=120)
+    assert len(out) <= 121
+    assert out.endswith(".")
+    assert "Phần thừa" not in out
+
+
 def test_tt88_appendix_page_question_answers_deterministically():
     """Step 7 probe finding (S5-T2): the appendix-page branch only matched
     'vbhn 88'/'văn bản hợp nhất 88'; the 'Thông tư 88' naming (same document)

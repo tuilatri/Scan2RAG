@@ -64,6 +64,38 @@ describe('Chat Components Unit Tests', () => {
     }
   });
 
+  it('renders the evidence snippet as plain text (evidence-first UI)', () => {
+    const mockCitation: Citation = {
+      id: 'cit_snip',
+      document_id: 'thông_tư_105',
+      document_name: 'Thông tư 105',
+      page_number: 23,
+      snippet: 'Cận thị từ -3D đến dưới -4D được 4 điểm.',
+    };
+    render(<CitationCard citation={mockCitation} index={0} onSelect={() => {}} />);
+    const quote = screen.getByText(/Cận thị từ -3D đến dưới -4D được 4 điểm/);
+    expect(quote).toBeInTheDocument();
+    // Quiet evidence text: no decorative italic (unslop pass).
+    expect(quote.className).not.toContain('italic');
+  });
+
+  it('fires onSelect from the Đối chiếu VL button without bubbling to the card', () => {
+    const mockCitation: Citation = {
+      id: 'cit_vl',
+      document_id: 'thông_tư_88',
+      document_name: 'Thông tư 88',
+      page_number: 29,
+      snippet: 'Thị lực mỗi mắt 10/10.',
+    };
+    const handleSelect = vi.fn();
+    render(
+      <CitationCard citation={mockCitation} index={0} onSelect={handleSelect} />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Xem đối chiếu VL trang 29/i }));
+    expect(handleSelect).toHaveBeenCalledTimes(1);
+    expect(handleSelect).toHaveBeenCalledWith(mockCitation);
+  });
+
   it('displays warning badge on CitationCard when backend marks it superseded', () => {
     const supersededCitation: Citation = {
       id: 'cit_old',

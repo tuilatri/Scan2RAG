@@ -281,6 +281,28 @@ class GroundedQAService:
         return result
 
     @staticmethod
+    def _citation_snippet(text: str, limit: int = 280) -> str:
+        """Short evidence excerpt for deterministic citations (evidence-first UI).
+
+        Deterministic paths used to build citations without a snippet, so the
+        chat could show provenance but not the evidence itself; the user had
+        to open the PDF to check anything. The excerpt is the answer's own
+        source text, repaired and clipped at a sentence boundary - display
+        text only; grading keys on document/page (citation_doc/page hits),
+        never on snippet content.
+        """
+        cleaned = GroundedQAService._repair_answer(
+            re.sub(r"\s+", " ", str(text or "")).strip()
+        )
+        if len(cleaned) <= limit:
+            return cleaned
+        cut = cleaned[:limit]
+        boundary = max(cut.rfind(". "), cut.rfind("; "), cut.rfind(", "))
+        if boundary > limit // 2:
+            return cut[: boundary + 1].strip()
+        return cut.strip() + "…"
+
+    @staticmethod
     def _repair_answer(text: str) -> str:
         """Repair recurring OCR/model mojibake without touching any number."""
         for damaged, repaired in sorted(
@@ -1082,6 +1104,7 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                "snippet": self._citation_snippet(answer),
                 "is_table": True,
                 "source_tier": "A",
                 "rerank_score": 0.0,
@@ -2287,6 +2310,7 @@ class GroundedQAService:
                     "document_name": doc_name,
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Quyết định",
+                    "snippet": self._citation_snippet(answer),
                     "source_tier": "A",
                 }],
                 "provider": "deterministic_offline",
@@ -2310,6 +2334,7 @@ class GroundedQAService:
                     "document_name": doc_name,
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "snippet": self._citation_snippet(answer),
                     "is_table": True,
                     "source_tier": "A",
                     "rerank_score": 0.0,
@@ -2353,6 +2378,7 @@ class GroundedQAService:
                     "document_name": "Thông tư 105",
                     "page_number": int(fact.get("page") or 23),
                     "breadcrumb": f"Thông tư 105 > Bảng phụ lục (trang {fact.get('page')})",
+                    "snippet": self._citation_snippet(answer),
                     "is_table": True,
                 }],
                 "provider": "deterministic_offline",
@@ -2375,6 +2401,7 @@ class GroundedQAService:
                     "document_name": doc_name,
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Văn bản",
+                    "snippet": self._citation_snippet(answer),
                     "is_table": False,
                     "source_tier": "A",
                     "rerank_score": 0.0,
@@ -2402,6 +2429,7 @@ class GroundedQAService:
                     "verification_status": "verified_canonical_rule",
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Mục I",
+                    "snippet": self._citation_snippet(answer),
                 }],
                 "provider": "deterministic_offline",
                 "model": "rule-based",
@@ -2431,6 +2459,7 @@ class GroundedQAService:
                     "document_name": doc_name,
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "snippet": self._citation_snippet(answer),
                     "is_table": True,
                     "source_tier": "B",
                     "rerank_score": 0.0,
@@ -2456,6 +2485,7 @@ class GroundedQAService:
                     "document_name": doc_name,
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Văn bản",
+                    "snippet": self._citation_snippet(answer),
                     "is_table": False,
                     "source_tier": "A",
                     "rerank_score": 0.0,
@@ -2481,6 +2511,7 @@ class GroundedQAService:
                     "document_name": doc_name,
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Văn bản",
+                    "snippet": self._citation_snippet(answer),
                     "is_table": False,
                     "source_tier": "A",
                     "rerank_score": 0.0,
@@ -2506,6 +2537,7 @@ class GroundedQAService:
                     "document_name": doc_name,
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "snippet": self._citation_snippet(answer),
                     "is_table": True,
                     "source_tier": "B",
                     "rerank_score": 0.0,
@@ -2531,6 +2563,7 @@ class GroundedQAService:
                     "document_name": doc_name,
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "snippet": self._citation_snippet(answer),
                     "is_table": True,
                     "source_tier": source_tier,
                     "rerank_score": 0.0,
@@ -2758,6 +2791,7 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Quyết định",
+                    "snippet": self._citation_snippet(answer),
                 "source_tier": "A",
             }]
             yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
@@ -2774,6 +2808,7 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "snippet": self._citation_snippet(answer),
                 "is_table": True,
                 "source_tier": "A",
                 "rerank_score": 0.0,
@@ -2802,6 +2837,7 @@ class GroundedQAService:
                 "document_name": "Thông tư 105",
                 "page_number": int(fact.get("page") or 23),
                 "breadcrumb": f"Thông tư 105 > Bảng phụ lục (trang {fact.get('page')})",
+                    "snippet": self._citation_snippet(answer),
                 "is_table": True,
             }]
             yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
@@ -2818,6 +2854,7 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Văn bản",
+                    "snippet": self._citation_snippet(answer),
                 "is_table": False,
                 "source_tier": "A",
                 "rerank_score": 0.0,
@@ -2838,6 +2875,7 @@ class GroundedQAService:
                 "verification_status": "verified_canonical_rule",
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Mục I",
+                    "snippet": self._citation_snippet(answer),
             }]
             yield f"data: {json.dumps({'event': 'status', 'status': 'deterministic'}, ensure_ascii=False)}\n\n"
             yield f"data: {json.dumps({'event': 'citations', 'citations': citations}, ensure_ascii=False)}\n\n"
@@ -2863,6 +2901,7 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "snippet": self._citation_snippet(answer),
                 "is_table": True,
                 "source_tier": "B",
                 "rerank_score": 0.0,
@@ -2881,6 +2920,7 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Văn bản",
+                    "snippet": self._citation_snippet(answer),
                 "is_table": False,
                 "source_tier": "A",
                 "rerank_score": 0.0,
@@ -2899,6 +2939,7 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Văn bản",
+                    "snippet": self._citation_snippet(answer),
                 "is_table": False,
                 "source_tier": "A",
                 "rerank_score": 0.0,
@@ -2917,6 +2958,7 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "snippet": self._citation_snippet(answer),
                 "is_table": True,
                 "source_tier": "B",
                 "rerank_score": 0.0,
@@ -2935,6 +2977,7 @@ class GroundedQAService:
                 "document_name": doc_name,
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
+                    "snippet": self._citation_snippet(answer),
                 "is_table": True,
                 "source_tier": source_tier,
                 "rerank_score": 0.0,
