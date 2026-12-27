@@ -180,14 +180,19 @@ def test_status_rule_answers_status_questions_but_defers_how_questions():
     # Bare status shapes fire too.
     assert answer("Thông tư 105 còn hiệu lực không?") is not None
     assert answer("Thông tư 105 đã hết hiệu lực chưa?") is not None
-    # How/what questions (HQ-08 shape): defer to the retrieval+LLM path.
-    assert answer(
+    # How/what questions (HQ-08 shape): the amendment content gained its own
+    # deterministic branch in step 9 (2026-12-27) - it answers with the
+    # actual Dieu-7 amendment content (Tram y te cap xa screening), NOT the
+    # canned status line. The old "must defer to LLM" pin is superseded:
+    # the status branch above them still never fires for how-questions.
+    how = answer(
         "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? "
         "Nêu cụ thể điều khoản được bổ sung."
-    ) is None
-    assert answer(
-        "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 như thế nào?"
-    ) is None
+    )
+    assert how is not None and "Trạm y tế cấp xã" in how[0]
+    assert "đã bị sửa đổi, thay thế bởi Thông tư 106" not in how[0]
+    how2 = answer("Thông tư 106 sửa đổi Điều 7 của Thông tư 105 như thế nào?")
+    assert how2 is not None and "Trạm y tế cấp xã" in how2[0]
 
 
 def test_status_rule_defers_content_and_date_questions():
@@ -213,11 +218,17 @@ def test_status_rule_defers_content_and_date_questions():
         assert token in inventory[0], token
     assert inventory[1] == "thông_tư_106"
     assert answer("Thông tư 106 sửa đổi những khoản nào của Thông tư 105?") is not None
-    assert answer(
+    # 2026-12-27 (step 9): T2/T3 are answered by their own deterministic
+    # branches (transition clause Dieu 32 K1; effective year Dieu 33 K1) -
+    # neither must receive the canned status line.
+    transition = answer(
         "Giám định sức khỏe thực hiện trước ngày Thông tư 105 có hiệu lực "
         "thì tiếp tục thực hiện theo quy định nào?"
-    ) is None
-    assert answer("Thông tư 105 có hiệu lực thi hành từ năm nào?") is None
+    )
+    assert transition is not None and "16/2016" in transition[0]
+    assert "đã bị sửa đổi, thay thế bởi Thông tư 106" not in transition[0]
+    year = answer("Thông tư 105 có hiệu lực thi hành từ năm nào?")
+    assert year is not None and "2024" in year[0]
     assert answer("Thông tư 105 hết hiệu lực khi nào?") is None
 
 
@@ -310,6 +321,53 @@ def test_blood_pressure_measurement_inclusion_branch():
     assert answer("Đo huyết áp có được chấm điểm không?") is None
 
 
+def test_step9_hard_set_branches():
+    """Step 9 (2026-12-26/27): the last LLM-routed hard-set shapes convert
+    with direct corpus grounding (TT106 p2 D7 amendment, p5 Ishihara; TT105
+    p21 transition, p22 effective year; TT105 p11 vs TT88 p14 re-examination
+    deadline). HQ-10 and V2-S1 stay on the LLM route by design (recorded in
+    the step-9 ruling) - the status neighbour must NOT be swallowed by the
+    Dieu-7 branch here."""
+    answer = GroundedQAService._deterministic_document_answer
+
+    hq08 = answer(
+        "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? "
+        "Nêu cụ thể điều khoản được bổ sung."
+    )
+    assert hq08 is not None and "Trạm y tế cấp xã" in hq08[0]
+    assert hq08[1] == "thông_tư_106" and hq08[3] == 2
+
+    m1 = answer(
+        "Sau sửa đổi của Thông tư 106, sơ tuyển sức khỏe nghĩa vụ quân sự "
+        "ở cấp xã do cơ quan nào thực hiện?"
+    )
+    assert m1 is not None and "Trạm y tế cấp xã" in m1[0]
+
+    m5 = answer("Theo sửa đổi của Thông tư 106, mù màu được đo bằng bảng nào?")
+    assert m5 is not None and "Ishihara" in m5[0] and m5[3] == 5
+
+    t2 = answer(
+        "Giám định sức khỏe thực hiện trước ngày Thông tư 105 có hiệu lực "
+        "thì tiếp tục thực hiện theo quy định nào?"
+    )
+    assert t2 is not None and "16/2016" in t2[0] and t2[3] == 21
+
+    t3 = answer("Thông tư 105 có hiệu lực thi hành từ năm nào?")
+    assert t3 is not None and "2024" in t3[0] and t3[3] == 22
+
+    x1 = answer(
+        "Thời gian khám phúc tra sức khỏe nghĩa vụ quân sự theo Thông tư 105 "
+        "và Văn bản hợp nhất 88 có giống nhau không?"
+    )
+    assert x1 is not None and "10 ngày" in x1[0]
+    assert "Giống nhau" in x1[0]
+
+    # Neighbours keep their routes: a plain status question about TT105 must
+    # not be swallowed by the Dieu-7 explanation branches above.
+    status = answer("Thông tư 105 còn hiệu lực không?")
+    assert status is not None and "sửa đổi, thay thế bởi Thông tư 106" in status[0]
+
+
 def test_step2_bounded_fact_branches():
     """Step 2 (2026-12-26): nine bounded-fact shapes that rode the LLM route
     on the frozen set now answer deterministically, each grounded in a corpus
@@ -335,14 +393,20 @@ def test_step2_bounded_fact_branches():
         assert fragment in hit[0], query
         assert hit[1] == doc_id and hit[3] == page, query
 
-    assert answer(
+    # Step 9 (2026-12-27): the HQ-08 how-shape gained its own branch (pinned
+    # in test_step9_hard_set_branches) - it must answer the amendment content,
+    # never the canned status line, and must keep the status reply for the
+    # plain shape below.
+    hq08 = answer(
         "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? "
         "Nêu cụ thể điều khoản được bổ sung."
-    ) is None
+    )
+    assert hq08 is not None and "Trạm y tế cấp xã" in hq08[0]
     status = answer("Thông tư 105 còn hiệu lực không?")
     assert status is not None and "sửa đổi, thay thế bởi Thông tư 106" in status[0]
     # Step 3 (2026-12-26) converts this shape - it now has its own branch
-    # (see test_step3_comparison_branches); the AC-27 shape above stays None.
+    # (see test_step3_comparison_branches); the AC-27 shape above stays on
+    # its own branch too (answered at the top of this cases list).
 
 
 def test_step3_comparison_branches():

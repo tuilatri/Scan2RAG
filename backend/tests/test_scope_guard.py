@@ -19,9 +19,10 @@ OUT_OF_SCOPE = [
 IN_SCOPE = [
     "Cận thị từ -3D đến dưới -4D mấy điểm?",
     # Still reaches retrieval: the former fixtures ("sửa đổi khoản nào của
-    # Điều 3?" from step 2, "so sánh cận thị TT105/TT106" from step 3) are
-    # answered deterministically now; HQ-08 stays on the LLM route by design.
-    "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? Nêu cụ thể điều khoản được bổ sung.",
+    # Điều 3?" step 2, "so sánh cận thị TT105/TT106" step 3, HQ-08 shape
+    # step 9) are answered deterministically now; HQ-10 (two-clause status
+    # synthesis) stays on the LLM route by design (step-9 ruling).
+    "Văn bản nào hiện điều chỉnh tiêu chuẩn sức khỏe nhập ngũ và văn bản nào hết hiệu lực?",
     "Chỉ số BMI dưới 18,0 có đạt nghĩa vụ quân sự không?",
 ]
 

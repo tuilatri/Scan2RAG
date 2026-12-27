@@ -31,12 +31,13 @@ def _service(chunks, answers):
 
 def test_refusal_with_evidence_is_regenerated_once():
     service, router = _service([CHUNK], [REFUSAL, "Cận thị -3D đến -4D: 4 điểm [TT105, Trang 23]"])
-    # Not a deterministic-rule question: diopter-band, bounded-fact (step 2)
-    # and cross-document comparison (step 3) shapes answer before the LLM is
-    # called, which would leave this test with 0 calls. HQ-08 stays LLM-routed.
+    # Not a deterministic-rule question: diopter-band, bounded-fact (step 2),
+    # cross-document comparison (step 3) and HQ-08-shape (step 9) questions
+    # answer before the LLM is called, which would leave this test with 0
+    # calls. HQ-10 (two-clause status synthesis) stays LLM-routed by design.
     result = service.answer_query(
-        "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 bằng cách nào? "
-        "Nêu cụ thể điều khoản được bổ sung."
+        "Văn bản nào hiện điều chỉnh tiêu chuẩn sức khỏe nhập ngũ "
+        "và văn bản nào hết hiệu lực?"
     )
     assert REFUSAL not in result["answer"]
     assert router.generate.call_count == 2
