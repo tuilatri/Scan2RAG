@@ -367,12 +367,23 @@ class GroundedQAService:
         # "vì sao", "có thay thế … không") must not be short-circuited by the
         # eligibility decision — they belong to the candidate/LLM path that
         # can actually compare provisions (owner test Q6/Q16/Q17).
+        #
+        # Step 10 (2026-12-27): "vì sao" alone no longer blocks when the query
+        # is a PURE compound-eligibility question - the graph already decided
+        # every condition with a grounded reason, and the template below
+        # states each reason verbatim, so the explanation IS the decision
+        # output (V2-S1: viễn thị 2 độ kèm BMI 17,5). The comparative tokens
+        # (so sanh/khac/thay the/phan biet) still block unconditionally; the
+        # relaxation additionally requires ≥2 disqualified conditions with
+        # reasons - computed below, deferred to there because the guard runs
+        # before decide_multi. A bare "vì sao" close-question with a single
+        # condition still defers (negative test pinned).
         folded = fold_text(query)
         if any(
-            pattern in folded
-            for pattern in ("so sanh", "khac", "vi sao", "tai sao", "thay the", "phan biet")
+            pattern in folded for pattern in ("so sanh", "khac", "thay the", "phan biet")
         ):
             return None
+        explain_only = "vi sao" in folded or "tai sao" in folded
         # Score-shaped questions belong to the score path, not the eligibility
         # undecided short-circuit: measured on V2-R2 ("Loạn thị từ 1 độ trở lên
         # được tính mấy điểm?"), the undecided template answered a pure score
@@ -403,6 +414,10 @@ class GroundedQAService:
         disqualified = [
             item for item in decisions if item.get("status") == "disqualified"
         ]
+        if explain_only and len(disqualified) < 2:
+            # Bare "vì sao" with a single disqualifier still defers: the
+            # explanation is the LLM/compare path's job (P59 principle).
+            return None
         undecided = [
             item for item in decisions
             if item.get("status") == "undecided_missing_fact"
@@ -1561,6 +1576,30 @@ class GroundedQAService:
             "từ năm nào",
             "bao giờ",
         )
+        # Step 10 (2026-12-27): the two-clause status synthesis (HQ-10 shape).
+        # Placed BEFORE the single-clause status branch below: it requires
+        # BOTH clauses, so it cannot steal plain status questions, and it
+        # answers each clause with wording grounded independently -
+        # (a) VBHN 88/TT105-as-amended currently governs (HDCQY p1 chunk_0222;
+        # TT88 p1), (b) TT105 original text was amended by TT106 (NOT "hết
+        # hiệu lực toàn bộ" and NOT "VBHN 88 hết hiệu lực" - the exact errors
+        # the LLM made on this question). Collision-scan clean at step 10.
+        if (
+            "hiện điều chỉnh" in lowered
+            and "hết hiệu lực" in lowered
+            and ("văn bản nào" in lowered or "van ban nao" in lowered)
+        ):
+            return (
+                "Hiện nay tiêu chuẩn sức khỏe nhập ngũ do Thông tư 105/2023/TT-BQP "
+                "đã được sửa đổi, bổ sung bởi Thông tư 106/2025/TT-BQP điều chỉnh; "
+                "văn bản hợp nhất hiện hành là Văn bản hợp nhất số 88/VBHN-BQP "
+                "(Thông tư 88). Thông tư 105 không còn nguyên trạng: đã bị sửa đổi, "
+                "thay thế bởi Thông tư 106; Văn bản hợp nhất 88/VBHN-BQP không bị "
+                "thay thế.",
+                "hướng_dẫn_cục_quân_y",
+                "Hướng dẫn Cục quân y",
+                1,
+            )
         if "thông tư 105" in lowered and any(
             pattern in lowered for pattern in _STATUS_SHAPE
         ) and not any(pattern in lowered for pattern in _CONTENT_SHAPE):

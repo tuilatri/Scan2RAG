@@ -53,16 +53,14 @@ OFFLINE_RESULT = {
 # Deliberately NOT a deterministic-rule question: since 2026-12-20 the diopter
 # rule answers band questions before the LLM is ever called; step 2 (2026-12-26)
 # made the bounded-fact shapes (incl. the former AC-27 query used here), step 3
-# the cross-document comparisons (incl. the former AC-41 comparison query) and
-# step 9 the HQ-08 how-shape (incl. the former fixture used here) answer
-# deterministically too - each would stop these tests from exercising the
-# timeout policy they exist for. HQ-10 (two-clause status synthesis) remains
-# on the LLM route by design (step-9 ruling: grounding exists per clause but
-# synthesis is deliberately not converted) and is None at the function level.
-QUERY = (
-    "Văn bản nào hiện điều chỉnh tiêu chuẩn sức khỏe nhập ngũ "
-    "và văn bản nào hết hiệu lực?"
-)
+# the cross-document comparisons (incl. the former AC-41 comparison query),
+# step 9 the HQ-08 how-shape, and step 10 the HQ-10 two-clause status shape
+# (incl. the former fixture used here) answer deterministically too - each
+# would stop these tests from exercising the timeout policy they exist for.
+# An open-ended synthesis request ("tổng hợp toàn bộ quy định") has no
+# deterministic branch by design and is None on all three deterministic
+# entry points (verified 2026-12-27).
+QUERY = "Hãy tổng hợp toàn bộ quy định về tiêu chuẩn sức khỏe theo thể lực trong các văn bản hiện hành."
 
 
 def _timeout_error() -> APITimeoutError:

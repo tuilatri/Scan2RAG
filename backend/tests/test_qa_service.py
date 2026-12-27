@@ -321,6 +321,64 @@ def test_blood_pressure_measurement_inclusion_branch():
     assert answer("Đo huyết áp có được chấm điểm không?") is None
 
 
+def test_step10_two_clause_status_and_compound_why():
+    """Step 10 (2026-12-27): the last two LLM-routed hard-set questions.
+
+    HQ-10: the LLM answered "Thông tư 88 hết hiệu lực do thay thế bởi Thông
+    tư 106" - semantically WRONG (VBHN 88 is the current consolidation; TT106
+    amends TT105) yet passing on the lone "106" token. The deterministic
+    branch answers each clause with independently grounded wording.
+    V2-S1: two independent disqualifiers (hyperopia any grade + BMI < 18,0)
+    must both be named; the decision template states each graph reason
+    verbatim. The P59 guard still blocks comparative/why questions unless
+    >= 2 graph-disqualified conditions carry reasons.
+    """
+    answer = GroundedQAService._deterministic_document_answer
+
+    hq10 = answer(
+        "Văn bản nào hiện điều chỉnh tiêu chuẩn sức khỏe nhập ngũ "
+        "và văn bản nào hết hiệu lực?"
+    )
+    assert hq10 is not None
+    text, doc_id, _name, page = hq10
+    # Clause (a): governing text = TT105 as amended, consolidated as VBHN 88.
+    assert "106" in text and "88/VBHN-BQP" in text
+    # Clause (b): TT105 original was amended - never "VBHN 88 hết hiệu lực".
+    assert "đã bị sửa đổi, thay thế bởi Thông tư 106" in text
+    assert "Văn bản hợp nhất 88/VBHN-BQP không bị thay thế" in text
+    assert doc_id == "hướng_dẫn_cục_quân_y" and page == 1
+    # Plain status shapes keep their existing route (single-clause answer).
+    plain = answer("Thông tư 105 còn hiệu lực không?")
+    assert plain is not None and "đã bị sửa đổi, thay thế bởi Thông tư 106" in plain[0]
+
+    qa = GroundedQAService(
+        hybrid_searcher=MagicMock(), reranker=MagicMock(), model_router=MagicMock()
+    )
+    # V2-S1: compound eligibility + "Vì sao?" -> decision path answers,
+    # naming BOTH disqualifiers with their reasons.
+    s1 = qa._deterministic_decision_answer(
+        "Công dân viễn thị 2 độ kèm BMI 17,5 có được gọi nhập ngũ không? Vì sao?"
+    )
+    assert s1 is not None
+    assert "Không gọi nhập ngũ" in s1[0]
+    assert "BMI" in s1[0] and "18,0" in s1[0]
+    assert "viễn thị" in s1[0]
+    # Bare why-question with ONE disqualifier still defers (P59 unchanged).
+    assert (
+        qa._deterministic_decision_answer(
+            "Cận thị 3 độ có được gọi nhập ngũ không? Vì sao?"
+        )
+        is None
+    )
+    # Comparative shape with "vì sao" still defers even with two conditions.
+    assert (
+        qa._deterministic_decision_answer(
+            "Vì sao cận thị 3 độ và BMI 17,5 khác với loạn thị 0,5 độ?"
+        )
+        is None
+    )
+
+
 def test_step9_hard_set_branches():
     """Step 9 (2026-12-26/27): the last LLM-routed hard-set shapes convert
     with direct corpus grounding (TT106 p2 D7 amendment, p5 Ishihara; TT105
