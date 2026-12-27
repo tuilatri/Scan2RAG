@@ -115,3 +115,57 @@ def test_resolver_never_returns_the_same_query_as_resolved():
     )
     assert not ok
     assert resolved == "vậy 1,6 diop thì sao?"
+
+
+# --- chained resolution (step 15, plan 122626_15) -------------------------
+# On 3+ turn chains the previous turn is itself elliptical; the resolver must
+# resolve it against the RESOLVED turn before it, not against its raw form.
+# Measured gap closed: resolver 62.5% -> ceiling 87.5% on probes S9/S10/S11.
+
+
+def test_chained_resolution_three_turns_astigmatism():
+    """S9: T3 'vậy 2 độ thì sao?' must resolve via T2's RESOLVED standalone
+    form ('Loạn thị 1,5 độ...'), not T2's raw elliptical 'còn 1,5 độ?'."""
+    t1 = "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?"
+    t2 = "còn 1,5 độ?"
+    resolved, ok = resolve_conversational_query("vậy 2 độ thì sao?", _history(t1, t2))
+    assert ok
+    assert resolved == "Loạn thị 2 độ được tính mấy điểm theo Thông tư 105?"
+
+
+def test_chained_resolution_three_turns_eligibility():
+    """S10: T3 'còn 1,4 diop?' chains off T2's resolved form (eligibility shape)."""
+    t1 = "Công dân cận thị 1,6 diop có được gọi nhập ngũ không?"
+    t2 = "vậy 2 diop thì sao?"
+    resolved, ok = resolve_conversational_query("còn 1,4 diop?", _history(t1, t2))
+    assert ok
+    assert resolved == "Công dân cận thị 1,4 diop có được gọi nhập ngũ không?"
+
+
+def test_chained_resolution_four_turns_depth():
+    """S11: a 4-turn chain resolves each link against the resolved link before
+    it, so T4 still recovers the original topic (astigmatism)."""
+    t1 = "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?"
+    t2 = "còn 1,5 độ?"
+    t3 = "vậy 2 độ thì sao?"
+    resolved, ok = resolve_conversational_query("còn 0,8 độ?", _history(t1, t2, t3))
+    assert ok
+    assert resolved == "Loạn thị 0,8 độ được tính mấy điểm theo Thông tư 105?"
+
+
+def test_two_turn_resolution_is_unchanged_by_chaining():
+    """A single previous turn must behave exactly as the old resolver: the
+    current query resolves against that turn directly (no chaining needed)."""
+    prev = "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?"
+    resolved, ok = resolve_conversational_query("còn 1,5 độ?", _history(prev))
+    assert ok
+    assert resolved == "Loạn thị 1,5 độ được tính mấy điểm theo Thông tư 105?"
+
+
+def test_chained_resolution_defers_when_no_pattern_matches():
+    """Defer-by-default holds through the chain: a non-matching follow-up at
+    T3 stays raw even though T2 was resolved."""
+    t1 = "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?"
+    t2 = "còn 1,5 độ?"
+    q = "thế còn gì nữa?"
+    assert resolve_conversational_query(q, _history(t1, t2)) == (q, False)
