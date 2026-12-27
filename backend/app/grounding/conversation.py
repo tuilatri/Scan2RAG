@@ -20,11 +20,17 @@ using ONLY the previous user turn. Design rules (all measured, none guessed):
   deterministic branch (e.g. the VBHN effective-date carry-over, S6-T2)
   still falls to the LLM - the resolver never invents grounding.
 
-Patterns (validated against the 8 probe sequences):
+Patterns (validated against the probe sequences):
   P1 value substitution   "vậy 1,4 diop thì sao?"      -> prev query, value swapped
   P2 document topic swap  "còn của Thông tư 88?"       -> prev query, doc swapped
   P3 possessive reference "bệnh đó có được gọi..."     -> possessive replaced by subject
   P4 basis carry-over     "căn cứ khoản nào?"          -> prev query + basis clause
+
+Chained resolution (step 15, plan 122626_15): on 3+ turn chains the previous
+turn is itself elliptical, so each previous user turn is resolved against the
+RESOLVED turn before it before the current query resolves - measured gap
+resolver 62.5% vs ceiling 87.5% closed on probes S9/S10/S11. Defer-by-default
+holds at every link; the single-turn path (no history) is byte-identical.
 """
 
 from __future__ import annotations
@@ -64,13 +70,19 @@ _SUBSTITUTION_SHAPE_RE = re.compile(
 _BASIS_RE = re.compile(r"^(căn cứ[^?]*nào\?|khoản nào\?|điều khoản nào\?)$", re.IGNORECASE)
 
 
-def _previous_user_query(history: list[dict[str, Any]]) -> str | None:
-    for message in reversed(history):
-        if str(message.get("role") or "") == "user":
-            content = str(message.get("content") or "").strip()
-            if content:
-                return content
-    return None
+def _user_turns(history: list[dict[str, Any]]) -> list[str]:
+    """User message contents in chronological order (oldest first).
+
+    The resolver only ever reads user turns - assistant turns never affect
+    resolution. Chronological order lets chained resolution walk the history
+    forward, resolving each turn against the RESOLVED turn before it.
+    """
+    return [
+        str(message.get("content") or "").strip()
+        for message in history
+        if str(message.get("role") or "") == "user"
+        and str(message.get("content") or "").strip()
+    ]
 
 
 def _resolve_value_substitution(query: str, prev: str) -> str | None:
@@ -180,6 +192,51 @@ _RESOLVERS = (
 )
 
 
+def _try_resolve(query: str, prev: str) -> tuple[str, bool]:
+    """Apply the four resolver patterns against ``prev``.
+
+    Returns ``(resolved, True)`` when a pattern produces a different, non-empty
+    query; otherwise ``(query, False)`` - defer by default, exactly as before.
+    """
+    for resolver in _RESOLVERS:
+        try:
+            resolved = resolver(query, prev)
+        except Exception:
+            resolved = None
+        if resolved and resolved.strip() and resolved.strip() != query:
+            return resolved.strip(), True
+    return query, False
+
+
+def _chained_resolution(query: str, history: list[dict[str, Any]]) -> tuple[str, bool]:
+    """Resolve ``query`` against the RESOLVED form of the previous user turn.
+
+    A 3+ turn chain leaves the previous turn elliptical: "còn 1,5 độ?" then
+    "vậy 2 độ thì sao?". Substituting into the RAW previous turn ("còn 1,5
+    độ?") yields another elliptical query the cascade cannot answer (measured
+    2026-12-27 on probes S9/S10/S11: resolver 62.5% vs ceiling 87.5%, the four
+    misses exactly the chained turns). Every previous user turn is therefore
+    resolved against the resolved turn before it FIRST, so the current query
+    resolves against a STANDALONE previous question.
+
+    Defer-by-default is preserved at every link: a turn that matches no pattern
+    stays raw, and a single previous turn behaves exactly as the old resolver
+    (the frozen single-turn gate never carries history, so it is untouched by
+    construction).
+    """
+    turns = _user_turns(history)
+    if not turns:
+        return query, False
+    resolved_turns: list[str] = []
+    for index, turn in enumerate(turns):
+        if index == 0:
+            resolved_turns.append(turn)
+            continue
+        resolved, was_resolved = _try_resolve(turn, resolved_turns[-1])
+        resolved_turns.append(resolved if was_resolved else turn)
+    return _try_resolve(query, resolved_turns[-1])
+
+
 def resolve_conversational_query(
     query: str, history: list[dict[str, Any]] | None
 ) -> tuple[str, bool]:
@@ -187,24 +244,16 @@ def resolve_conversational_query(
 
     Returns ``(resolved_query, was_resolved)``. Without history - or without
     an exact pattern match - the raw query is returned with ``False``: the
-    single-turn behaviour is unchanged by construction.
+    single-turn behaviour is unchanged by construction. With history the
+    previous turn is resolved against the turn before it first (chained
+    resolution), so 3+ turn chains resolve to standalone questions.
     """
     if not history:
-        return query, False
-    prev = _previous_user_query(history)
-    if not prev:
         return query, False
     stripped = query.strip()
     if not stripped:
         return query, False
-    for resolver in _RESOLVERS:
-        try:
-            resolved = resolver(stripped, prev)
-        except Exception:
-            resolved = None
-        if resolved and resolved.strip() and resolved.strip() != stripped:
-            return resolved.strip(), True
-    return query, False
+    return _chained_resolution(stripped, history)
 
 
 __all__ = ["resolve_conversational_query"]

@@ -121,8 +121,12 @@ def main(argv: list[str] | None = None) -> int:
         if followup_total
         else None,
         "followups_resolved": resolved_count,
-        "baseline_raw_pct": 11.1,
-        "baseline_ceiling_pct": 88.9,
+        # Reference points measured by scripts/multiturn_baseline.py on the
+        # SAME probe set (11 sequences / 16 follow-ups as of step 15): raw
+        # (no resolver) and the hand-resolved ceiling. Keep in sync when the
+        # probe set changes.
+        "baseline_raw_pct": 6.2,
+        "baseline_ceiling_pct": 87.5,
     }
     report = {"summary": summary, "results": results}
     out = Path(args.out)

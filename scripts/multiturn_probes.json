@@ -154,6 +154,88 @@
           "note": "hard case: the resolved question keeps the branch keywords (thời gian khám phúc tra + hoàn thành) so the existing deterministic answer states the basis; measures whether basis-carry-over resolves"
         }
       ]
+    },
+    {
+      "id": "S9",
+      "topic": "chained value substitution - astigmatism (3 turns)",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?",
+          "resolved_query": "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?",
+          "expected_tokens": ["2 điểm"]
+        },
+        {
+          "turn": 2,
+          "query": "còn 1,5 độ?",
+          "resolved_query": "Loạn thị 1,5 độ được tính mấy điểm theo Thông tư 105?",
+          "expected_tokens": ["3 điểm"]
+        },
+        {
+          "turn": 3,
+          "query": "vậy 2 độ thì sao?",
+          "resolved_query": "Loạn thị 2 độ được tính mấy điểm theo Thông tư 105?",
+          "expected_tokens": ["3 điểm"],
+          "note": "chained-resolution probe: the resolver only sees T2's raw elliptical query ('còn 1,5 độ?'), which carries no topic, so substituting 1,5->2 yields 'còn 2 độ?' (still elliptical) -> cascade none. The ceiling (hand-resolved standalone) is answerable (2 độ >= 1D = 3 điểm per canonical 2b). Gap = resolver must chain against the RESOLVED previous turn."
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "topic": "chained value substitution - myopia eligibility (3 turns)",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Công dân cận thị 1,6 diop có được gọi nhập ngũ không?",
+          "resolved_query": "Công dân cận thị 1,6 diop có được gọi nhập ngũ không?",
+          "expected_tokens": ["không gọi nhập ngũ", "1,5"]
+        },
+        {
+          "turn": 2,
+          "query": "vậy 2 diop thì sao?",
+          "resolved_query": "Công dân cận thị 2 diop có được gọi nhập ngũ không?",
+          "expected_tokens": ["không gọi nhập ngũ", "1,5"]
+        },
+        {
+          "turn": 3,
+          "query": "còn 1,4 diop?",
+          "resolved_query": "Công dân cận thị 1,4 diop có được gọi nhập ngũ không?",
+          "expected_tokens": ["không có tiêu chí nào", "1,5"],
+          "note": "chained-resolution probe, eligibility shape: T3 sees T2's raw 'vậy 2 diop thì sao?' (elliptical) -> substitute 2->1,4 yields 'vậy 1,4 diop thì sao?' (still elliptical) -> none. Ceiling answerable (1,4 <= 1,5 -> no disqualification criterion, same fact as S1-T2)."
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "topic": "chained value substitution depth stress - astigmatism (4 turns)",
+      "turns": [
+        {
+          "turn": 1,
+          "query": "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?",
+          "resolved_query": "Loạn thị 0,5 độ được tính mấy điểm theo Thông tư 105?",
+          "expected_tokens": ["2 điểm"]
+        },
+        {
+          "turn": 2,
+          "query": "còn 1,5 độ?",
+          "resolved_query": "Loạn thị 1,5 độ được tính mấy điểm theo Thông tư 105?",
+          "expected_tokens": ["3 điểm"]
+        },
+        {
+          "turn": 3,
+          "query": "vậy 2 độ thì sao?",
+          "resolved_query": "Loạn thị 2 độ được tính mấy điểm theo Thông tư 105?",
+          "expected_tokens": ["3 điểm"],
+          "note": "depth stress: T3 chains off T2 (elliptical)"
+        },
+        {
+          "turn": 4,
+          "query": "còn 0,8 độ?",
+          "resolved_query": "Loạn thị 0,8 độ được tính mấy điểm theo Thông tư 105?",
+          "expected_tokens": ["2 điểm"],
+          "note": "depth stress: T4 chains off T3 (elliptical); 0,8 < 1D = 2 điểm per canonical 2b"
+        }
+      ]
     }
   ]
 }
