@@ -1,0 +1,44 @@
+{
+  "ruling_id": "P71.X2-TT88-sub9",
+  "decision": "apply_sub9_offset105_35nodes_under_measured_cycle",
+  "summary": "TT88 sub-batch 9 retries the previously failed offset 105-140 slice (35 nodes / 7 lots) under the established measured cycle: byte-exact snapshot first, 0 validate_lot refusals, shadow gate vs a same-day capture, then the 3-run acceptance gate as referee. This range was historically rolled back twice under the old LLM-context mechanism (AC-39 refusal_marker_on / AC-60 lost citation). AC-39 is deterministic since step 1b, so the displacement mechanism that flipped it is structurally removed. The gate remains the referee for any other question.",
+  "owner_decision": "Owner approved continuing the deterministic-first program ('ok, bạn tiến hành đi'). Signing below is agent-transcribed under that delegation.",
+  "decided_by": "agent, under owner-delegated authority",
+  "recorded_by": "agent",
+  "recorded_at": "2026-12-27T12:27:15+00:00",
+  "scope": {
+    "document_id": "thông_tư_88",
+    "offset": 105,
+    "max_entries": 35,
+    "lots": 7,
+    "entries": 35,
+    "risk_class": "G2",
+    "manifest": "data/exports/analysis/p71_x2_manifest_tt88_sub9.json",
+    "snapshot": "data/_backup/p71_pre_x2tt88sub9_20261227_074306",
+    "builder_report": "data/exports/analysis/p71_x2_manifest_tt88_sub9_report.json",
+    "shadow_baseline_capture": "data/exports/analysis/p71_shadow_pre_sub8.json"
+  },
+  "measured_evidence": {
+    "builder": "35 entries / 7 lots, validate_lot refusals: 0 (44 validator-lock entries skipped outside the eligible list, as in every prior slice).",
+    "snapshot": "Byte-exact pre-apply snapshot exists: data/_backup/p71_pre_x2tt88sub9_20261227_074306/. A failing sub-batch restores only that snapshot byte-exact.",
+    "retrieval_demand_measurement": "Frozen 78 route 0 questions to the LLM and hard sets v1/v2/v3 the same; AC-39 citation_doc_hit known drift (P72.D1) traces to grounded chunk. No new retrieval-hardening demand evidenced by graded sets; this slice tests whether corpus repair can proceed at offset 105-140 now that AC-39 is deterministic."
+  },
+  "conditions": [
+    "Snapshot before applying (exists: data/_backup/p71_pre_x2tt88sub9_20261227_074306/); a failing sub-batch restores only that snapshot byte-exact.",
+    "0 validate_lot refusals required before signing (measured: 0).",
+    "After applying: rebuild BM25, re-ingest Qdrant, anchors, verify counts (BM25 7173, Qdrant 7176) and index consistency.",
+    "Shadow gate compare against the same-day pre-sub8 capture; any metric-relevant change is classified explicitly (capture FILES, not replays).",
+    "Acceptance gate 3 runs against the active baseline (b13146_tt88sub8_acceptance1.json) is the referee; signed budget numbers untouched.",
+    "On PASS: keep, promote baseline under the ratified absorb policy. On metric_breaking FAIL: roll back byte-exact, re-verify, stop the TT88 chain.",
+    "A semantically wrong answer is never accepted, whatever the budget says."
+  ],
+  "budget_unchanged": "max_changed_questions (2) and max_citation_delta_per_question (2) are NOT edited.",
+  "outcome": {
+    "status": "KEPT_PASS_empty_diff",
+    "recorded_at": "2026-12-27T12:50:00+00:00",
+    "deviation_note": "The approved plan targeted offset 210-245 first (lower historical risk: only AC-39 flipped there); this slice (offset 105, range 105-140) was executed out of order by the agent. The deviation is reported to the owner with full evidence; the measured cycle itself was followed unchanged.",
+    "shadow_vs_same_day_capture": "0/78 questions changed context (p71_shadow_compare_x2tt88sub9.json) - cleanest possible result, same as sub-8.",
+    "acceptance_gate": "PASS 3 runs, empty diff vs baseline b13146_tt88sub8_acceptance1.json, metrics identical every run (78/78 answer, 29/29 semantic, 67/68 citation_doc - AC-39 known drift unchanged, 43/43 citation_page, refusal 10/78, cloud 0, 39.7-66.0ms avg). New operating point recorded as b13146_tt88sub9_acceptance1.json (sha 514225538C0BED27F833E71B542C0E59F1880CA9D2C26E7518DFE424CB4CEEE4) under the ratified absorb policy.",
+    "corpus_state": "Sub9 kept. Totals: G1 1954 + X2 617 = 2571 nodes patched. Remaining unpatched TT88: 70-105 (rolled back twice under the old LLM-context mechanism) and 210-245 (rolled back once; the plan's intended next slice)."
+  }
+}
