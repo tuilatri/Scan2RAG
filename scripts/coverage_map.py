@@ -161,6 +161,9 @@ def main(argv: list[str] | None = None) -> int:
     elig_wrong_examples: list[dict[str, Any]] = []
     elig_gap_examples: list[dict[str, Any]] = []
     fragments: list[dict[str, Any]] = []
+    # Step 9: semantic grouping by disease family (first content token of the
+    # cleaned label) so coverage gaps can be read by chapter, not just by doc.
+    by_family: dict[str, Counter[str]] = defaultdict(Counter)
 
     for row in rows:
         value = int(float(row.get("value")))
@@ -246,6 +249,11 @@ def main(argv: list[str] | None = None) -> int:
         result["eligibility_verdict"] = elig_verdict
         elig_by_doc[str(row.get("document_id"))][elig_verdict] += 1
         summary[f"elig_verdict:{elig_verdict}"] += 1
+        family = (
+            cleaned_label.split()[0].lower() if cleaned_label.split() else "(empty)"
+        )
+        by_family[family][elig_verdict] += 1
+        by_family[family][f"score:{verdict}"] += 1
         summary[f"verdict:{verdict}"] += 1
         by_doc[str(row.get("document_id"))][verdict] += 1
         per_row.append(result)
@@ -317,6 +325,7 @@ def main(argv: list[str] | None = None) -> int:
         "wrong_examples": wrong_examples,
         "gap_examples": none_examples,
         "fragments": fragments,
+        "by_family": {k: dict(v) for k, v in sorted(by_family.items())},
         "eligibility_shape": {
             "method": "3 clean-vocabulary templates per row; decision path checked first (special_rule), then the row path",
             "standalone_rows": counted,
@@ -406,7 +415,20 @@ def main(argv: list[str] | None = None) -> int:
             )
     if elig["errors"]:
         lines += ["", "### Errors", ""] + [f"- {e}" for e in elig["errors"][:10]]
+    lines += [
+        "",
+        "## Theo họ bệnh (token đầu của nhãn sạch)",
+        "",
+        "| Token đầu | score:covered | score:fragment | elig:covered | elig:fragment |",
+        "|---|---|---|---|---|",
+    ]
+    for family, counts in sorted(by_family.items()):
+        lines.append(
+            f"| {family} | {counts['score:covered']} | {counts['score:fragment']} "
+            f"| {counts['covered']} | {counts['fragment']} |"
+        )
     lines += ["", f"_Tất cả {len(fragments)} hàng mảnh được liệt kê trong JSON (trường `fragments`)._", ""]
+    Path(args.out_md).write_text("\n".join(lines), encoding="utf-8")
     Path(args.out_md).write_text("\n".join(lines), encoding="utf-8")
 
     print(

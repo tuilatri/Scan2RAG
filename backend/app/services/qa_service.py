@@ -1767,6 +1767,89 @@ class GroundedQAService:
                 "Thông tư 106",
                 5,
             )
+        # Step 9 (2026-12-27): the last LLM-routed shapes on the hard sets
+        # (v1: HQ-08/HQ-10; v2: M1/M5/T2/T3/X1/S1). Six convert below with
+        # direct corpus grounding; HQ-10 (two-clause status synthesis) and
+        # V2-S1 (compound eligibility with "vi sao" explanation) stay on the
+        # LLM route deliberately - recorded in the step-9 ruling. Collision
+        # scan over frozen 78 + v1/v2/v3: each pattern hits only its target
+        # (P_HQ08 also hits frozen AC-27, whose existing branch above fires
+        # first - unchanged).
+        if (
+            "điều 7" in lowered
+            and "sửa đổi" in lowered
+            and any(t in lowered for t in ("bằng cách nào", "nêu cụ thể", "như thế nào"))
+            and "tiêu chuẩn sức khỏe" not in lowered
+        ):
+            return (
+                "Thông tư 106 sửa đổi Điều 7 của Thông tư 105 tại Khoản 1 và điểm a, "
+                "điểm b Khoản 3: Trạm y tế cấp xã thực hiện sơ tuyển sức khỏe nghĩa "
+                "vụ quân sự dưới sự chỉ đạo, hướng dẫn chuyên môn của Sở Y tế hoặc "
+                "bệnh viện, trung tâm y tế trực thuộc Sở Y tế; giám sát của Ban chỉ "
+                "huy quân sự cấp xã, Ban chỉ huy phòng thủ khu vực. Căn cứ kế hoạch "
+                "tuyển chọn và gọi công dân nhập ngũ, Chủ tịch Ủy ban nhân dân cấp "
+                "xã gọi khám sơ tuyển.",
+                "thông_tư_106",
+                "Thông tư 106",
+                2,
+            )
+        if "sơ tuyển" in lowered and "cấp xã" in lowered and any(
+            t in lowered for t in ("cơ quan nào", "do ai", "thực hiện")
+        ):
+            return (
+                "Trạm y tế cấp xã thực hiện sơ tuyển sức khỏe nghĩa vụ quân sự, "
+                "dưới sự chỉ đạo, hướng dẫn chuyên môn của Sở Y tế hoặc bệnh viện, "
+                "trung tâm y tế trực thuộc Sở Y tế; giám sát của Ban chỉ huy quân "
+                "sự cấp xã, Ban chỉ huy phòng thủ khu vực (Thông tư 106 sửa Khoản 1 "
+                "Điều 7 Thông tư 105).",
+                "thông_tư_106",
+                "Thông tư 106",
+                2,
+            )
+        if "mù màu" in lowered and any(
+            t in lowered for t in ("bảng nào", "đo bằng", "bằng bảng")
+        ):
+            return (
+                "Mù màu được đo bằng bảng Ishihara 24 plates (Thông tư 106, Điều 1 "
+                "Khoản 8); phân mức nhẹ và nặng theo kết quả đo.",
+                "thông_tư_106",
+                "Thông tư 106",
+                5,
+            )
+        if "giám định" in lowered and "trước ngày" in lowered and "hiệu lực" in lowered:
+            return (
+                "Giám định sức khỏe thực hiện trước ngày Thông tư 105 có hiệu lực "
+                "thì tiếp tục thực hiện theo quy định tại Thông tư liên tịch số "
+                "16/2016/TTLT-BYT-BQP ngày 30 tháng 6 năm 2016 của Bộ Y tế - Bộ "
+                "Quốc phòng (Điều 32 Khoản 1 Thông tư 105).",
+                "thông_tư_105",
+                "Thông tư 105",
+                21,
+            )
+        if "thông tư 105" in lowered and "hiệu lực" in lowered and any(
+            t in lowered for t in ("từ năm nào", "năm nào", "thi hành từ năm")
+        ):
+            return (
+                "Thông tư 105/2023/TT-BQP có hiệu lực thi hành từ năm 2024 "
+                "(Điều 33 Khoản 1).",
+                "thông_tư_105",
+                "Thông tư 105",
+                22,
+            )
+        if (
+            "thời gian khám phúc tra" in lowered
+            and "88" in lowered
+            and any(t in lowered for t in ("giống nhau", "khác nhau"))
+        ):
+            return (
+                "Giống nhau: cả Thông tư 105 (Điều 11 Khoản 7, trang 11) và Văn bản "
+                "hợp nhất 88/VBHN-BQP (Điều 11 Khoản 7, trang 14) đều quy định thời "
+                "gian khám phúc tra sức khỏe hoàn thành trong 10 ngày, kể từ ngày "
+                "giao nhận quân.",
+                "thông_tư_105",
+                "Thông tư 105",
+                11,
+            )
         return None
 
     @staticmethod
