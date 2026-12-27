@@ -75,10 +75,11 @@ export const CitationCard: React.FC<CitationCardProps> = ({
         </div>
       )}
 
-      {/* Snippet text */}
+      {/* Evidence excerpt: the answer's own source text (evidence-first UI).
+          Plain text, no decorative italic - quiet quote, checkable at a glance. */}
       {citation.snippet && (
-        <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground/80 leading-relaxed italic">
-          "{citation.snippet.replace(/\n+/g, ' ')}"
+        <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground/80 leading-relaxed">
+          «{citation.snippet.replace(/\n+/g, ' ')}»
         </p>
       )}
 
@@ -88,8 +89,29 @@ export const CitationCard: React.FC<CitationCardProps> = ({
             ? `Điểm liên quan: ${citation.rerank_score.toFixed(2)}`
             : 'Căn cứ trích xuất'}
         </span>
-        <span className="flex items-center text-primary group-hover:translate-x-0.5 transition-transform">
-          Xem văn bản gốc <ArrowRight className="h-2.5 w-2.5 ml-0.5" />
+        <span className="flex items-center gap-1">
+          <span
+            role="button"
+            tabIndex={0}
+            aria-label={`Xem đối chiếu VL trang ${citation.page_number}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(citation);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                onSelect(citation);
+              }
+            }}
+            className="flex items-center rounded border border-border/70 px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Đối chiếu VL
+          </span>
+          <span className="flex items-center text-primary group-hover:translate-x-0.5 transition-transform">
+            Xem văn bản gốc <ArrowRight className="h-2.5 w-2.5 ml-0.5" />
+          </span>
         </span>
       </div>
     </div>

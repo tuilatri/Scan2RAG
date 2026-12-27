@@ -85,6 +85,7 @@ def build_chat_graph(service: Any):
                 "citations": [{
                     "document_id": doc_id,
                     "document_name": doc_name,
+                    "snippet": service._citation_snippet(answer),
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Quyết định",
                     "source_tier": "A",
@@ -107,6 +108,7 @@ def build_chat_graph(service: Any):
                 "citations": [{
                     "document_id": doc_id,
                     "document_name": doc_name,
+                    "snippet": service._citation_snippet(answer),
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
                     "is_table": True,
@@ -169,6 +171,7 @@ def build_chat_graph(service: Any):
                 "citations": [{
                     "document_id": doc_id,
                     "document_name": doc_name,
+                    "snippet": service._citation_snippet(answer),
                     "page_number": page,
                     "breadcrumb": f"{doc_name} > Văn bản",
                     "is_table": False,
@@ -193,6 +196,7 @@ def build_chat_graph(service: Any):
                 "citations": [{
                     "document_id": doc_id,
                     "document_name": doc_name,
+                    "snippet": service._citation_snippet(answer),
                     "source_tier": "A",
                     "verification_status": "verified_canonical_rule",
                     "page_number": page,
@@ -245,6 +249,7 @@ def build_chat_graph(service: Any):
             return _late_result(state, answer, {
                 "document_id": doc_id,
                 "document_name": doc_name,
+                    "snippet": service._citation_snippet(answer),
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
                 "is_table": True,
@@ -257,6 +262,7 @@ def build_chat_graph(service: Any):
             return _late_result(state, answer, {
                 "document_id": doc_id,
                 "document_name": doc_name,
+                    "snippet": service._citation_snippet(answer),
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Văn bản",
                 "is_table": False,
@@ -269,6 +275,7 @@ def build_chat_graph(service: Any):
             return _late_result(state, answer, {
                 "document_id": doc_id,
                 "document_name": doc_name,
+                    "snippet": service._citation_snippet(answer),
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Văn bản",
                 "is_table": False,
@@ -281,6 +288,7 @@ def build_chat_graph(service: Any):
             return _late_result(state, answer, {
                 "document_id": doc_id,
                 "document_name": doc_name,
+                    "snippet": service._citation_snippet(answer),
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
                 "is_table": True,
@@ -293,6 +301,7 @@ def build_chat_graph(service: Any):
             return _late_result(state, answer, {
                 "document_id": doc_id,
                 "document_name": doc_name,
+                    "snippet": service._citation_snippet(answer),
                 "page_number": page,
                 "breadcrumb": f"{doc_name} > Bảng phụ lục (trang {page})",
                 "is_table": True,
