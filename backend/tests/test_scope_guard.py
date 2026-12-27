@@ -20,9 +20,9 @@ IN_SCOPE = [
     "Cận thị từ -3D đến dưới -4D mấy điểm?",
     # Still reaches retrieval: the former fixtures ("sửa đổi khoản nào của
     # Điều 3?" step 2, "so sánh cận thị TT105/TT106" step 3, HQ-08 shape
-    # step 9) are answered deterministically now; HQ-10 (two-clause status
-    # synthesis) stays on the LLM route by design (step-9 ruling).
-    "Văn bản nào hiện điều chỉnh tiêu chuẩn sức khỏe nhập ngũ và văn bản nào hết hiệu lực?",
+    # step 9, HQ-10 shape step 10) are answered deterministically now; an
+    # open-ended synthesis request has no deterministic branch by design.
+    "Hãy tổng hợp toàn bộ quy định về tiêu chuẩn sức khỏe theo thể lực trong các văn bản hiện hành.",
     "Chỉ số BMI dưới 18,0 có đạt nghĩa vụ quân sự không?",
 ]
 

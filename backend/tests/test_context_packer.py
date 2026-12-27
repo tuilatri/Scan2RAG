@@ -155,12 +155,12 @@ def test_graph_path_passes_the_query_to_the_packer(monkeypatch):
     service = GroundedQAService(searcher, reranker, router)
     service.use_graph = True
     # Not a deterministic-rule question: diopter-band, bounded-fact (step 2),
-    # cross-document comparison (step 3) and HQ-08-shape (step 9) questions
-    # answer before the graph reaches the rerank/packing step. HQ-10 (two-
-    # clause status synthesis) stays on the retrieval path by design.
+    # cross-document comparison (step 3), HQ-08-shape (step 9) and HQ-10-shape
+    # (step 10) questions answer before the graph reaches the rerank/packing
+    # step. An open-ended synthesis request has no deterministic branch.
     query = (
-        "Văn bản nào hiện điều chỉnh tiêu chuẩn sức khỏe nhập ngũ "
-        "và văn bản nào hết hiệu lực?"
+        "Hãy tổng hợp toàn bộ quy định về tiêu chuẩn sức khỏe theo thể lực "
+        "trong các văn bản hiện hành."
     )
     service.answer_query(query)
 
