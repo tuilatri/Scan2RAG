@@ -48,4 +48,5 @@ jobs:
             --skip appendix-fidelity \
             --skip benchmark-truth \
             --skip backend-tests \
-            --skip domain-behavior
+            --skip domain-behavior \
+            --skip frontier-regression

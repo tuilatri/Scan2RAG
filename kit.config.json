@@ -77,6 +77,16 @@
       "optional": false
     },
     {
+      "id": "frontier-regression",
+      "cmd": "backend/.venv/Scripts/python.exe",
+      "args": ["scripts/frontier_regression.py", "--out", "data/exports/analysis/frontier_regression.json"],
+      "cwd": ".",
+      "tags": ["audit", "eval"],
+      "requires": ["data/processed", "data/canonical"],
+      "env": { "PYTHONUTF8": "1" },
+      "optional": false
+    },
+    {
       "id": "backend-lint",
       "cmd": ".venv/Scripts/ruff.exe",
       "args": ["check", "app/"],
