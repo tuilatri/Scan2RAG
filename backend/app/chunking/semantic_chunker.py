@@ -21,7 +21,7 @@ class SemanticLegalChunker:
         "hướng_dẫn_cục_quân_y": "2024-09-01",
     }
 
-    # Provisions in TT105 explicitly amended or superseded by TT106/2024/TT-BQP or VBHN 88
+    # Provisions in TT105 explicitly amended or superseded by TT106/2025/TT-BQP or VBHN 88
     TT105_SUPERSEDED_NODE_IDS = {
         "thông_tư_105_clause_61",   # Khoản 3 Điều 3 (được sửa đổi bởi Khoản 1 Điều 1 TT 106)
         "thông_tư_105_clause_166",  # Khoản 1 Điều 7 (được sửa đổi bởi Khoản 2 Điều 1 TT 106)

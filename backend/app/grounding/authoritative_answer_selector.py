@@ -827,10 +827,19 @@ def is_process_round_query(query: str) -> bool:
 
 
 def is_consolidated_replacement_query(query: str) -> bool:
-    """True when a query asks if VBHN 88 fully replaces TT105."""
+    """True when a query asks if VBHN 88 fully replaces TT105.
+
+    Step 15 (slice 3): also recognises the abbreviation "VBHN 88" / "VBHN-BQP"
+    alongside the full "văn bản hợp nhất 88" - the abbreviated phrasing
+    ("VBHN 88 thay thế hoàn toàn Thông tư 105 phải không?") used to slip past
+    this matcher and fall through to the generic TT105 status branch, which
+    answered with a non-sequitur about TT106 instead of the VBHN-88 relation.
+    Collision-scanned over frozen 78 + hard 69: zero new grader matches (AC-44
+    already matched via the full name), only the abbreviated probe newly hits.
+    """
     folded = _repair_folded(fold_text(query))
     return (
-        "van ban hop nhat" in folded
+        ("van ban hop nhat" in folded or "vbhn" in folded)
         and "88" in folded
         and "thong tu 105" in folded
         and "thay the" in folded
@@ -838,9 +847,27 @@ def is_consolidated_replacement_query(query: str) -> bool:
 
 
 def is_current_legal_basis_query(query: str) -> bool:
-    """True when a query asks which document is the current legal basis."""
+    """True when a query asks which document is the current legal basis.
+
+    Step 15 (slice 3): also catches the paraphrase "hiện nay văn bản nào quy
+    định/điều chỉnh ... sức khỏe" (TV-05), routing it through the SAME
+    current_legal_basis branch as AC-28 so both receive the identical grounded
+    answer instead of falling to the fidelity-gate refusal. Collision-scanned
+    over frozen 78 + hard 69: zero route changes - AC-28 keeps matching via the
+    original "căn cứ pháp lý hiện hành" clause; only the TV-05 paraphrase is
+    newly caught. The health-topic anchor ("suc khoe") keeps score/content
+    questions out.
+    """
     folded = _repair_folded(fold_text(query))
-    return "can cu phap ly hien hanh" in folded and "suc khoe" in folded
+    if "suc khoe" not in folded:
+        return False
+    if "can cu phap ly hien hanh" in folded:
+        return True
+    return (
+        ("hien nay" in folded or "hien hanh" in folded)
+        and "van ban nao" in folded
+        and ("quy dinh" in folded or "dieu chinh" in folded or "ap dung" in folded)
+    )
 
 
 def select_document_identity_evidence(

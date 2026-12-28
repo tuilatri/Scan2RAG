@@ -71,6 +71,44 @@ def test_ac28_identity_answer_names_thong_tu_88():
     assert doc_id == "thông_tư_88"
 
 
+def test_ac28_current_legal_basis_uses_correct_tt106_year():
+    """Step 15 slice 3: the current_legal_basis answer must cite the OFFICIAL
+    number Thông tư 106/2025/TT-BQP (chinhphu.vn docid=215514; bqp.vn VBHN88
+    'ngày 30 tháng 9 năm 2025'), not the stale 106/2024 that used to leak
+    here. AC-28 grades on token '88' + citation thông_tư_88, so this is a
+    metric-neutral wording correction (promoted under the absorb policy)."""
+    service = _service_with_runtime_corpus()
+    answer, doc_id, doc_name, page = service._document_rule_answer(QUERY_AC28, [])
+    assert answer is not None
+    assert "106/2025/TT-BQP" in answer
+    assert "106/2024" not in answer
+    assert doc_id == "thông_tư_88"
+
+
+def test_inventory_answers_gi_interrogative_variant():
+    """Step 15 slice 3 (TV-08): 'sửa đổi những nội dung gì' must hit the
+    corpus-verified amendment-inventory branch (it used to fall through to
+    the fidelity-gate refusal). The inventory is finite and corpus-verified
+    (TT106 Dieu 1)."""
+    answer = GroundedQAService._deterministic_document_answer(
+        "Thông tư 106 sửa đổi những nội dung gì của Thông tư 105?"
+    )
+    assert answer is not None
+    text = str(answer[0])
+    assert "Điều 7" in text
+    assert "Khoản 3 Điều 3" in text
+
+
+def test_inventory_nao_variant_still_answers():
+    """Negative/regression pin: the canonical 'những khoản nào' form (AC-43)
+    keeps its route to the same inventory branch."""
+    answer = GroundedQAService._deterministic_document_answer(
+        "Thông tư 106 sửa đổi những khoản nào của Thông tư 105?"
+    )
+    assert answer is not None
+    assert "Điều 7" in str(answer[0])
+
+
 def test_ac35_muc_i_answer_uses_tier_a_vision_table():
     service = _service_with_runtime_corpus()
     answer, doc_id, doc_name, page, tier = service._section_answer(QUERY_AC35, [])

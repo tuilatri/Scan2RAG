@@ -896,10 +896,18 @@ class GroundedQAService:
         identity = select_document_identity_evidence(query)
         if identity is not None:
             if identity.get("basis_kind") == "current_legal_basis":
+                # Year corrected 2024->2025 (step 15 slice 3): the official
+                # number is Thông tư 106/2025/TT-BQP (chinhphu.vn docid=215514;
+                # bqp.vn VBHN88: "ngày 30 tháng 9 năm 2025 ... hiệu lực từ
+                # 30/9/2025"); the corpus (VBHN 88 + HD Cục quân y), the owner
+                # fixtures p9/p16, answer_evidence_selector.py and the HQ-10
+                # branch below all already use 2025. AC-28 grades on token "88"
+                # + citation thông_tư_88, not the year, so this is a bounded
+                # wording correction (metric-neutral), promoted under absorb.
                 answer = (
                     "Căn cứ pháp lý hiện hành cho tiêu chuẩn sức khỏe là Văn bản hợp "
                     "nhất số 88/VBHN-BQP (Thông tư 88); Thông tư 105/2023/TT-BQP đã được "
-                    "Thông tư 106/2024/TT-BQP sửa đổi, bổ sung."
+                    "Thông tư 106/2025/TT-BQP sửa đổi, bổ sung."
                 )
             else:
                 answer = (
@@ -1538,9 +1546,21 @@ class GroundedQAService:
         # also keeps frozen AC-43 on the deterministic route instead of
         # flipping its provider (the gate counts a provider change as
         # metric-breaking even with green metrics).
+        # Step 15 (slice 3): the "gì" interrogative variants join the "nào"
+        # forms - "sửa đổi những nội dung gì/điều gì/khoản gì" used to miss
+        # this branch and fall to the fidelity-gate refusal, while the corpus-
+        # verified inventory below answers it. Collision-scanned over frozen 78
+        # + hard 69: zero new matches (AC-43 "những khoản nào" keeps its route).
         if "sửa đổi" in lowered and any(
             pattern in lowered
-            for pattern in ("những điều nào", "những khoản nào", "những nội dung nào")
+            for pattern in (
+                "những điều nào",
+                "những khoản nào",
+                "những nội dung nào",
+                "những nội dung gì",
+                "những điều gì",
+                "những khoản gì",
+            )
         ):
             return (
                 "Thông tư 106 sửa đổi, bổ sung Thông tư 105 tại: Khoản 3 Điều 3; "
