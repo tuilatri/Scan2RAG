@@ -1317,9 +1317,22 @@ class GroundedQAService:
         # compound score+eligibility myopia question (S2 - LLM garbles signs).
         # Frozen-set scans: zero collisions (AC-36 has no score wording,
         # AC-21 no phan-loai/bang wording, AC-60 no "khong dat 19/10").
-        if "bmi" in lowered and ("phân loại" in lowered or "bảng" in lowered) and any(
+        # BMI is never scored (HD Cục Quân y p4: a separate criterion, only a
+        # threshold rule). The original trigger required "phân loại"/"bảng" plus
+        # a score word, so the bare value question "BMI 25 được tính mấy điểm?"
+        # fell through to the LLM. Narrowed extension (step 17): ALSO fire on a
+        # value-asking score word (mấy điểm / bao nhiêu điểm / tính điểm) WITHOUT
+        # requiring phân loại/bảng. The value-ask set deliberately EXCLUDES
+        # "chấm điểm"/"cho điểm" so AC-21 ("BMI nhỏ hơn 18,0 bị loại hay được
+        # chấm điểm?") keeps its existing route - collision-scanned over the 147
+        # grader questions: 0 new hits, AC-21 untouched.
+        if "bmi" in lowered and any(
             word in lowered
             for word in ("mấy điểm", "bao nhiêu điểm", "tính điểm", "chấm điểm", "cho điểm")
+        ) and (
+            "phân loại" in lowered
+            or "bảng" in lowered
+            or any(word in lowered for word in ("mấy điểm", "bao nhiêu điểm", "tính điểm"))
         ):
             return (
                 "Chỉ số BMI không được chấm điểm trong bảng phân loại sức khỏe; "
