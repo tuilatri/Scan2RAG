@@ -30,7 +30,7 @@ node scripts/verify.mjs            # full gate set — use before claiming done
 GitHub Actions (`.github/workflows/ci.yml`) chạy 6 gate không cần artifact tạo ở máy local:
 `doc-truth`, `backend-lint`, `python311-compat`, `frontend-tests`, `security-audit`, `test-truth`.
 
-10 gate bị skip trên CI vì cần artifact bị gitignore (`data/raw/*.pdf`, `data/processed/*.json`, `data/bm25_index.json`, `data/canonical/*.json`, `data/exports/acceptance_*.json`, `data/_backup/p29_vl_texts`):
+11 gate bị skip trên CI vì cần artifact bị gitignore (`data/raw/*.pdf`, `data/processed/*.json`, `data/bm25_index.json`, `data/canonical/*.json`, `data/exports/acceptance_*.json`, `data/_backup/p29_vl_texts`):
 
 - `canonical-audit`
 - `corpus-audit`
@@ -41,9 +41,10 @@ GitHub Actions (`.github/workflows/ci.yml`) chạy 6 gate không cần artifact 
 - `index-consistency`
 - `benchmark-truth`
 - `domain-behavior`
+- `frontier-regression` — runner complex-case frontier (bước 15/16): gộp 3 probe set **multi-turn** (chained resolution, milestone resolver == ceiling), **compound eligibility** (milestone 0 false-disqualification), **temporal/hiệu lực** (milestone TV-01..05/07/08 deterministic đúng grounding + năm TT106 = 106/2025, KHÔNG 106/2024; TV-06 open gap được chấp nhận) + 4 negative pins. In-process (mock searcher — không cần server/Qdrant), cần `data/processed` + `data/canonical`. `scripts/frontier_regression.py --out data/exports/analysis/frontier_regression.json`.
 - `backend-tests` — chạy **đủ** 1076 item ở local (suite đọc PDF/corpus thật: `test_document_endpoints`, `test_ocr_endpoints`, `test_security`, `test_backend_audit_hardening`, `test_semantic_chunker`) nên CI skip và **không** được suy ra "xanh" từ CI.
 
-Chạy đủ **16 gate** trên máy có artifact — đây là gate bắt buộc trước khi tuyên bố hoàn thành milestone:
+Chạy đủ **17 gate** trên máy có artifact — đây là gate bắt buộc trước khi tuyên bố hoàn thành milestone:
 
 ```bash
 node scripts/verify.mjs
