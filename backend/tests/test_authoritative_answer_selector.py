@@ -2,6 +2,7 @@ from app.grounding.authoritative_answer_selector import (
     _diopter_values,
     document_ids_from_query,
     is_bmi_query,
+    is_consolidated_replacement_query,
     is_current_legal_basis_query,
     is_max_score_query,
     is_medical_exam_timing_query,
@@ -399,6 +400,48 @@ def test_current_legal_basis_query_does_not_match_article_question():
     query = "Căn cứ pháp lý hiện hành của Điều 3 là gì?"
     assert not is_current_legal_basis_query(query)
     assert select_document_identity_evidence(query) is None
+
+
+# --- step 15 slice 3: temporal/validity gap fixes -------------------------
+
+
+def test_consolidated_replacement_recognises_vbhn_abbreviation():
+    """TV-04: the abbreviated 'VBHN 88' must hit the consolidated-replacement
+    matcher (it used to slip through to the generic TT105 status branch and
+    get a non-sequitur about TT106)."""
+    assert is_consolidated_replacement_query(
+        "VBHN 88 thay thế hoàn toàn Thông tư 105 phải không?"
+    )
+    assert is_consolidated_replacement_query(
+        "VBHN-BQP 88 có thay thế Thông tư 105 không?"
+    )
+
+
+def test_consolidated_replacement_still_requires_replacement_shape():
+    """Negative pin: 'vbhn' alone is not enough - the query must still ask
+    about replacing TT105, or it must not be swallowed."""
+    assert not is_consolidated_replacement_query("VBHN 88 là gì?")
+    assert not is_consolidated_replacement_query("VBHN 88 ban hành ngày nào?")
+
+
+def test_current_legal_basis_catches_governing_document_paraphrase():
+    """TV-05: the 'hiện nay văn bản nào quy định ... sức khỏe' paraphrase is
+    routed through the SAME current_legal_basis branch as AC-28."""
+    query = "Hiện nay văn bản nào quy định tiêu chuẩn sức khỏe nghĩa vụ quân sự?"
+    assert is_current_legal_basis_query(query)
+    evidence = select_document_identity_evidence(query)
+    assert evidence is not None
+    assert evidence["basis_kind"] == "current_legal_basis"
+    assert evidence["document_id"] == "thông_tư_88"
+
+
+def test_current_legal_basis_paraphrase_does_not_swallow_score_questions():
+    """Negative pin: the expansion is anchored on the health topic AND a
+    'văn bản nào' governing-document shape - score/content questions stay out."""
+    assert not is_current_legal_basis_query("Cận thị hiện nay được mấy điểm?")
+    assert not is_current_legal_basis_query("BMI hiện hành tính mấy điểm?")
+    assert not is_current_legal_basis_query("Khám sức khỏe hiện nay ở trang nào?")
+    assert not is_current_legal_basis_query("Tiêu chuẩn sức khỏe hiện hành là gì?")
 
 
 def test_section_topic_query_requires_appendix_and_section():
