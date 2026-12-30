@@ -44,6 +44,7 @@ see `docs/ai-context/UI_UX_RULES.md` §Component Library and `FRONTEND_MAP.md` �
 - Native scrollers use `.scroll-slim` (6px) / `.scroll-regular` (8px) from `index.css`: transparent track, muted-ink thumb (`muted-foreground` at 30%, 55% on hover), Firefox `scrollbar-color` + WebKit `::-webkit-scrollbar` both set. Dense areas (OCR panes, table lists) use the 8px regular size — scrollbars are never hidden where content is long.
 - Radix regions use custom thumbs with the same colours (`ui/scroll-area.tsx`, `ui/thin-scroll-area.tsx`): 12px / 8px tracks so the thumb stays grabbable.
 - Known limit: the scrollbar inside the browser's native PDF viewer iframe (`pdf-canvas.tsx`) is not reachable from parent CSS — everything around the iframe is themed; the viewer's own bar follows the browser.
+- Exact-fit shell (123026_03): the app root is `h-screen overflow-hidden` and pane columns carry `min-h-0`, so the document never exceeds the viewport and **the window itself never shows a scrollbar** — inner regions scroll (chat, VL text, PDF viewer), the shell doesn't. Diagnosis evidence (NX-0, same-origin DOM probe at 600px viewport): before `docScrollH=601 > innerHeight=600` with the PDF iframe bottom at y=601; after the fix `docScrollH=600` and the 1px visual overshoot is clipped by the overflow-hidden chain instead of scrolling the window.
 
 ## Motion & accessibility
 - Motion only explains state: streaming spinner, hover colour steps, footer `focus-within` ring. No looping glow/pulse on static elements, no `transition-all`, no entrance choreography.

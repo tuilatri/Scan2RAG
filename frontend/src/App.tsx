@@ -46,7 +46,7 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-background font-sans antialiased text-foreground">
+    <div className="flex h-screen flex-col overflow-hidden bg-background font-sans antialiased text-foreground">
       {/* Top Navbar */}
       <Navbar backendStatus={backendStatus} />
 

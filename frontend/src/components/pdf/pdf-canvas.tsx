@@ -22,7 +22,7 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
   const viewerUrl = `${pdfUrl}#page=${page}`;
 
   return (
-    <div className="relative flex-1 h-full w-full bg-muted/20 overflow-hidden flex flex-col">
+    <div className="relative flex-1 min-h-0 w-full bg-muted/20 overflow-hidden flex flex-col">
       {/* Active Snippet / Table Highlight Banner */}
       {activeCitation && (
         <div className="border-b bg-primary/5 px-3 py-2 text-xs">

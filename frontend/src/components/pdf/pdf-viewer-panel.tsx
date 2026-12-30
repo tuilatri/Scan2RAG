@@ -34,7 +34,7 @@ export const PdfViewerPanel: React.FC<PdfViewerPanelProps> = ({
   }, [evidenceRequestSeq]);
 
   return (
-    <div className="flex h-full flex-col bg-background border-l">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background border-l">
       {/* Document Legal Metadata Banner */}
       <DocumentMetaCard docId={activeDocId} />
 
