@@ -30,6 +30,8 @@ Figure~\ref{fig:modules} shows the serving-path modules and their data flow in l
 
 \section{Corpus and Acceptance Statistics}
 
+The tables in this section collect the measurements cited across Chapters~\ref{chap:methodology}, \ref{chap:implementation}, and~\ref{chap:testcases} so that evaluators can check the report's numbers against its artifacts without hunting through chapters. Corpus statistics describe the reported baseline exactly; any future re-ingestion supersedes them by snapshot, not by editing prose.
+
 \begin{table}[H]
 \centering
 \begin{tabular}{lr}
@@ -189,6 +191,8 @@ UC40 & Open PDF in new tab & PDF viewer header \\
 
 \section{Glossary of Legal Terms}
 
+Vietnamese legal terms are used throughout the report in their original forms, glossed at first use and collected here. The hierarchy terms (chương, điều, khoản, điểm) are also the chunking levels of Section~\ref{sec:methodology}, so the glossary doubles as a schema legend.
+
 \begin{tabularx}{\textwidth}{|L|L|}
 \hline
 \textbf{Term} & \textbf{Meaning in this report} \\
@@ -206,6 +210,8 @@ HCQY & Military Medical Department (Cục Quân y) -- guidance issuer \\
 \end{tabularx}
 
 \section{Operating Point Configuration}
+
+Measurements in this report were taken at exactly one operating point. This table records it so that reproduction attempts compare like with like -- and so that drift (a substituted server binary, a moved port) is diagnosable from the artifact names alone.
 
 \begin{table}[H]
 \centering

@@ -1,7 +1,8 @@
 \label{chap:discussion}
 \section{What the Measurements Show}\label{sec:discussion}
+\subsection{Headline Numbers}
 
-The graded sets in Chapter~\ref{chap:testcases} prove the curated core is correct and regression-free. They do not prove the system answers arbitrary user questions well. A foundation audit therefore measured three broader properties: deterministic coverage on 30 realistic broad-shape questions, retrieval quality on 14 compound questions, and corpus structure. Figure~\ref{fig:foundation} summarizes the headline numbers.
+The graded sets in Chapter~\ref{chap:testcases} prove the curated core is correct and regression-free. They do not prove the system answers arbitrary user questions well. A foundation audit therefore measured three broader properties: deterministic coverage on 30 realistic broad-shape questions, retrieval quality on 14 compound questions, and corpus structure. Figure~\ref{fig:foundation} summarizes the headline numbers. The three properties correspond to the three leaks the rest of the chapter measures: coverage (how much the deterministic cascade answers on its own), delivery (how much of what retrieval finds survives ranking and packing), and structure (how much of the corpus is organized as a legal tree rather than flat passages).
 
 \begin{figure}[H]
 \centering
@@ -63,7 +64,15 @@ The sources disagree about refractive errors. The TT~105 appendix table assigns 
 
 \section{Threats to Validity}
 
-The graded sets are curated by the project author, so 100\% graded accuracy does not estimate field accuracy; the foundation audit's 40\% broad coverage is the more honest field proxy. There are no real users yet: latency and phrasing distributions are taken from probes, not traffic. Retrieval numbers come from a single pinned operating point (local indexes, pinned inference build); cloud-model quality is unmeasured by design, since graded sets contain zero LLM-path answers. Finally, measurements of the corpus predate any future re-ingestion; the snapshot discipline exists precisely so such claims remain reproducible.
+\subsection{Internal Validity}
+The graded sets are curated by the project author, so 100\% graded accuracy does not estimate field accuracy; the foundation audit's 40\% broad coverage is the more honest field proxy. Expectation-writing by the same author who writes branches risks shared misreadings -- mitigated, not eliminated, by official-gazette cross-checks for load-bearing facts (the consolidated-text date, band tables) and by documenting the myopia contradiction instead of resolving it conveniently. Retrieval numbers come from a single pinned operating point (local indexes, pinned inference build); cloud-model quality is unmeasured by design, since graded sets contain zero LLM-path answers.
+
+Authorship overlap is declared rather than hidden: the same person wrote branches, expectations, and probes, which is why the foundation audit -- written to resemble uncurated usage rather than curated shapes -- carries more evidential weight than the graded sets themselves.
+
+\subsection{External Validity}
+There are no real users yet: latency and phrasing distributions are taken from probes, not traffic, and the probe authors are the system's own developers -- a population that phrases questions the way the cascade expects. The executor variance of Section~\ref{sec:cost} compounds this: measurements taken on a cold or substituted inference server are not comparable, which is why the build probe gates every reported run. Finally, measurements of the corpus predate any future re-ingestion; the snapshot discipline exists precisely so such claims remain reproducible, and the baseline lineage (Appendix~\ref{tab:baselines}) records exactly which corpus each number describes.
+
+The field study is therefore not an enhancement but the instrument that converts these external threats into measurements: coverage priorities can only be re-scoped once real question distributions replace the developers' probes (Chapter~\ref{chap:conclusion}).
 
 \section{Lessons}
 
@@ -81,7 +90,7 @@ Every number in this report can be regenerated from the repository: acceptance m
 
 The measurements above convert directly into an ordered work plan, and the ordering is the point. \textbf{Delivery first:} protect rule-bearing chunks through reranking and packing, then re-run the fourteen compound probes -- success is defined as delivery converging toward the 92.9\% discovery ceiling without disturbing the graded sets. \textbf{Coverage second:} close shapes one at a time (procedure references, document identity, scoring-rule phrasings), each behind collision scanning and the full gate cycle; the BMI precedent (UC1) is the template, and the myopia contradiction is the explicit blocker that must be verified against official sources before its shape is touched. \textbf{Structure third:} deepen the legal-tree extraction and cross-document linking under snapshot/shadow/gate discipline, accepting that this is the slowest line of work. Throughout, the frozen acceptance set remains the floor that must never move: improvements are measured against broad probes, regressions are measured against frozen ones, and a change that trades one for the other is rejected by construction.
 
-\section{The Cost of the Deterministic-First Bet}
+\section{The Cost of the Deterministic-First Bet}\label{sec:cost}
 
 Deterministic-first answering is not free, and its costs are visible in this project's history. \emph{Branch maintenance:} every new shape is code that must be collision-scanned against 147 graded questions and defended by pins; the cascade's 3,000-line service file is the accumulated price. \emph{Corpus coupling:} deterministic branches trust canonical facts, so a wrong fact (the myopia contradiction) is amplified exactly where a model might have hedged. \emph{Coverage debt:} shapes without branches fall to a 2B model whose answers are weaker than the deterministic core's -- the 40\% figure is the debt made measurable. Against these costs stands the benefit that motivated the bet: on everything the cascade claims, it is right for stated reasons, reproducible to the token, and immune to sampling drift. For a domain where one wrong threshold changes a person's legal status, that trade remains favourable -- but it is a trade, and future maintainers should budget for branch upkeep as a first-class cost, not discover it as archaeology.
 

@@ -1,14 +1,17 @@
+\label{chap:conclusion}
 Scan2RAG began as a question-answering prototype over scanned Vietnamese military health regulations and grew, through measurement, into a verification-first system: a remediated corpus, hybrid retrieval with explicit discovery/delivery accounting, a deterministic answering cascade that resolves the graded core without any language model, and an evidence-first interface that lets every reader check every claim at page granularity. The chapters above described how each piece works and -- with equal emphasis -- how each piece was proven, including the occasions when the proof failed and the change was rolled back.
 
 \section{Achievements}
 
-\begin{itemize}
-    \item \textbf{Verified curated core.} All 78 frozen acceptance questions and all 69 hard-set questions answer correctly with zero LLM-path answers; the full pipeline runs 17 gates green, including 1,078 pytest and 38 Vitest items.
-    \item \textbf{Corpus remediation at scale.} 2,641 corrupted text nodes were repaired against clean page images under snapshot--shadow--gate discipline, ending with byte-exact rollback available at every step.
-    \item \textbf{Real bugs found by probing.} A live wrong-year citation (``106/2024'') in frozen answers, boundary-value parser reversals, wrong-row score matching, and a frozen question passing on the substring of its own negation were each found by targeted probes and fixed with regression pins.
-    \item \textbf{Multi-turn and compound competence.} Chained follow-up resolution reaches its measured ceiling (14/16, the remainder being documented missing facts), and compound eligibility questions list every disqualifying ground without false disqualifications.
-    \item \textbf{Evidence-first interface.} Deterministic provenance, margin-note citations, synchronized PDF viewing, and an opt-in, non-replacing VL comparison panel have been demonstrated on the live system (Chapter~\ref{chap:demonstration}).
-\end{itemize}
+\textbf{Verified curated core.} All 78 frozen acceptance questions and all 69 hard-set questions answer correctly with zero LLM-path answers; the full pipeline runs 17 gates green, including 1,078 pytest and 38 Vitest items. Three identical gate runs at the reported baseline (Table~\ref{tab:frozen}) are the load-bearing evidence: with a sampled model anywhere in the loop, such repetition stability would be unattainable.
+
+\textbf{Corpus remediation at scale.} 2,641 corrupted text nodes were repaired against clean page images under snapshot--shadow--gate discipline, ending with byte-exact rollback available at every step. The campaign's final slices passed with empty diffs under the deterministic operating point, converting the riskiest historical batches into the cleanest evidence that the architecture, not the text, had been the problem.
+
+\textbf{Real bugs found by probing.} A live wrong-year citation (``106/2024'') in frozen answers, boundary-value parser reversals, wrong-row score matching, and a frozen question passing on the substring of its own negation were each found by targeted probes and fixed with regression pins. None of these defects was visible to the graded sets that preceded the probe that found it -- the strongest argument in this report for coverage maps and boundary suites as standing instruments.
+
+\textbf{Multi-turn and compound competence.} Chained follow-up resolution reaches its measured ceiling (14/16, the remainder being documented missing facts), and compound eligibility questions list every disqualifying ground without false disqualifications. Measured ceilings matter here: they convert ``the resolver doesn't work'' debates into a precise statement of which facts are missing from the corpus.
+
+\textbf{Evidence-first interface.} Deterministic provenance, margin-note citations, synchronized PDF viewing, and an opt-in, non-replacing VL comparison panel have been demonstrated on the live system (Chapter~\ref{chap:demonstration}), including its failure states: disconnection, provider fallback, and absent comparison pages are all rendered as explicit states rather than spinners or silence.
 
 \begin{table}[H]
 \centering
@@ -29,7 +32,13 @@ Interface verifiable & Demonstration (Chapter~\ref{chap:demonstration}); 38/38 V
 
 \section{System Limitations}
 
-The foundation audit bounds the claims above: broad-question deterministic coverage is 40\%, post-rerank delivery drops retrieval success from 92.9\% to 71.4\%, and the corpus remains mostly flat chunks with only three cross-document rule chains. One corpus-internal contradiction (refractive-error scoring) is unresolved by deliberate policy. No real users have evaluated the system yet, and cloud-model answer quality is unmeasured because the graded sets never reach a model. Section~\ref{sec:discussion} details each limitation with its measurement.
+\subsection{Measured Limitations}
+The foundation audit bounds the claims above: broad-question deterministic coverage is 40\%, post-rerank delivery drops retrieval success from 92.9\% to 71.4\%, and the corpus remains mostly flat chunks with only three cross-document rule chains. One corpus-internal contradiction (refractive-error scoring) is unresolved by deliberate policy, pending domain verification. Each limitation carries its measurement and its Phase-2 acceptance criterion (Table~\ref{tab:futurework}), so none of them can quietly regress into a claim. Deliberate here means auditable: the contradiction is documented with both readings and routed by question shape, and its resolution is gated on an official-source ruling (Table~\ref{tab:futurework}) -- never settled by a model's guess.
+
+\subsection{Scope Limitations}
+No real users have evaluated the system yet, and cloud-model answer quality is unmeasured because the graded sets never reach a model. The interface is a desktop-first workstation tool; narrow-viewport behaviour is safe but not yet field-tested on phones. The PDF viewer is the browser's native plugin -- dependable, but its internal scrollbar is outside the design system (Chapter~\ref{chap:demonstration}). Section~\ref{sec:discussion} details each limitation with its measurement.
+
+The field study is therefore not an enhancement but a precondition: coverage priorities can only be re-scoped once real question distributions replace the developers' probes (Table~\ref{tab:futurework}).
 
 \section{Future Works}
 

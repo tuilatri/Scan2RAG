@@ -32,16 +32,46 @@ Scan2RAG is split into an offline ingestion pipeline, which turns scanned legal 
 \label{fig:architecture}
 \end{figure}
 
+Two disciplines run through every section that follows. The first is phase separation as a hardware law: OCR, embedding, and local generation never compete for the same 4~GB of VRAM, so ingestion runs as a stopped-world batch activity and no serving request can trigger a heavy pipeline stage mid-question. The second is measurement before change: no behaviour is altered until its current measurement is recorded, and no change is accepted until the measurements are re-taken and the gates re-run. The corpus is deliberately small -- five legal artifacts, one JSON file each -- while the indexes built over it carry thousands of points; the asymmetry is the design, because trust is concentrated in the few canonical bytes that answers are allowed to cite, and everything else exists to find them.
+
 \section{Ingestion Pipeline}
 
 Each document passes through text extraction first (embedded text layer via PyMuPDF). Pages whose text fails fidelity audits -- garbled diacritics, broken sentences, implausible characters -- are re-extracted from page images with OCR (PaddleOCR Vietnamese models) after OpenCV deskewing and denoising. Extraction quality is audited per text node against the clean page image; nodes that cannot be verified are quarantined for human review instead of being indexed. This paranoia is justified by measurement: of 6,624 corpus nodes, 2,641 required sentence-level repair (Section~\ref{sec:implementation}) before their text could be trusted as evidence.
 
-\paragraph{Ingestion Flow.}
-PDF pages $\rightarrow$ embedded-text extraction $\rightarrow$ per-page fidelity audit $\rightarrow$ (fail) deskew/denoise + OCR $\rightarrow$ fidelity re-audit $\rightarrow$ (still failing) human quarantine $\rightarrow$ structured nodes. Measured throughput on the largest document (TT~105) was 1,168.62~s for 105 pages ($\approx$11.13~s/page, all pages OCR-processed) producing 2,315 nodes and 45 tables -- a cost profile that confirms ingestion must remain an offline, batch activity.
+The pipeline is decomposed into single-responsibility modules -- PDF inspection, image preprocessing, the OCR engine, structure and table parsing, and text normalization -- each auditable on its own. Two of them carry the corpus's most delicate work. The Vietnamese corrector is a deliberately small dictionary pass for recurring OCR damage, extended by a curated pair dictionary; it is explicitly not the licensed ProtonX correction model, and it obeys two hard locks: numbers are never rewritten, and protected legal phrases (``không gọi nhập ngũ'' and similar verdict wording) are left byte-untouched. The table-structure layer exists because appendix score tables are the corpus's payload: row--column geometry is extracted and re-serialized as Markdown before chunking, so a score row survives ingestion as an addressable unit instead of dissolving into running text.
+
+\subsection{Ingestion Flow}
+PDF pages $\rightarrow$ embedded-text extraction $\rightarrow$ per-page fidelity audit $\rightarrow$ (fail) deskew/denoise + OCR $\rightarrow$ fidelity re-audit $\rightarrow$ (still failing) human quarantine $\rightarrow$ structured nodes (Figure~\ref{fig:ingestflow}). Measured throughput on the largest document (TT~105) was 1,168.62~s for 105 pages ($\approx$11.13~s/page, all pages OCR-processed) producing 2,315 nodes and 45 tables -- a cost profile that confirms ingestion must remain an offline, batch activity.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9em,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt},
+  decision/.style={draw, diamond, aspect=2, align=center, font=\small, inner sep=1pt, text width=6.2em}]
+\node[box] (pdf) {Scanned legal PDF page};
+\node[box, below=of pdf] (extract) {Embedded-text extraction (PyMuPDF)};
+\node[decision, below=1.5em of extract] (audit) {per-page fidelity audit};
+\node[box, below=2.4em of audit] (nodes) {Structured nodes\\(legal tree, NFC-normalized text)};
+\node[box, right=4.6em of audit] (ocrfix) {Deskew + denoise (OpenCV)\\PaddleOCR (Vietnamese) re-extraction};
+\node[decision, below=1.5em of ocrfix] (reaudit) {fidelity re-audit};
+\node[box, below=2.4em of reaudit] (quar) {Human quarantine\\(OCR review workbench)};
+\draw[->] (pdf) -- (extract);
+\draw[->] (extract) -- (audit);
+\draw[->] (audit) -- node[left, font=\footnotesize] {pass} (nodes);
+\draw[->] (audit.east) -- node[above, font=\footnotesize] {fail} (ocrfix.west);
+\draw[->] (ocrfix) -- (reaudit);
+\draw[->] (reaudit.west) -- node[above, font=\footnotesize] {pass} (nodes.east);
+\draw[->] (reaudit) -- node[right, font=\footnotesize] {fail} (quar);
+\end{tikzpicture}
+\caption{Ingestion flow: text-first extraction with OCR fallback; pages that fail the fidelity re-audit are quarantined for human review instead of being indexed.}
+\label{fig:ingestflow}
+\end{figure}
 
 \section{Structure-Aware Chunking}
 
 Vietnamese legal documents have an explicit hierarchy -- \emph{chương} (chapter), \emph{điều} (article), \emph{khoản} (clause), \emph{điểm} (point) -- and appendix tables whose rows are the atomic facts for scoring questions. Chunking preserves that hierarchy: chunks carry breadcrumb paths (for example, ``Thông tư 105 > Phụ lục 1 > Tiêu chuẩn thị lực''), and table rows are indexed as retrievable units linked to their parent table, so a score question can match its row directly instead of hoping a passage window contains it. Unicode is normalized (NFC) before indexing so that visually identical Vietnamese strings compare equal.
+
+Mechanically, the chunker walks the parsed tree upward: for every node it reconstructs a breadcrumb by following parent references to the governing article, so a point-level fragment always carries the provision that gives it meaning; when no ancestor chain exists, the breadcrumb degrades gracefully to the source page number rather than an empty path. Table chunks are not bare rows -- each carries a ``Bảng tra cứu'' (lookup table) header built from its breadcrumb, making every indexed table self-describing in isolation. The chunker also maintains a per-document registry of official effective dates, consumed by the version-resolution stage of the comparison workflow when stamping which circular is currently in force.
 
 \section{Corpus Data Model}
 
@@ -67,6 +97,8 @@ Each processed document is stored as a single JSON artifact (five documents, one
 
 The schema is deliberately boring: citations need only (\texttt{document\_id}, \texttt{page\_number}) to be verifiable, and rollback needs only file-level snapshots. Richness lives in the derived indexes, not in the stored nodes.
 
+The five artifacts are TT~105, TT~106, TT~68, TT~88, and the HCQY guidance document -- one JSON file each, carrying per-document page counts and processing statistics. Document identity is load-bearing, not bookkeeping: every node records which circular it came from, which is what lets the serving path refuse to mix circular families mid-answer and lets remediation campaigns target one document's nodes without touching the others. The flat list is a deliberate denormalization -- legal position is recoverable from parent references alone -- so a repaired node changes its own content, and every citation breadcrumb recomputes from the repaired tree instead of drifting out of sync.
+
 \subsection{Chunking Parameters in Practice}
 
 Four node fields drive downstream behaviour and are worth isolating. \texttt{level} encodes tree depth (chapter, article, clause, point, table row), which retrieval bonuses and context packing consult when reassembling a provision with its heading. \texttt{parent\_id} links points to their clause and rows to their table, enabling the ``expand to parent'' step when a retrieved fragment lacks its governing heading. \texttt{order} preserves reading sequence within a document, so neighbouring clauses can be rejoined in order for predicate evaluation. \texttt{metadata} records extractor provenance per node (native text layer versus OCR, with fidelity flags), which the remediation loop uses to target re-extraction exactly where corruption concentrates instead of reprocessing whole documents. Breadcrumbs shown in citations are reconstructed from the title chain along these parent links, then normalized to NFC so that a breadcrumb rendered by the frontend compares equal to the indexed string byte-for-byte. The parameters are intentionally unglamorous -- no learned chunker, no tuned window sizes -- because in a legal corpus the document's own structure is the best chunking prior available, and every deviation from it in this project was paid for in wrong-row answers.
@@ -74,6 +106,8 @@ Four node fields drive downstream behaviour and are worth isolating. \texttt{lev
 \section{Indexing}
 
 Two indexes are built over the same chunk set: a BM25 keyword index for exact identifiers (circular numbers, thresholds, article references) and a Qdrant vector index using multilingual-e5-small embeddings with \texttt{passage:} / \texttt{query:} prefixes. Critical-rule anchors -- hand-verified chunks for load-bearing rules such as eligibility thresholds -- are indexed as first-class points (7,176 points total) so that rule evidence competes fairly with table evidence during retrieval.
+
+The division of labor between the two indexes is deliberate: BM25 wins on exact identifiers -- circular numbers, article and clause references, threshold values -- where a single wrong token is a wrong answer, while the dense index covers paraphrases and question-shaped phrasings whose words never appear in the legal text. Payload metadata (article, clause, version, page) travels with every vector point, so each retrieved fragment arrives at the serving path already stamped with the document and location a citation needs -- the same identity fields the document guards consult. And because both indexes are derived from the same chunk set, a remediation that fixes text moves both retrieval paths when the indexes are rebuilt; there is no independent second corpus to keep in sync.
 
 \subsection{Retrieval Stage Parameters}
 
@@ -91,22 +125,66 @@ while BM25 (Section~\ref{sec:literature}) and reciprocal rank fusion (Equation i
 
 \section{Query Answering Cascade}
 
-Answering proceeds as a deterministic cascade (Figure~\ref{fig:cascade}). Each stage may answer, defer, or refuse; later stages see the question only if earlier ones did not claim it.
+Answering proceeds as a deterministic cascade (Figure~\ref{fig:cascade}). Each stage may answer, defer, or refuse; later stages see the question only if earlier ones did not claim it. Figure~\ref{fig:qasequence} traces one question through the serving path at runtime, from the browser to the guarded model and back over Server-Sent Events.
 
-\paragraph{Eligibility decisions.}
-A condition parser extracts structured conditions (condition type, value, comparator) from the question; an eligibility graph applies threshold rules (for example, myopia beyond 1.5 diopters, or BMI outside 18.0--29.9, means ``not called up'' \cite{tt105}). Compound questions with several conditions are decided per condition and reported with their individual grounds.
+\begin{figure}[H]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+  actor/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=3pt, text width=6em, minimum height=2.8em},
+  note/.style={draw, rounded corners=1pt, font=\footnotesize, align=center, inner sep=2pt, fill=white, anchor=west},
+  arr/.style={-{Stealth[length=2.5pt]}},
+  rarr/.style={arr, dashed},
+  lbl/.style={midway, above, font=\footnotesize, fill=white, inner sep=1pt}]
+\node[actor] (u) at (0,0) {User};
+\node[actor] (f) at (6.5,0) {Frontend (React)};
+\node[actor] (s) at (13,0) {QA service (FastAPI)};
+\node[actor] (r) at (19.5,0) {Retrieval (BM25+dense)};
+\node[actor] (c) at (26,0) {Cascade (deterministic)};
+\node[actor] (l) at (32.5,0) {Guarded LLM};
+\foreach \n in {u,f,s,r,c,l} \draw[dashed] (\n.south) -- ++(0,-18.2);
+\node[note] at ($(s.south)+(0.35em,-3.8em)$) {resolve follow-up};
+\node[note] at ($(r.south)+(0.35em,-6.5em)$) {BM25+dense $\rightarrow$ RRF $\rightarrow$ rerank};
+\node[note] at ($(c.south)+(0.35em,-10.5em)$) {stages 1--5};
+\draw[arr] ($(u.south)+(0,-1.2em)$) -- ($(f.south)+(0,-1.2em)$) node[lbl] {question};
+\draw[arr] ($(f.south)+(0,-2.5em)$) -- ($(s.south)+(0,-2.5em)$) node[lbl] {POST /query/stream};
+\draw[arr] ($(s.south)+(0,-5.2em)$) -- ($(r.south)+(0,-5.2em)$) node[lbl] {resolved query};
+\draw[rarr] ($(r.south)+(0,-7.9em)$) -- ($(s.south)+(0,-7.9em)$) node[lbl] {evidence pack};
+\draw[arr] ($(s.south)+(0,-9.2em)$) -- ($(c.south)+(0,-9.2em)$) node[lbl] {question + evidence};
+\draw[rarr] ($(c.south)+(0,-11.9em)$) -- ($(s.south)+(0,-11.9em)$) node[lbl] {answer + grounds / defer};
+\draw[arr] ($(s.south)+(0,-13.2em)$) -- ($(l.south)+(0,-13.2em)$) node[lbl] {guarded prompt (if deferred)};
+\draw[rarr] ($(l.south)+(0,-14.5em)$) -- ($(s.south)+(0,-14.5em)$) node[lbl] {streamed tokens};
+\draw[rarr] ($(s.south)+(0,-15.8em)$) -- ($(f.south)+(0,-15.8em)$) node[lbl] {SSE: status / tokens / citations};
+\draw[rarr] ($(f.south)+(0,-17.1em)$) -- ($(u.south)+(0,-17.1em)$) node[lbl] {answer + citations};
+\end{tikzpicture}}
+\caption{Runtime sequence of one streaming question: conversation resolution, hybrid retrieval with reranking, the deterministic cascade, and guarded generation only for shapes the cascade defers.}
+\label{fig:qasequence}
+\end{figure}
 
-\paragraph{Score-table rows.}
-Questions asking ``how many points'' are matched against appendix table rows by longest-label matching with symmetric synonym folding, so a specific row (``block nhĩ thất đề EII'') wins over its parent row -- a defect class caught by the coverage map (Section~\ref{sec:testcases}) where subset matching originally returned wrong-row scores.
+\subsection{Eligibility Decisions}
+A condition parser extracts structured conditions (condition type, value, comparator) from the question; an eligibility graph applies threshold rules (for example, myopia beyond 1.5 diopters, or BMI outside 18.0--29.9, means ``not called up'' \cite{tt105}). Compound questions with several conditions are decided per condition and reported with their individual grounds. Comparator extraction is deliberately brittle-tested: the parser distinguishes ``nhỏ hơn'' (below) from bare ``hơn'' prefixes deterministically, because a greedy prefix once reversed a comparator and flipped an eligibility verdict at the boundary -- the class of defect the boundary-probe suite (Appendix logbook, Step~4) now pins permanently.
 
-\paragraph{Diopter and vision bands.}
-Refractive questions are answered by band containment over canonical facts signed off against the official gazette text, never by interpolating values.
+The parser's normalization layer is where Vietnamese phrasing becomes machine direction: ``nhỏ hơn'', ``thấp hơn'', and ``<'' all fold to a below-direction, while ``lớn hơn'', ``trên'', ``hơn'', and ``>'' fold to above; the comparator alternation is matched lazily precisely because the greedy form once let the bare ``hơn'' branch swallow ``nhỏ hơn'' and invert the verdict. Stated values without a comparator word (``BMI 17,9'') are accepted only inside a physiological plausibility range (10--60), and anything outside it -- or a bare mention with no number at all -- stays a valueless condition that the graph answers as undecided rather than defaulting to a direction. Diopter-style conditions parse equally in ``3 độ'' and ``3D'' spellings, so the same rule decides whichever unit the user happens to type.
 
-\paragraph{Document rules and inventory.}
-Legal-status, effective-date, and enumeration questions (``which articles does Circular 106 amend?'') are answered by narrow branches in the document-answer component, each collision-scanned against the full graded question set before acceptance.
+\subsection{Score-Table Rows}
+Questions asking ``how many points'' are matched against appendix table rows by longest-label matching with symmetric synonym folding, so a specific row (``block nhĩ thất đề EII'') wins over its parent row -- a defect class caught by the coverage map (Section~\ref{sec:testcases}) where subset matching originally returned wrong-row scores. Synonym folding is applied symmetrically to query and row label (``không''/``mất'' variants fold on both sides); an earlier one-sided fold let sibling rows without the folded token win over the correct row, a wrong-score defect invisible to every curated question until the coverage map enumerated all 366 rows.
 
-\paragraph{Guarded language model.}
-Only questions surviving every deterministic stage reach a language model -- local by default (a 2B-class model served over an OpenAI-compatible endpoint), with configured cloud escalation. Scope guards reject self-diagnosis and out-of-domain requests before generation. Deterministic answers carry their provenance in the interface (``tất định'' -- deterministic -- with latency), so users can tell rule answers from model answers at a glance.
+The row index is deliberately generic -- it indexes real corpus rows from the canonical processed tables rather than encoding disease-specific rules, so extending coverage to a new condition means touching the corpus, not the matcher. Its synonym vocabulary is small and explicit (``không có'', ``mất'', and ``thiếu'' variants fold to a single missing-token form; ``một'' folds to the digit 1) and is applied identically to query and row label; the asymmetry that once existed folded the query side only, and the fix was to mirror the same folds onto row labels so rows phrased with the synonyms stay reachable. A numeric-consistency guard accompanies the label match: where numbers are involved, the row's number set must equal the query's (and contain at least two numbers), so rows that share words but disagree on values cannot pair up.
+
+\subsection{Diopter and Vision Bands}
+Refractive questions are answered by band containment over canonical facts signed off against the official gazette text, never by interpolating values. Containment is exact: a value outside every signed band defers instead of extrapolating, and a document guard restricts band answers to the circular family the question names, so a TT~105 answer can never silently cite TT~106's table (or the reverse) -- the guard whose widening for single-document mentions is recorded in the logbook (Step~4b).
+
+The bands themselves are never hardcoded: each is parsed from the numbers inside the canonical row labels (``from -4D to below -5D'' earns 5 points), so a score can never drift from the signed table text. The canonical table stores myopia rows as ranges, which is why concrete-value questions used to fall through -- a ``-4,5D'' phrasing matched no label, and the local model answered confidently while citing whatever table it liked (measured: a 6-point answer cited at the visual-acuity appendix of TT~88, the wrong table). A range crossing a band boundary is answered with both bands instead of silently picking one. Two measured fixes shaped the edges: the matcher accepts the corpus's own ``diop'' abbreviation (requiring the full ``diopt'' once made the rule silently defer, and the model then answered 5 points for a 5,5-diopter question where the table says 6), and naming TT~105 keeps the deterministic band path -- the rows are TT~105 pages -- while naming any other circular defers to retrieval, because the frozen set expects the consolidated variant to cite the TT~88 page and the document-agnostic one the TT~105 page.
+
+\subsection{Document Rules and Inventory}
+Legal-status, effective-date, and enumeration questions (``which articles does Circular 106 amend?'') are answered by narrow branches in the document-answer component, each collision-scanned against the full graded question set before acceptance. Every branch carries shape predicates plus exclusion patterns for explanation-shaped questions (``bằng cách nào'' -- by what means), because an early status branch answered how-questions with a canned status sentence -- the P59 failure shape, in which a keyword-fired branch gives a correct-sounding answer to a differently shaped question.
+
+Refusal and indecision are first-class answer types with fixed wording, not fallbacks to be polished away: when the corpus genuinely does not cover a case, the branch returns the corpus's own negative formulation (``văn bản hiện tại không quy định về trường hợp này'' -- the current text does not regulate this case) rather than a paraphrase, and a parallel guard catches the opposite failure -- a blanket refusal emitted while relevant evidence was actually retrieved is treated as wrong and retried through the grounded path, because refusing in the presence of evidence destroys more trust than a hedged answer. Deterministic answers are assembled from decision and undecided templates with their grounds enumerated, and every citation carries a bounded snippet of the cited text so the interface can show why an answer was committed without opening the PDF.
+
+\subsection{Guarded Language Model}
+Only questions surviving every deterministic stage reach a language model -- local by default (a 2B-class model served over an OpenAI-compatible endpoint), with configured cloud escalation. Scope guards reject self-diagnosis and out-of-domain requests before generation. Deterministic answers carry their provenance in the interface (``tất định'' -- deterministic -- with latency), so users can tell rule answers from model answers at a glance. When this stage is reached, streaming status narrates provider fallback explicitly (UC29) and the meta line names the producing class; a model answer is never dressed as a rule answer, because provenance was itself a measured defect class in this project.
+
+The router behind this stage classifies question complexity before any provider is touched: single-fact, single-clause, and single-table lookups go to the local model first, while cross-document comparison, amendment analysis, and multi-hop reasoning skip straight to cloud. The fallback chain is ordered and exhaustive -- configured default provider, then Gemini, then Groq, then OpenRouter, and finally a deterministic offline template that answers honestly that generation is unavailable. Two engineering details carry disproportionate weight here: the local client runs with retries disabled behind a hard timeout, because the SDK's two hidden retries tripled every timeout and once produced a measured 105-second stall; and the local model can be pinned per experiment through an environment override, so a measurement is always attributable to a known build -- the same build-identity discipline the gates apply to the inference server.
 
 \begin{figure}[H]
 \centering
@@ -133,16 +211,26 @@ Only questions surviving every deterministic stage reach a language model -- loc
 \label{fig:cascade}
 \end{figure}
 
-\paragraph{Worked Example A: Eligibility (UC2).}
+\subsection{Worked Examples}
+\textbf{Worked Example A: Eligibility (UC2).}
 The question ``Cận thị 3 độ có đi nghĩa vụ quân sự không?'' is parsed to a single condition $(\mathrm{myopia}, 3.0, =)$. Stage~1 matches the myopia threshold rule ($>1.5$~D) and answers immediately: not called up, ground stated, citation attached. The score-table stages never run -- correctly, because the question asks about eligibility, and answering with points alone would be a shape mismatch (a defect class the frontier suite explicitly probes).
 
-\paragraph{Worked Example B: Chained Follow-Up (UC5).}
+\textbf{Worked Example B: Chained Follow-Up (UC5).}
 Turn~1 asks for a score and is answered by the row path. Turn~2 (``vậy 0,5 độ thì sao?'' -- and at 0.5 degrees?) is elliptical: no condition type is named. The conversation resolver first resolves turn~1's stored resolved form, then rewrites turn~2 against that standalone form (value substitution pattern), producing a complete question that the band-containment stage answers (physiological band, 2 points). The defect this design prevents is subtle: resolving against the \emph{raw} previous turn rewrites one ellipsis with another and still falls through -- the chained-resolution fix that raised resolver accuracy from 62.5\% to its 87.5\% ceiling.
 
-\paragraph{Worked Example C: Compound Question (UC6).}
+\textbf{Worked Example C: Compound Question (UC6).}
 Three conditions are parsed independently. The eligibility graph decides each: myopia disqualifies (threshold), BMI~31 disqualifies (threshold), astigmatism is scored-only (no threshold). The composed answer reports the overall verdict with both disqualifying grounds enumerated and the scored condition reported as information -- never as a third disqualifier. A fourth pattern, the ``why'' question over multiple grounds, is admitted to this path only when at least two disqualifiers with grounds exist; otherwise the system defers rather than narrating a single ground as if it were a legal explanation (UC14).
 
+\textbf{Worked Example D: Inventory Question (UC16).}
+``Thông tư 106 sửa những khoản nào?'' is an enumeration shape: the eligibility and row stages defer (no condition, no score), and the inventory branch answers from the TT~106 Article~1 list. The shape matters historically: an earlier status branch answered a sibling question with a canned status sentence, which the whitelist inversion (answer only status-shaped questions) eliminated -- after which the inventory branch kept the enumeration deterministic instead of deferring it to the model.
+
+\textbf{Worked Example E: Temporal Question (UC4, UC13).}
+``Thông tư 106/2025/TT-BQP có hiệu lực từ ngày nào?'' exercises the temporal branch: the selector first establishes document identity (TT~106, not TT~105), then reads the effective-date article and answers 30/9/2025 with citation. The companion failure this shape guards against is the year bug of Section~\ref{sec:intro-failures}: a predecessor answer named the current basis as ``106/2024'' while the frozen expectation fingerprinted only the token ``88''. The fix was threefold -- correct the string everywhere it was hardcoded, fingerprint the year in the expectation, and pin the shape in the frontier suite so the regression cannot recur silently. Temporal questions are also where month-level precision must be refused when the source article gives only a year: the branch answers at the precision the corpus supports.
+
+
 \subsection{Summary Use Cases}
+
+Figure~\ref{fig:usecases} maps the three actor groups to the use cases; Table~\ref{tab:usecases} details their main flows.
 
 \begin{table}[H]
 \centering
@@ -162,8 +250,39 @@ Maintainer & Extend coverage & Add branch $\rightarrow$ collision scan $\rightar
 \label{tab:usecases}
 \end{table}
 
-\paragraph{Worked Example D: Inventory Question (UC16).}
-``Thông tư 106 sửa những khoản nào?'' is an enumeration shape: the eligibility and row stages defer (no condition, no score), and the inventory branch answers from the TT~106 Article~1 list. The shape matters historically: an earlier status branch answered a sibling question with a canned status sentence, which the whitelist inversion (answer only status-shaped questions) eliminated -- after which the inventory branch kept the enumeration deterministic instead of deferring it to the model.
+\begin{figure}[H]
+\centering
+\newcommand\stickactor[3]{%
+  \begin{scope}[shift={(#2)}]
+    \node[draw, circle, minimum size=1em, inner sep=0pt] (#1h) at (0,0) {};
+    \coordinate (#1c) at ([yshift=-1.6em]#1h.south);
+    \draw (#1h.south) -- (#1c);
+    \draw ([xshift=-0.85em,yshift=0.4em]#1c) -- (#1c) -- ([xshift=0.85em,yshift=0.4em]#1c);
+    \draw ([xshift=-0.75em,yshift=-1.2em]#1c) -- (#1c) -- ([xshift=0.75em,yshift=-1.2em]#1c);
+    \node[font=\small, align=center] at ([yshift=-2.2em]#1c) {#3};
+    \coordinate (#1p) at ([xshift=1.1em,yshift=-0.6em]#1h);
+  \end{scope}%
+}
+\begin{tikzpicture}[uc/.style={draw, ellipse, aspect=2.1, align=center, font=\small, inner sep=3pt, text width=8em}]
+\stickactor{cit}{0,0}{Citizen}
+\stickactor{off}{0,-7.9}{Officer}
+\stickactor{mnt}{0,-16.3}{Maintainer}
+\node[uc] (ucscore) at (9.5,0.5) {Check own score};
+\node[uc] (ucelig) at (9.5,-3.7) {Check eligibility};
+\node[uc] (ucdisp) at (9.5,-7.9) {Resolve a dispute};
+\node[uc] (ucevid) at (9.5,-12.1) {Verify evidence};
+\node[uc] (ucrep) at (9.5,-16.3) {Repair corpus};
+\node[uc] (uext) at (9.5,-20.5) {Extend coverage};
+\draw (citp) -- (ucscore.west);
+\draw (citp) -- (ucelig.west);
+\draw (offp) -- (ucdisp.west);
+\draw (offp) -- (ucevid.west);
+\draw (mntp) -- (ucrep.west);
+\draw (mntp) -- (uext.west);
+\end{tikzpicture}
+\caption{Use-case view of the three actor groups; main flows detailed in Table~\ref{tab:usecases}.}
+\label{fig:usecases}
+\end{figure}
 
 \subsection{Design Decisions Summary}
 
@@ -185,26 +304,58 @@ Figure/screenshot honesty & Stock/demo imagery & Captures from the real UI; stal
 \label{tab:designdecisions}
 \end{table}
 
-\paragraph{Worked Example E: Temporal Question (UC4, UC13).}
-``Thông tư 106/2025/TT-BQP có hiệu lực từ ngày nào?'' exercises the temporal branch: the selector first establishes document identity (TT~106, not TT~105), then reads the effective-date article and answers 30/9/2025 with citation. The companion failure this shape guards against is the year bug of Section~\ref{sec:intro-failures}: a predecessor answer named the current basis as ``106/2024'' while the frozen expectation fingerprinted only the token ``88''. The fix was threefold -- correct the string everywhere it was hardcoded, fingerprint the year in the expectation, and pin the shape in the frontier suite so the regression cannot recur silently. Temporal questions are also where month-level precision must be refused when the source article gives only a year: the branch answers at the precision the corpus supports.
-
 \section{Corpus Remediation Process}
 
-Corpus text is treated as untrusted until verified. Repair proceeds in batches: snapshot all corpus files (with hashes), generate candidate repairs from clean page images under sentence-level locks (numbers and markers must match, similarity thresholds, anti-duplication checks), apply through a patcher that refuses unprovenanced edits, then run a shadow comparison (which answers change?), the acceptance gate, and hard-question sets. Any regression triggers byte-exact rollback from the snapshot. This discipline repaired 2,641 nodes over successive campaigns (details in Section~\ref{sec:implementation}) and is the reason the cascade can trust its evidence.
+Corpus text is treated as untrusted until verified. Repair proceeds in batches: snapshot all corpus files (with hashes), generate candidate repairs from clean page images under sentence-level locks (numbers and markers must match, similarity thresholds, anti-duplication checks), apply through a patcher that refuses unprovenanced edits, then run a shadow comparison (which answers change?), the acceptance gate, and hard-question sets. Any regression triggers byte-exact rollback from the snapshot. This discipline repaired 2,641 nodes over successive campaigns (details in Section~\ref{sec:implementation}) and is the reason the cascade can trust its evidence. Candidate generation is locked at sentence level: numbers and legal markers must match the clean page exactly, similarity must clear a threshold (0.55 in the sentence-repair analyzer), the runtime sentence must already be complete, and fragmentary continuations may not be duplicated into neighbouring nodes -- two locks added after pilot batches exhibited exactly those failure shapes.
 
-\paragraph{Remediation Flow.}
-Audit $\rightarrow$ candidate generation (locked) $\rightarrow$ provenance validation $\rightarrow$ snapshot $\rightarrow$ shadow diff $\rightarrow$ acceptance gate + hard sets $\rightarrow$ keep, or byte-exact rollback. Every batch in Appendix~\ref{tab:repairbatches} traversed this loop at least once; several traversed it twice.
+\subsection{Remediation Flow}
+Audit $\rightarrow$ candidate generation (locked) $\rightarrow$ provenance validation $\rightarrow$ snapshot $\rightarrow$ shadow diff $\rightarrow$ acceptance gate + hard sets $\rightarrow$ keep, or byte-exact rollback (Figure~\ref{fig:remediationflow}). Every batch in Appendix~\ref{tab:repairbatches} traversed this loop at least once; several traversed it twice.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9em,
+  act/.style={draw, rounded corners=4pt, align=center, font=\small, inner sep=4pt},
+  decision/.style={draw, diamond, aspect=2, align=center, font=\small, inner sep=1pt, text width=5em}]
+\node[draw, circle, fill, minimum size=0.7em, inner sep=0pt] (start) {};
+\node[act, below=1.2em of start] (audit) {Audit corpus: fidelity flags\\mark suspect nodes};
+\node[act, below=of audit] (gen) {Generate candidate repairs\\(sentence-level locks)};
+\node[act, below=of gen] (prov) {Provenance validation\\(patcher refuses unprovenanced)};
+\node[act, below=of prov] (snap) {Snapshot files (+ hashes)};
+\node[act, below=of snap] (shadow) {Apply patch; shadow diff\\(which answers change?)};
+\node[act, below=of shadow] (gate) {Acceptance gate + hard sets};
+\node[decision, below=1.4em of gate] (ok) {green?};
+\node[act, below=2.4em of ok] (keep) {Keep batch\\(signed new baseline)};
+\node[draw, circle, double, double distance=0.6pt, minimum size=0.9em, inner sep=0pt, below=2.2em of keep] (end) {};
+\node[act, right=4.5em of ok] (rb) {Byte-exact rollback\\(from snapshot)};
+\draw[->] (start) -- (audit);
+\draw[->] (audit) -- (gen);
+\draw[->] (gen) -- (prov);
+\draw[->] (prov) -- (snap);
+\draw[->] (snap) -- (shadow);
+\draw[->] (shadow) -- (gate);
+\draw[->] (gate) -- (ok);
+\draw[->] (ok) -- node[right, font=\footnotesize] {yes} (keep);
+\draw[->] (keep) -- (end);
+\draw[->] (ok.east) -- node[above, font=\footnotesize] {no} (rb.west);
+\draw[->] (rb.north) |- (audit.east);
+\end{tikzpicture}
+\caption{Corpus remediation activity: every batch traverses audit--repair--shadow--gate; a regression at the gate triggers byte-exact rollback and the loop repeats.}
+\label{fig:remediationflow}
+\end{figure}
 
 \section{Verification Methodology}
 
-Verification is layered. A frozen acceptance set of 78 questions is scored on answer, semantic, citation-document, and citation-page hits; behavioral changes beyond a signed budget (at most 2 changed questions, citation delta at most 2) fail the release gate. Three hard-question sets (13, 31, and 25 questions) probe compositional and adversarial shapes. A frontier regression suite pins multi-turn resolution, compound eligibility, and temporal-validity behaviour. A coverage map generates probe questions from every independent row of the medical score table (227 rows; 366 including dependent fragment rows) to find wrong-row-matching defects that curated sets cannot see. Finally, a 17-gate verification pipeline (unit suites -- currently 1,078 pytest items and 38 Vitest items -- plus corpus, index, security, and documentation-truth audits) must pass before any change is merged. Chapter~\ref{chap:testcases} reports the resulting measurements.
+Verification is layered. A frozen acceptance set of 78 questions is scored on answer, semantic, citation-document, and citation-page hits; behavioral changes beyond a signed budget (at most 2 changed questions, citation delta at most 2) fail the release gate. Three hard-question sets (13, 31, and 25 questions) probe compositional and adversarial shapes. A frontier regression suite pins multi-turn resolution, compound eligibility, and temporal-validity behaviour. A coverage map generates probe questions from every independent row of the medical score table (227 rows; 366 including dependent fragment rows) to find wrong-row-matching defects that curated sets cannot see. Finally, a 17-gate verification pipeline (unit suites -- currently 1,078 pytest items and 38 Vitest items -- plus corpus, index, security, and documentation-truth audits) must pass before any change is merged. Chapter~\ref{chap:testcases} reports the resulting measurements. The budget mechanism deserves emphasis because it is where methodology becomes policy: a change whose metrics stay green but which alters more answers than the signed budget allows is not merged on green lights alone -- it requires a written ruling that promotes a new baseline with the deviation recorded (Appendix~\ref{tab:baselines} lists the lineage). Conversely, a change that exceeds the budget while improving a protected metric (the AC-39 citation drift resolving, a wrong answer becoming right) has repeatedly been ruled acceptable in public, with the ruling artifact preserved. The budget thus blocks silent drift without blocking deliberate improvement.
 
-\paragraph{Evaluation Flow.}
+\subsection{Evaluation Flow}
 Frozen set (budgeted diff) $\rightarrow$ hard sets v1/v2/v3 $\rightarrow$ frontier suite $\rightarrow$ coverage map $\rightarrow$ unit suites $\rightarrow$ 17-gate pipeline. A change is accepted only when every applicable layer is green; a red layer either rejects the change or produces a signed ruling that promotes a new baseline with the deviation explicitly recorded.
 
 \section{Development Process and Constraints}
 
 Development proceeded iteratively in small, gated steps: measure first, then change one behaviour, then re-measure everything. Table~\ref{tab:timeline} condenses the milestone history; Appendix~\ref{sec:logbook} gives the fuller log. Two battles recur throughout and shape the method: the pinned local inference server dies between sessions and must be health-checked before any measurement (a dead server silently converts answers to timeouts), and the embedded vector store admits a single process, so gates and the dev server must never run concurrently. Both are encoded as gate guards rather than tribal knowledge.
+
+\subsection{Two Operational Traps, Encoded as Guards}
+The first trap is inference-server mortality. The pinned standalone server (acceptance operating point) exits between sessions; a measurement taken against a dead port silently degrades to timeouts and offline templates, and a measurement taken against a substituted engine (the desktop application's server on another port) once produced fourteen spurious regressions with unchanged context. The gate therefore probes the server's build identity before running and fails fast on mismatch -- measurement integrity is treated as a precondition, not an assumption. The second trap is single-process storage: the embedded vector store admits one owning process, so the dev server and any gate that opens the store cannot co-exist; the failure surfaces as an already-locked error mid-run. The process rule -- stop the dev server before gates, never run gates in parallel -- is documented where the gates are defined, because the alternative (a half-finished measurement believed at face value) is the most expensive failure this project repeatedly paid for. A third, smaller trap of the same family: the interactive rate limit (60 requests/minute) kills gate child runs with 429 responses when deterministic answers become fast; the harness therefore overrides the limit for its child processes explicitly.
 
 \begin{table}[H]
 \centering

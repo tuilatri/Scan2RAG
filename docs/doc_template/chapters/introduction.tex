@@ -33,11 +33,14 @@ Three properties of the source material dominate the engineering. First, \emph{p
 
 Three difficulties make this a non-trivial question-answering problem:
 
-\begin{itemize}
-    \item \textbf{Corruption at the source.} Text extracted from the scanned circulars contains garbled Vietnamese diacritics and broken table structures. In the current corpus, 2,641 text nodes (out of 6,624) required sentence-level repair against clean page images before they could be trusted (Section~\ref{sec:implementation}).
-    \item \textbf{Legal versioning.} A question may be answered differently by the base circular and by its amendment. The system must prefer the consolidated text and warn when a cited provision has been superseded; answering from the wrong version is a factual error even if the cited page exists.
-    \item \textbf{Hallucination risk.} General-purpose language models answer legal-number questions fluently and wrongly. During development this project observed a model citing a non-existent ``106/2024'' circular year for over a release cycle, producing incorrect diopter score bands, and returning the issue date of a base circular when asked for the consolidated text's date -- errors that pass weak token checks while being legally wrong \cite{ji2023hallucination}.
-\end{itemize}
+\subsection{Corruption at the Source}
+Text extracted from the scanned circulars contains garbled Vietnamese diacritics and broken table structures. In the current corpus, 2,641 text nodes (out of 6,624) required sentence-level repair against clean page images before they could be trusted (Section~\ref{sec:implementation}). The corruption is not cosmetic: a single garbled digitisation of a threshold value (``1,5'' misread, a minus sign dropped from a diopter band) turns a correct retrieval into a wrong verdict, which is why extraction fidelity is audited per node rather than spot-checked per document. Pages whose text cannot be verified against the clean image are quarantined for human review rather than indexed (Chapter~\ref{chap:methodology}).
+
+\subsection{Legal Versioning}
+A question may be answered differently by the base circular and by its amendment. The system must prefer the consolidated text and warn when a cited provision has been superseded; answering from the wrong version is a factual error even if the cited page exists. Versioning also cuts the other way: comparison questions (``did TT~106 change this band?'') must read both sides before contrasting them, because the interesting answer is often that nothing changed (UC24). Temporal answers carry the same discipline: the system reports the effective date the corpus actually states, at the precision the source article supports, and never extrapolates finer granularity (Chapter~\ref{chap:methodology}).
+
+\subsection{Hallucination Risk}
+General-purpose language models answer legal-number questions fluently and wrongly. During development this project observed a model citing a non-existent ``106/2024'' circular year for over a release cycle, producing incorrect diopter score bands, and returning the issue date of a base circular when asked for the consolidated text's date -- errors that pass weak token checks while being legally wrong \cite{ji2023hallucination}. All three incidents share one shape (a meaning-bearing token wrong inside otherwise correct text), and the architecture of Chapter~\ref{chap:methodology} is designed around preventing exactly that shape.
 
 A useful system must therefore retrieve from the documents rather than reason freely, prove where every claim came from at page granularity, and refuse or defer instead of guessing when the corpus does not support an answer.
 
@@ -56,6 +59,8 @@ Each incident shares a shape: fluent text, real citations nearby, exactly one me
 \subsection{Vision Statement}
 
 Scan2RAG is a local-first question-answering system over Vietnamese military-service health regulations. Every answer is grounded in the source PDFs: deterministic rules derived from the corpus answer score, eligibility, and legal-status questions; a small local language model (with optional cloud fallback) handles only residual open shapes; and every answer displays page-level citations that open the exact source page for verification.
+
+Two consequences follow from the vision statement and constrain everything after it. First, \emph{local-first is a requirement, not a preference}: examination data and user questions should not need to leave the machine, which caps model size and forces the phased ingestion/serving split of Section~\ref{sec:methodology}. Second, \emph{verification is part of the answer}: a response without a resolvable page citation is treated as incomplete by construction, which is why the interface (Chapter~\ref{chap:demonstration}) renders citations as first-class margin notes rather than footnotes.
 
 \subsection{Stakeholders and Users}
 
@@ -104,7 +109,7 @@ Personal fitness verdicts & Won't & Out of scope; scope-guard refusal instead (R
 \end{tabularx}
 
 \subsection{Phased Scope}
-Phase~1 (this report) delivers the verified core: corpus remediation, hybrid retrieval, deterministic cascade, evidence-first interface, and the acceptance harness. Phase~2 -- measured but not yet built -- widens deterministic coverage shape by shape behind the same gates, improves rerank delivery, and deepens corpus structure. Table~\ref{tab:phases} summarizes the split.
+Phase~1 (this report) delivers the verified core: corpus remediation, hybrid retrieval, deterministic cascade, evidence-first interface, and the acceptance harness. Phase~2 -- measured but not yet built -- widens deterministic coverage shape by shape behind the same gates, improves rerank delivery, and deepens corpus structure. Table~\ref{tab:phases} summarizes the split. The split is not a schedule artifact: new deterministic shapes enter one at a time, each collision-scanned against the full graded question set and pinned by the regression suite before acceptance (Chapter~\ref{chap:implementation}).
 
 \begin{table}[H]
 \centering
@@ -124,7 +129,7 @@ Evaluation & 17 gates; frozen + hard + frontier suites & Field study with real u
 \end{table}
 
 \subsection{Out-of-Scope}
-Diagnosis, treatment advice, and any use as a substitute for the official examination council are out of scope. Self-reported symptoms are rejected by a scope guard rather than answered (UC8 in Section~\ref{sec:testcases}).
+Diagnosis, treatment advice, and any use as a substitute for the official examination council are out of scope. Self-reported symptoms are rejected by a scope guard rather than answered (UC8 in Section~\ref{sec:testcases}). Also out of scope for Phase~1: multi-document synthesis beyond pairwise comparison, any change to the legal corpus's meaning (remediation repairs extraction errors only, never provisions), and deployment hardening beyond the local workstation (hosted serving would require a separate security review of the same gates). The boundary is enforced in code, not merely stated: treatment-advice phrasings are refused even when they name an in-scope condition, and code-generation requests stay out of scope even when they mention in-scope topics (Chapter~\ref{chap:implementation}).
 
 \section{Requirements}
 
@@ -165,15 +170,19 @@ NFR-06 & Resource bounds & Ingestion and serving never co-schedule heavy models 
 \section{Assumption and Solution}
 
 \subsection{Key Assumptions}
-The legal PDFs are the ground truth (after remediation); consolidated texts supersede their sources; and most real questions in this domain are factoid lookups over tables and threshold rules rather than open-ended synthesis. The last assumption is tested, not presumed: Section~\ref{sec:discussion} reports coverage on uncurated questions.
+Three assumptions carry the design, and each is stated so it can be falsified. (A1) \emph{The PDFs are the ground truth.} After remediation, the corpus text is treated as authoritative; where extraction and the page image disagree, the image wins and the node is repaired or quarantined. (A2) \emph{Consolidation supersedes.} VBHN~88 provisions override their TT~105 sources where they overlap, and TT~106 amendments override TT~105 where they apply \cite{tt106,vbhn88}; the selector encodes exactly this precedence and nothing else. (A3) \emph{Most questions are factoid.} Score, threshold, date, and enumeration questions dominate the graded sets; the assumption is tested, not presumed -- Section~\ref{sec:discussion} reports coverage on uncurated questions and finds it wanting (40\%), which is precisely the kind of result A3's falsification should produce.
 
 \subsection{Proposed Solution}
 A retrieval-grounded cascade: hybrid retrieval (BM25 + dense vectors fused by reciprocal rank fusion, then cross-encoder reranking) supplies evidence; deterministic components interpret that evidence first -- an eligibility graph for disqualification rules, score-table row matching, and diopter-band containment; only questions that survive all deterministic checks, plus explicit guards, reach a language model, whose output remains citation-bound. The interface is evidence-first: citations are margin notes that jump the synchronized PDF viewer to the exact page.
 
 \section{Significance of the Project}
 
-Beyond conscription support, the project demonstrates a transferable pattern for low-resource legal QA: remediate the corpus before tuning the model, measure retrieval separately from answer delivery, and gate every change against frozen expectations. Its negative results -- where retrieval finds the evidence but delivery loses it, and where the corpus contradicts itself -- are documented with the same care as its successes.
+\subsection{For Practice}
+For conscripts and examination officers, the immediate significance is practical: answers that can be checked against the source page in one click, given at deterministic speed, without sending personal health questions to a cloud service. The superseded-provision warnings and threshold grounds turn ``the computer says no'' into an auditable decision trail, which is the minimum bar for tooling near a legal obligation. Deterministic answers return in tens to hundreds of milliseconds (Section~\ref{sec:testcases}), fast enough to be consulted during an examination session rather than after it.
+
+\subsection{For Research and Engineering Method}
+Beyond conscription support, the project demonstrates a transferable pattern for low-resource legal QA: remediate the corpus before tuning the model, measure retrieval separately from answer delivery, and gate every change against frozen expectations. Its negative results -- where retrieval finds the evidence but delivery loses it, and where the corpus contradicts itself -- are documented with the same care as its successes, including one planned phase (retrieval hardening) that measurement correctly cancelled. Even the report is gated: recorded counts and measurements are re-verified against the repository by a documentation-truth check, so the write-up cannot silently drift from the code (Chapter~\ref{chap:implementation}).
 
 \section{Structure of Report}
 
-Chapter~2 reviews retrieval-augmented generation, hybrid search, reranking, Vietnamese OCR, and hallucination research. Chapter~3 presents the methodology: ingestion, chunking, indexing, the answering cascade, corpus remediation, and verification. Chapter~4 describes the implementation. Chapter~5 defines test cases and reports evaluation. Chapter~6 demonstrates the system. Chapter~7 discusses limitations honestly. Chapter~8 concludes with future work.
+Chapter~2 reviews retrieval-augmented generation, hybrid search, reranking, Vietnamese OCR, and hallucination research. Chapter~3 presents the methodology: ingestion, chunking, indexing, the answering cascade, corpus remediation, and verification. Chapter~4 describes the implementation. Chapter~5 defines test cases and reports evaluation. Chapter~6 demonstrates the system. Chapter~7 discusses limitations honestly. Chapter~8 concludes with future work. The appendix collects the landscape module diagram, corpus and acceptance statistics, the baseline lineage, the development logbook, the legal-terms glossary, and representative code listings.

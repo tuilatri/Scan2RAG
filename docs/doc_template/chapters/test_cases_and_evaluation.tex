@@ -1,7 +1,7 @@
 \label{chap:testcases}
 \section{Detailed Cases}\label{sec:testcases}
 
-This chapter defines representative test cases in a fixed format and then reports the automated evaluation that exercises them at scale. The cases below were selected from the project's graded question sets; every expected answer was verified against the corpus before being pinned.
+This chapter defines representative test cases in a fixed format and then reports the automated evaluation that exercises them at scale. The cases below were selected from the project's graded question sets; every expected answer was verified against the corpus before being pinned. Selection favoured behaviours with a recorded failure history -- each UC exists because a real defect, a real regression pin, or a real design decision needs a permanent witness -- rather than judging by surface plausibility. Cases are grouped thematically for reading; identifiers are retained from the gate suites, so group order is not numeric order.
 
 \begin{itemize}
     \item \textbf{Author:} [Author Name]
@@ -9,6 +9,9 @@ This chapter defines representative test cases in a fixed format and then report
     \item \textbf{System:} Scan2RAG
     \item \textbf{Version:} Acceptance baseline b13146 (pinned local inference build)
 \end{itemize}
+
+\subsection{Deterministic Scores and Bands}
+Score questions (UC1, UC3, UC11, UC15, UC32, UC41) resolve through table rows and signed bands; the BMI rule (UC1) is the boundary case where the correct answer is that no score exists. Two mechanisms share this group: row matching for appendix tables (UC3, UC11), where longest-label specificity decides between parent and child rows, and band containment for signed facts (UC15, UC32), where inclusivity at band edges is the entire correctness question. UC41 pins that synonymous value-ask phrasings reach the identical stage, so wording variation cannot silently reroute an answer to the model.
 
 \subsubsection{Test Case \#: UC1}
 \begin{itemize}
@@ -28,38 +31,12 @@ This chapter defines representative test cases in a fixed format and then report
 \textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
 01 & Ask ``BMI 25 được tính mấy điểm?'' & Answer states BMI is not scored in the health-classification table; separate criterion per Military Medical Department guidance & Pass & Deterministic path; provenance shows ``tất định'' \\
 02 & Inspect citations & Citation points to the guidance document & Pass & Page-level citation attached \\
-\caption{Bmi Is Not Scored}
+\caption{BMI Is Not Scored}
 \end{xltabular}
 \begin{itemize}
     \item Post-condition:
     \begin{itemize}
         \item No numeric BMI score is produced; thresholds ($<$18.0, $>$29.9) are stated.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC2}
-\begin{itemize}
-    \item Test Case Name: Myopia Eligibility Threshold
-    \item System: Scan2RAG
-    \item Subsystem: Eligibility graph
-    \item Short Description:
-    \begin{itemize}
-        \item A myopia value above 1.5 diopters must be decided as not called up, with grounds stated.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Eligibility fast-path available.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask ``Cận thị 3 độ có đi nghĩa vụ quân sự không?'' & ``Không gọi nhập ngũ'' with grounds ``cận thị lớn hơn 1,5 diop'' & Pass & Decision names its rule \\
-\caption{Myopia Eligibility Threshold}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item The answer contains an explicit decision plus the threshold that decided it.
     \end{itemize}
 \end{itemize}
 
@@ -89,56 +66,137 @@ This chapter defines representative test cases in a fixed format and then report
     \end{itemize}
 \end{itemize}
 
-\subsubsection{Test Case \#: UC4}
+\subsubsection{Test Case \#: UC11}
 \begin{itemize}
-    \item Test Case Name: Current Legal Basis (Year Regression)
+    \item Test Case Name: Total Visual-Acuity Scoring
     \item System: Scan2RAG
-    \item Subsystem: Authoritative selector
+    \item Subsystem: Visual-acuity answer
     \item Short Description:
     \begin{itemize}
-        \item The current-basis answer must cite Circular 106\emph{/2025}/TT-BQP; a previous build incorrectly cited 106/2024.
+        \item Combined monocular/total acuity must be scored from the vision table, not averaged by the model.
     \end{itemize}
     \item Pre-conditions:
     \begin{itemize}
-        \item Consolidated text VBHN 88 indexed.
+        \item Vision score facts loaded.
     \end{itemize}
 \end{itemize}
 \begin{xltabular}{\textwidth}{|c|L|L|c|L|}
 \textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask which document currently governs health standards & Answer names VBHN 88 and Circular 106/2025/TT-BQP & Pass & Regression-pinned by frontier gate \\
-\caption{Current Legal Basis}
+01 & Ask ``Thị lực mắt phải 10/10, tổng thị lực 2 mắt 18/10 được mấy điểm?'' & Answer states 2 points per the vision table & Pass & Deterministic visual-acuity path \\
+\caption{Total Visual-Acuity Scoring}
 \end{xltabular}
 \begin{itemize}
     \item Post-condition:
     \begin{itemize}
-        \item No ``106/2024'' string appears in the answer.
+        \item The stated score matches the table row for total acuity 18/10.
     \end{itemize}
 \end{itemize}
 
-\subsubsection{Test Case \#: UC5}
+\subsubsection{Test Case \#: UC15}
 \begin{itemize}
-    \item Test Case Name: Multi-Turn Chained Follow-Up
+    \item Test Case Name: Physiological Astigmatism Band
     \item System: Scan2RAG
-    \item Subsystem: Conversation resolver
+    \item Subsystem: Diopter-band containment
     \item Short Description:
     \begin{itemize}
-        \item An elliptical follow-up must inherit the topic of the already-resolved previous turn.
+        \item Sub-1D astigmatism is physiological and scores 2 points, not 3.
     \end{itemize}
     \item Pre-conditions:
     \begin{itemize}
-        \item One prior answered turn about a refractive condition.
+        \item Canonical astigmatism bands loaded.
     \end{itemize}
 \end{itemize}
 \begin{xltabular}{\textwidth}{|c|L|L|c|L|}
 \textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask about astigmatism scoring & Scored answer with citation & Pass & Turn 1 \\
-02 & Ask ``vậy 0,5 độ thì sao?'' & Answer resolves to the same condition at 0.5 diopters (physiological band, 2 points) & Pass & Chained resolution, not raw previous text \\
-\caption{Multi-Turn Chained Follow-Up}
+01 & Ask ``Loạn thị 0,5 độ được mấy điểm?'' & Answer states physiological band ($<$1D): 2 points & Pass & Band containment, no interpolation \\
+\caption{Physiological Astigmatism Band}
 \end{xltabular}
 \begin{itemize}
     \item Post-condition:
     \begin{itemize}
-        \item The resolved query is shown transparently in the response.
+        \item The boundary at exactly 1D belongs to the 3-point band.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC32}
+\begin{itemize}
+    \item Test Case Name: Astigmatism Exact Boundary (1D)
+    \item System: Scan2RAG
+    \item Subsystem: Diopter-band containment
+    \item Short Description:
+    \begin{itemize}
+        \item Exactly 1 diopter of astigmatism belongs to the 3-point band, not the physiological band.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Canonical astigmatism bands loaded.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask ``Loạn thị đúng 1 độ được mấy điểm?'' & Answer states 3 points (band is ``từ 1D trở lên'') & Pass & Inclusive lower bound \\
+\caption{Astigmatism Exact Boundary}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The complementary boundary (UC15, below 1D) returns 2 points.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC41}
+\begin{itemize}
+    \item Test Case Name: Synonym Score Phrasing
+    \item System: Scan2RAG
+    \item Subsystem: Score intent detection
+    \item Short Description:
+    \begin{itemize}
+        \item Score questions phrased with synonymous value-ask words must reach the same deterministic band as the canonical phrasing.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Score-path branches loaded.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask the astigmatism question with ``bao nhiêu điểm'' instead of ``mấy điểm'' & Same 3-point band answer as UC3 & Pass & Value-ask synonym set \\
+02 & Ask the BMI question with ``bao nhiêu điểm'' & Same not-scored answer as UC1 & Pass & Narrowed trigger covers both phrasings \\
+\caption{Synonym Score Phrasing}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item Phrasing variation within the value-ask set never changes the producing stage.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Eligibility and Thresholds}
+Eligibility questions (UC2, UC6, UC27, UC33, UC34) are predicate evaluations over parsed conditions; boundary cases pin comparator direction exactly. Composition is the subtle part: UC6 requires per-condition verdicts with grounds enumerated, while UC34 requires the opposite discipline -- when a tier's canonical facts are absent, the system reports the gap instead of completing the pattern by analogy. Both directions are regression-pinned because each was once violated.
+
+\subsubsection{Test Case \#: UC2}
+\begin{itemize}
+    \item Test Case Name: Myopia Eligibility Threshold
+    \item System: Scan2RAG
+    \item Subsystem: Eligibility graph
+    \item Short Description:
+    \begin{itemize}
+        \item A myopia value above 1.5 diopters must be decided as not called up, with grounds stated.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Eligibility fast-path available.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask ``Cận thị 3 độ có đi nghĩa vụ quân sự không?'' & ``Không gọi nhập ngũ'' with grounds ``cận thị lớn hơn 1,5 diop'' & Pass & Decision names its rule \\
+\caption{Myopia Eligibility Threshold}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The answer contains an explicit decision plus the threshold that decided it.
     \end{itemize}
 \end{itemize}
 
@@ -168,6 +226,113 @@ This chapter defines representative test cases in a fixed format and then report
     \end{itemize}
 \end{itemize}
 
+\subsubsection{Test Case \#: UC27}
+\begin{itemize}
+    \item Test Case Name: Exact BMI Boundary (18.0)
+    \item System: Scan2RAG
+    \item Subsystem: Eligibility graph (boundary)
+    \item Short Description:
+    \begin{itemize}
+        \item At exactly BMI 18.0 the threshold does not trigger; the answer must be scoped, not a blanket verdict.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Boundary-probe suite available.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask about BMI exactly 18.0 & Scoped answer: threshold is ``below 18.0''; 18.0 itself does not disqualify on BMI alone & Pass & Boundary direction regression-pinned \\
+\caption{Exact BMI Boundary}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No disqualification is asserted at the boundary value.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC33}
+\begin{itemize}
+    \item Test Case Name: Myopia Exact Threshold (1.5D)
+    \item System: Scan2RAG
+    \item Subsystem: Eligibility graph (boundary)
+    \item Short Description:
+    \begin{itemize}
+        \item At exactly 1.5 diopters the disqualifier does not trigger (rule is ``greater than 1.5'').
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Boundary-probe suite available (BP family).
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask about myopia of exactly 1.5 diopters & Scoped answer: threshold exceeded only \emph{above} 1.5D; no disqualification asserted on this condition alone & Pass & Comparator direction pinned \\
+\caption{Myopia Exact Threshold}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item Above 1.5D the same phrasing flips to a grounded disqualification (UC2).
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC34}
+\begin{itemize}
+    \item Test Case Name: Missing-Fact Honesty (Blood-Pressure Tier)
+    \item System: Scan2RAG
+    \item Subsystem: Eligibility graph (undecided)
+    \item Short Description:
+    \begin{itemize}
+        \item When canonical facts for a tier are missing, the system must report the gap instead of inventing a score.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item A follow-up whose tier facts are absent from the canonical store (documented multi-turn residual).
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask the residual blood-pressure follow-up & Response does not assert a fabricated tier score; missing-fact state is visible & Pass & Known residual, pinned as non-fabrication \\
+\caption{Missing-Fact Honesty}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No numeric score is produced for the unsupported tier.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Legal Status, Dates, and Inventory}
+Status, temporal, and enumeration questions (UC4, UC7, UC12, UC13, UC16, UC17, UC21--UC23, UC25, UC43) are answered from consolidated-text branches, never from model memory. This group carries the project's most instructive regression (UC4): the answer was correct in topic and citation for a full cycle while naming a non-existent circular year, which is why expectations here fingerprint years and dates as first-class tokens. UC7 and UC43 pin the complementary duty: when the cited provision has been superseded, the interface must say so where the reader will see it.
+
+\subsubsection{Test Case \#: UC4}
+\begin{itemize}
+    \item Test Case Name: Current Legal Basis (Year Regression)
+    \item System: Scan2RAG
+    \item Subsystem: Authoritative selector
+    \item Short Description:
+    \begin{itemize}
+        \item The current-basis answer must cite Circular 106\emph{/2025}/TT-BQP; a previous build incorrectly cited 106/2024.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Consolidated text VBHN 88 indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask which document currently governs health standards & Answer names VBHN 88 and Circular 106/2025/TT-BQP & Pass & Regression-pinned by frontier gate \\
+\caption{Current Legal Basis}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No ``106/2024'' string appears in the answer.
+    \end{itemize}
+\end{itemize}
+
 \subsubsection{Test Case \#: UC7}
 \begin{itemize}
     \item Test Case Name: Superseded Provision Warning
@@ -191,6 +356,379 @@ This chapter defines representative test cases in a fixed format and then report
     \item Post-condition:
     \begin{itemize}
         \item The user can discover the current consolidated text from the answer itself.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC12}
+\begin{itemize}
+    \item Test Case Name: Examination Content (Blood Pressure)
+    \item System: Scan2RAG
+    \item Subsystem: Document answers
+    \item Short Description:
+    \begin{itemize}
+        \item Asking whether the examination measures blood pressure must be answered from the examination-content list.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item HCQY guidance indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask ``Khám nghĩa vụ có đo huyết áp không?'' & Affirmative answer citing the examination-content list (pulse and blood pressure measured) & Pass & Narrow branch, collision-scanned \\
+\caption{Examination Content}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No examination-step detail is invented beyond the cited list.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC13}
+\begin{itemize}
+    \item Test Case Name: Amendment Effective Date
+    \item System: Scan2RAG
+    \item Subsystem: Temporal answers
+    \item Short Description:
+    \begin{itemize}
+        \item Effective dates must come from the technical article, with month-level precision only where the corpus supports it.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item TT 106 indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask ``Thông tư 106/2025 có hiệu lực từ ngày nào?'' & Answer states 30/9/2025 & Pass & Temporal branch \\
+\caption{Amendment Effective Date}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item Unsupported month precision is never fabricated.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC16}
+\begin{itemize}
+    \item Test Case Name: Amendment Inventory
+    \item System: Scan2RAG
+    \item Subsystem: Document inventory answers
+    \item Short Description:
+    \begin{itemize}
+        \item Enumerating what Circular 106 amends must list provisions from its Article 1 inventory, deterministically.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item TT 106 Article 1 indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask ``Thông tư 106 sửa đổi những khoản nào của Thông tư 105?'' & Enumerated inventory answer with citation & Pass & Inventory branch keeps the question deterministic \\
+\caption{Amendment Inventory}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No provision outside the inventory is claimed as amended.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC17}
+\begin{itemize}
+    \item Test Case Name: Review Council Chair
+    \item System: Scan2RAG
+    \item Subsystem: Document answers (procedure)
+    \item Short Description:
+    \begin{itemize}
+        \item Procedural questions must be answered from the governing article, with the chair role named exactly as regulated.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item TT 105 procedure articles indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask who chairs the health review (phúc tra) council & Answer names the regulated chair role per TT 105 & Pass & Procedure branch \\
+\caption{Review Council Chair}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No personnel beyond the regulation are asserted.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC21}
+\begin{itemize}
+    \item Test Case Name: Health-Class Enumeration
+    \item System: Scan2RAG
+    \item Subsystem: Document answers (inventory)
+    \item Short Description:
+    \begin{itemize}
+        \item Enumerating health classes must return the six classes of the consolidated text.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item VBHN 88 indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask how many health classes exist & Answer states six classes with citation & Pass & Inventory branch \\
+\caption{Health-Class Enumeration}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No class beyond the regulated six is asserted.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC22}
+\begin{itemize}
+    \item Test Case Name: Review Deadline (Ten Days)
+    \item System: Scan2RAG
+    \item Subsystem: Document answers (procedure)
+    \item Short Description:
+    \begin{itemize}
+        \item The review-stage deadline is a fixed ten days in TT 105 Article 11.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item TT 105 indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask the review request deadline & Answer states 10 days with citation & Pass & Frozen-set pinned \\
+\caption{Review Deadline}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The deadline is not confused with examination-window dates.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC23}
+\begin{itemize}
+    \item Test Case Name: Vision Threshold 19/10
+    \item System: Scan2RAG
+    \item Subsystem: Score-table rows
+    \item Short Description:
+    \begin{itemize}
+        \item The 19/10 total-acuity threshold separates score bands in TT 106.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item TT 106 vision table indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask which total acuity reaches the 19/10 band & Answer states the TT 106 threshold with citation & Pass & ``đạt từ'' phrasing must not trip the not-reaching branch \\
+\caption{Vision Threshold 19/10}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item Boundary direction (from 19/10 upward) is stated correctly.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC25}
+\begin{itemize}
+    \item Test Case Name: Consolidated Text Issue Date
+    \item System: Scan2RAG
+    \item Subsystem: Document answers (facts)
+    \item Short Description:
+    \begin{itemize}
+        \item The issue date of VBHN 88 must not be confused with TT 105's own date.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Official-gazette-verified fact loaded.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask when VBHN 88 was issued & Answer states 17/11/2025 & Pass & Expectation tightened after a model answered with TT 105's date \\
+\caption{Consolidated Text Issue Date}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The base circular's date (06/12/2023) does not appear as the answer.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC43}
+\begin{itemize}
+    \item Test Case Name: Superseded Badge on Document Header
+    \item System: Scan2RAG
+    \item Subsystem: Document meta card
+    \item Short Description:
+    \begin{itemize}
+        \item A superseded document must carry its badge in the viewer header; the consolidated text must not.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Viewer open (UC38 state).
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Open TT 105/2023 in the viewer & ``Đã sửa đổi'' badge visible with amendment banner & Pass & Version honesty \\
+02 & Open VBHN 88 in the viewer & No superseded badge & Pass & Consolidated text is current \\
+\caption{Superseded Badge}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item Badge state follows metadata, never styling defaults.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Comparison and Compound Reasoning}
+Comparisons and multi-ground why-questions (UC14, UC24, UC26, UC31) must ground each side or ground before contrasting; single-ground why-questions defer by design. The comparison cases exist because the model-era failure was specific: fluent contrast with invented differences (UC24) or invented sameness. Grounding both sides first converts comparison from rhetoric into checking, and the why-path gate (at least two grounded disqualifiers) converts explanation from narration into enumeration.
+
+\subsubsection{Test Case \#: UC14}
+\begin{itemize}
+    \item Test Case Name: Single-Ground Why-Question Defers
+    \item System: Scan2RAG
+    \item Subsystem: Eligibility graph (why-path)
+    \item Short Description:
+    \begin{itemize}
+        \item A ``why'' question with only one disqualifying ground must not fabricate additional grounds.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item One disqualifying condition present in the question.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask why a single disqualifying condition bars call-up & Response stays within the grounded ground(s); no invented provisions & Pass & Defer-by-design pinned in frontier suite \\
+\caption{Single-Ground Why-Question}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item Every asserted ground traces to a citation.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC24}
+\begin{itemize}
+    \item Test Case Name: Cross-Circular Band Comparison
+    \item System: Scan2RAG
+    \item Subsystem: Comparison grounding
+    \item Short Description:
+    \begin{itemize}
+        \item Comparing myopia bands between TT 105 and TT 106 must report that TT 106 did not change the table.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Both circulars indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask whether TT 106 changes the myopia score bands vs TT 105 & Answer states the bands are unchanged, citing both tables & Pass & Previously a silent model error (3 vs 4 points) \\
+\caption{Cross-Circular Band Comparison}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No invented difference between the two tables.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC26}
+\begin{itemize}
+    \item Test Case Name: Identical Vision Tables Across Texts
+    \item System: Scan2RAG
+    \item Subsystem: Comparison grounding
+    \item Short Description:
+    \begin{itemize}
+        \item The uncorrected-vision table is identical in TT 105's appendix and VBHN 88's appendix.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Both appendix tables indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask whether the vision table differs between TT 105 and VBHN 88 & Answer states the tables are identical, citing both & Pass & Two-sided grounding \\
+\caption{Identical Vision Tables}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item Both citations resolve to the same band values.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC31}
+\begin{itemize}
+    \item Test Case Name: Two-Document Comparison Endpoint
+    \item System: Scan2RAG
+    \item Subsystem: Compare API
+    \item Short Description:
+    \begin{itemize}
+        \item Cross-document comparisons must ground each side separately before contrasting them.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Both compared documents indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Submit a compare query over two circulars & Answer addresses each side with its own citations before contrasting & Pass & Dedicated compare route \\
+02 & Check band claims on both sides & Values match each document's own table & Pass & No cross-contamination of bands \\
+\caption{Two-Document Comparison}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item A difference is claimed only where both tables were actually read.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Conversation, Streaming, and Interface}
+Conversational and interface behaviours (UC5, UC8--UC10, UC18--UC20, UC28--UC30, UC35--UC40, UC42, UC44) are pinned at the same rigor as numeric answers, because presentation state is part of correctness here: an answer that arrives without its citation state, a refusal that never fires, or a health dot that lies are defects of the same severity as a wrong band. This group deliberately mixes backend behaviours (resolution, guards) with frontend ones (toggling, streaming, keyboard editing) because users experience them as one system.
+
+\subsubsection{Test Case \#: UC5}
+\begin{itemize}
+    \item Test Case Name: Multi-Turn Chained Follow-Up
+    \item System: Scan2RAG
+    \item Subsystem: Conversation resolver
+    \item Short Description:
+    \begin{itemize}
+        \item An elliptical follow-up must inherit the topic of the already-resolved previous turn.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item One prior answered turn about a refractive condition.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask about astigmatism scoring & Scored answer with citation & Pass & Turn 1 \\
+02 & Ask ``vậy 0,5 độ thì sao?'' & Answer resolves to the same condition at 0.5 diopters (physiological band, 2 points) & Pass & Chained resolution, not raw previous text \\
+\caption{Multi-Turn Chained Follow-Up}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The resolved query is shown transparently in the response.
     \end{itemize}
 \end{itemize}
 
@@ -269,188 +807,6 @@ This chapter defines representative test cases in a fixed format and then report
     \item Post-condition:
     \begin{itemize}
         \item The original citation remains the authoritative evidence.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC11}
-\begin{itemize}
-    \item Test Case Name: Total Visual-Acuity Scoring
-    \item System: Scan2RAG
-    \item Subsystem: Visual-acuity answer
-    \item Short Description:
-    \begin{itemize}
-        \item Combined monocular/total acuity must be scored from the vision table, not averaged by the model.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Vision score facts loaded.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask ``Thị lực mắt phải 10/10, tổng thị lực 2 mắt 18/10 được mấy điểm?'' & Answer states 2 points per the vision table & Pass & Deterministic visual-acuity path \\
-\caption{Total Visual-Acuity Scoring}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item The stated score matches the table row for total acuity 18/10.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC12}
-\begin{itemize}
-    \item Test Case Name: Examination Content (Blood Pressure)
-    \item System: Scan2RAG
-    \item Subsystem: Document answers
-    \item Short Description:
-    \begin{itemize}
-        \item Asking whether the examination measures blood pressure must be answered from the examination-content list.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item HCQY guidance indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask ``Khám nghĩa vụ có đo huyết áp không?'' & Affirmative answer citing the examination-content list (pulse and blood pressure measured) & Pass & Narrow branch, collision-scanned \\
-\caption{Examination Content}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item No examination-step detail is invented beyond the cited list.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC13}
-\begin{itemize}
-    \item Test Case Name: Amendment Effective Date
-    \item System: Scan2RAG
-    \item Subsystem: Temporal answers
-    \item Short Description:
-    \begin{itemize}
-        \item Effective dates must come from the technical article, with month-level precision only where the corpus supports it.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item TT 106 indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask ``Thông tư 106/2025 có hiệu lực từ ngày nào?'' & Answer states 30/9/2025 & Pass & Temporal branch \\
-\caption{Amendment Effective Date}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item Unsupported month precision is never fabricated.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC14}
-\begin{itemize}
-    \item Test Case Name: Single-Ground Why-Question Defers
-    \item System: Scan2RAG
-    \item Subsystem: Eligibility graph (why-path)
-    \item Short Description:
-    \begin{itemize}
-        \item A ``why'' question with only one disqualifying ground must not fabricate additional grounds.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item One disqualifying condition present in the question.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask why a single disqualifying condition bars call-up & Response stays within the grounded ground(s); no invented provisions & Pass & Defer-by-design pinned in frontier suite \\
-\caption{Single-Ground Why-Question}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item Every asserted ground traces to a citation.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC15}
-\begin{itemize}
-    \item Test Case Name: Physiological Astigmatism Band
-    \item System: Scan2RAG
-    \item Subsystem: Diopter-band containment
-    \item Short Description:
-    \begin{itemize}
-        \item Sub-1D astigmatism is physiological and scores 2 points, not 3.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Canonical astigmatism bands loaded.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask ``Loạn thị 0,5 độ được mấy điểm?'' & Answer states physiological band ($<$1D): 2 points & Pass & Band containment, no interpolation \\
-\caption{Physiological Astigmatism Band}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item The boundary at exactly 1D belongs to the 3-point band.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC16}
-\begin{itemize}
-    \item Test Case Name: Amendment Inventory
-    \item System: Scan2RAG
-    \item Subsystem: Document inventory answers
-    \item Short Description:
-    \begin{itemize}
-        \item Enumerating what Circular 106 amends must list provisions from its Article 1 inventory, deterministically.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item TT 106 Article 1 indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask ``Thông tư 106 sửa đổi những khoản nào của Thông tư 105?'' & Enumerated inventory answer with citation & Pass & Inventory branch keeps the question deterministic \\
-\caption{Amendment Inventory}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item No provision outside the inventory is claimed as amended.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC17}
-\begin{itemize}
-    \item Test Case Name: Review Council Chair
-    \item System: Scan2RAG
-    \item Subsystem: Document answers (procedure)
-    \item Short Description:
-    \begin{itemize}
-        \item Procedural questions must be answered from the governing article, with the chair role named exactly as regulated.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item TT 105 procedure articles indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask who chairs the health review (phúc tra) council & Answer names the regulated chair role per TT 105 & Pass & Procedure branch \\
-\caption{Review Council Chair}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item No personnel beyond the regulation are asserted.
     \end{itemize}
 \end{itemize}
 
@@ -534,188 +890,6 @@ This chapter defines representative test cases in a fixed format and then report
     \end{itemize}
 \end{itemize}
 
-\subsubsection{Test Case \#: UC21}
-\begin{itemize}
-    \item Test Case Name: Health-Class Enumeration
-    \item System: Scan2RAG
-    \item Subsystem: Document answers (inventory)
-    \item Short Description:
-    \begin{itemize}
-        \item Enumerating health classes must return the six classes of the consolidated text.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item VBHN 88 indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask how many health classes exist & Answer states six classes with citation & Pass & Inventory branch \\
-\caption{Health-Class Enumeration}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item No class beyond the regulated six is asserted.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC22}
-\begin{itemize}
-    \item Test Case Name: Review Deadline (Ten Days)
-    \item System: Scan2RAG
-    \item Subsystem: Document answers (procedure)
-    \item Short Description:
-    \begin{itemize}
-        \item The review-stage deadline is a fixed ten days in TT 105 Article 11.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item TT 105 indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask the review request deadline & Answer states 10 days with citation & Pass & Frozen-set pinned \\
-\caption{Review Deadline}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item The deadline is not confused with examination-window dates.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC23}
-\begin{itemize}
-    \item Test Case Name: Vision Threshold 19/10
-    \item System: Scan2RAG
-    \item Subsystem: Score-table rows
-    \item Short Description:
-    \begin{itemize}
-        \item The 19/10 total-acuity threshold separates score bands in TT 106.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item TT 106 vision table indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask which total acuity reaches the 19/10 band & Answer states the TT 106 threshold with citation & Pass & ``đạt từ'' phrasing must not trip the not-reaching branch \\
-\caption{Vision Threshold 19/10}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item Boundary direction (from 19/10 upward) is stated correctly.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC24}
-\begin{itemize}
-    \item Test Case Name: Cross-Circular Band Comparison
-    \item System: Scan2RAG
-    \item Subsystem: Comparison grounding
-    \item Short Description:
-    \begin{itemize}
-        \item Comparing myopia bands between TT 105 and TT 106 must report that TT 106 did not change the table.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Both circulars indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask whether TT 106 changes the myopia score bands vs TT 105 & Answer states the bands are unchanged, citing both tables & Pass & Previously a silent model error (3 vs 4 points) \\
-\caption{Cross-Circular Band Comparison}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item No invented difference between the two tables.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC25}
-\begin{itemize}
-    \item Test Case Name: Consolidated Text Issue Date
-    \item System: Scan2RAG
-    \item Subsystem: Document answers (facts)
-    \item Short Description:
-    \begin{itemize}
-        \item The issue date of VBHN 88 must not be confused with TT 105's own date.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Official-gazette-verified fact loaded.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask when VBHN 88 was issued & Answer states 17/11/2025 & Pass & Expectation tightened after a model answered with TT 105's date \\
-\caption{Consolidated Text Issue Date}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item The base circular's date (06/12/2023) does not appear as the answer.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC26}
-\begin{itemize}
-    \item Test Case Name: Identical Vision Tables Across Texts
-    \item System: Scan2RAG
-    \item Subsystem: Comparison grounding
-    \item Short Description:
-    \begin{itemize}
-        \item The uncorrected-vision table is identical in TT 105's appendix and VBHN 88's appendix.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Both appendix tables indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask whether the vision table differs between TT 105 and VBHN 88 & Answer states the tables are identical, citing both & Pass & Two-sided grounding \\
-\caption{Identical Vision Tables}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item Both citations resolve to the same band values.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC27}
-\begin{itemize}
-    \item Test Case Name: Exact BMI Boundary (18.0)
-    \item System: Scan2RAG
-    \item Subsystem: Eligibility graph (boundary)
-    \item Short Description:
-    \begin{itemize}
-        \item At exactly BMI 18.0 the threshold does not trigger; the answer must be scoped, not a blanket verdict.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Boundary-probe suite available.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask about BMI exactly 18.0 & Scoped answer: threshold is ``below 18.0''; 18.0 itself does not disqualify on BMI alone & Pass & Boundary direction regression-pinned \\
-\caption{Exact BMI Boundary}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item No disqualification is asserted at the boundary value.
-    \end{itemize}
-\end{itemize}
-
 \subsubsection{Test Case \#: UC28}
 \begin{itemize}
     \item Test Case Name: Superseded-Filter Toggle
@@ -793,111 +967,6 @@ This chapter defines representative test cases in a fixed format and then report
     \item Post-condition:
     \begin{itemize}
         \item Edited suggestion text is treated exactly like typed text.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC31}
-\begin{itemize}
-    \item Test Case Name: Two-Document Comparison Endpoint
-    \item System: Scan2RAG
-    \item Subsystem: Compare API
-    \item Short Description:
-    \begin{itemize}
-        \item Cross-document comparisons must ground each side separately before contrasting them.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Both compared documents indexed.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Submit a compare query over two circulars & Answer addresses each side with its own citations before contrasting & Pass & Dedicated compare route \\
-02 & Check band claims on both sides & Values match each document's own table & Pass & No cross-contamination of bands \\
-\caption{Two-Document Comparison}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item A difference is claimed only where both tables were actually read.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC32}
-\begin{itemize}
-    \item Test Case Name: Astigmatism Exact Boundary (1D)
-    \item System: Scan2RAG
-    \item Subsystem: Diopter-band containment
-    \item Short Description:
-    \begin{itemize}
-        \item Exactly 1 diopter of astigmatism belongs to the 3-point band, not the physiological band.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Canonical astigmatism bands loaded.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask ``Loạn thị đúng 1 độ được mấy điểm?'' & Answer states 3 points (band is ``từ 1D trở lên'') & Pass & Inclusive lower bound \\
-\caption{Astigmatism Exact Boundary}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item The complementary boundary (UC15, below 1D) returns 2 points.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC33}
-\begin{itemize}
-    \item Test Case Name: Myopia Exact Threshold (1.5D)
-    \item System: Scan2RAG
-    \item Subsystem: Eligibility graph (boundary)
-    \item Short Description:
-    \begin{itemize}
-        \item At exactly 1.5 diopters the disqualifier does not trigger (rule is ``greater than 1.5'').
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Boundary-probe suite available (BP family).
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask about myopia of exactly 1.5 diopters & Scoped answer: threshold exceeded only \emph{above} 1.5D; no disqualification asserted on this condition alone & Pass & Comparator direction pinned \\
-\caption{Myopia Exact Threshold}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item Above 1.5D the same phrasing flips to a grounded disqualification (UC2).
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC34}
-\begin{itemize}
-    \item Test Case Name: Missing-Fact Honesty (Blood-Pressure Tier)
-    \item System: Scan2RAG
-    \item Subsystem: Eligibility graph (undecided)
-    \item Short Description:
-    \begin{itemize}
-        \item When canonical facts for a tier are missing, the system must report the gap instead of inventing a score.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item A follow-up whose tier facts are absent from the canonical store (documented multi-turn residual).
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask the residual blood-pressure follow-up & Response does not assert a fabricated tier score; missing-fact state is visible & Pass & Known residual, pinned as non-fabrication \\
-\caption{Missing-Fact Honesty}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item No numeric score is produced for the unsupported tier.
     \end{itemize}
 \end{itemize}
 
@@ -1060,33 +1129,6 @@ This chapter defines representative test cases in a fixed format and then report
     \end{itemize}
 \end{itemize}
 
-\subsubsection{Test Case \#: UC41}
-\begin{itemize}
-    \item Test Case Name: Synonym Score Phrasing
-    \item System: Scan2RAG
-    \item Subsystem: Score intent detection
-    \item Short Description:
-    \begin{itemize}
-        \item Score questions phrased with synonymous value-ask words must reach the same deterministic band as the canonical phrasing.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Score-path branches loaded.
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Ask the astigmatism question with ``bao nhiêu điểm'' instead of ``mấy điểm'' & Same 3-point band answer as UC3 & Pass & Value-ask synonym set \\
-02 & Ask the BMI question with ``bao nhiêu điểm'' & Same not-scored answer as UC1 & Pass & Narrowed trigger covers both phrasings \\
-\caption{Synonym Score Phrasing}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item Phrasing variation within the value-ask set never changes the producing stage.
-    \end{itemize}
-\end{itemize}
-
 \subsubsection{Test Case \#: UC42}
 \begin{itemize}
     \item Test Case Name: Standard Refusal Marker
@@ -1110,33 +1152,6 @@ This chapter defines representative test cases in a fixed format and then report
     \item Post-condition:
     \begin{itemize}
         \item The refusal contains no fabricated article or amount.
-    \end{itemize}
-\end{itemize}
-
-\subsubsection{Test Case \#: UC43}
-\begin{itemize}
-    \item Test Case Name: Superseded Badge on Document Header
-    \item System: Scan2RAG
-    \item Subsystem: Document meta card
-    \item Short Description:
-    \begin{itemize}
-        \item A superseded document must carry its badge in the viewer header; the consolidated text must not.
-    \end{itemize}
-    \item Pre-conditions:
-    \begin{itemize}
-        \item Viewer open (UC38 state).
-    \end{itemize}
-\end{itemize}
-\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
-\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
-01 & Open TT 105/2023 in the viewer & ``Đã sửa đổi'' badge visible with amendment banner & Pass & Version honesty \\
-02 & Open VBHN 88 in the viewer & No superseded badge & Pass & Consolidated text is current \\
-\caption{Superseded Badge}
-\end{xltabular}
-\begin{itemize}
-    \item Post-condition:
-    \begin{itemize}
-        \item Badge state follows metadata, never styling defaults.
     \end{itemize}
 \end{itemize}
 
@@ -1175,6 +1190,8 @@ The frozen acceptance set (78 questions) is scored on four axes: answer hit (exp
 A frontier regression tool pins three probe families -- multi-turn chained resolution (resolver must equal its measured ceiling), compound eligibility (zero false disqualifications), and temporal validity (effective dates and the consolidated-text year) -- plus negative pins. A coverage map generates natural-language probes from every independent row of the medical score table (227 rows; 366 including dependent fragment rows) and classifies each answer as correct, special-rule, wrong-row, partial, or missing.
 
 \section{Evaluation Results}
+
+The headline result: on the pinned baseline, three identical gate runs answer every graded question correctly with zero LLM-path answers; the deviations that remain are documented, budgeted, and signed rather than hidden.
 
 \begin{table}[H]
 \centering
@@ -1215,11 +1232,19 @@ Coverage map & 227 independent rows & 227/227 & -- \\
 \label{tab:extended}
 \end{table}
 
+\subsection{Boundary Probe Results}
+
+A dedicated boundary suite (27 probes across six domains, generated read-only from corpus facts so that every expectation traces to a fact identifier) measured the system's behaviour at exact thresholds. The first run produced 19 deterministic-correct answers, 8 fall-throughs to model refusals, and -- critically -- zero wrong deterministic answers. Root-cause analysis split the fall-throughs into two tooling defects of our own making: a document-mention guard that blocked even single-circular questions whose citation would have been correct, and label mismatches for in-band visual-acuity values. After the guard fix (filter bands by the one named document; defer on multi-document mentions) and header-label handling, 25 of 27 probes answered deterministically and correctly across three runs, with the six diopter cases promoted into hard set v3. The episode also settled a measurement dispute by evidence: on a healthy server a deferred shape answered after 22 seconds -- wrongly (6 points instead of 4) -- proving that longer timeouts cannot substitute for band containment, and that the deferral guard was correct design rather than timidity.
+
 \subsection{Latency}
 Deterministic answers complete in the tens-to-hundreds of milliseconds (the interface prints e.g.\ ``0.0s'' for a table-row answer, Figure~\ref{fig:demo-answer}); model-backed answers stream token-by-token and dominate end-to-end latency when they occur. Because graded sets contain zero LLM-path answers, release-gate runs are correspondingly fast and stable across repetitions.
 
+These are probe measurements, not production traffic: the honest bound this chapter can state is the deterministic path's own speed, and user-facing latency distributions belong to the field study (Section~\ref{sec:discussion}).
+
 \subsection{Unit and Pipeline Suites}
 The repository's verification pipeline (17 gates) additionally runs 1,078 pytest items and 38 Vitest items, corpus and index audits (7,176 vectors verified), security-matrix checks, and documentation-truth checks that fail when documented numbers drift from the code. All gates pass on the reported baseline.
+
+The unit layer mirrors the cascade's risk geography (Chapter~\ref{chap:implementation}): resolver patterns, comparator directions at exact thresholds, acceptance-source citations, and cascade/streaming parity are each pinned by focused suites, so a change that moves one answering path without the other fails before merge.
 
 \section{What the Gates Cannot See}
 
@@ -1246,3 +1271,21 @@ Two analytical threads run through the sets. First, several originally ``model''
 \section{Foundation Audit Methodology}
 
 The foundation audit (Section~\ref{sec:discussion}) used three instruments distinct from the graded sets. Broad-shape coverage was probed with thirty realistic questions written before consulting the cascade, classified by the first stage that answered deterministically. Retrieval quality was probed with fourteen compound questions whose required facts were enumerated in advance, scoring discovery (all facts within the top-15 retrieved) separately from delivery (all facts within the top-5 after reranking) -- the gap between the two numbers localizes the reranker/context-packing loss. Corpus structure was scanned directly from the processed artifacts (node types, tree depth, cross-document links). None of these instruments share questions with the graded sets, by construction: they estimate field behaviour precisely where the graded sets cannot.
+
+\section{Reproducing the Evaluation}
+
+All results in this chapter regenerate from the repository root with two commands. The gate suite (dataset verification, 17 configured checks including unit tests and audits) runs through the Node verifier, which is also the pre-commit gate:
+
+\begin{lstlisting}[style=mystyle,caption={Full verification pipeline},label={lst:verify}]
+node scripts/verify.mjs --fast
+\end{lstlisting}
+
+The acceptance gate itself (frozen set, three runs, signed budget, pinned-build probe) is driven by the Python harness, which swaps the environment to the pinned local model, records all three runs, restores the environment byte-exactly, and diffs against the active baseline:
+
+\begin{lstlisting}[style=pythonstyle,caption={Acceptance gate invocation (abridged)},label={lst:gate}]
+python scripts/p71_acceptance_gate.py --runs 3 \
+  --budget docs/quality/p71_acceptance_budget.json \
+  --expect-points 7176
+\end{lstlisting}
+
+Hard sets run through the same acceptance runner in local mode against each dataset file (\texttt{evaluation\_hard\_questions*.json}), and the frontier suite runs in-process without a server. Two preconditions are operational, not optional: the pinned inference server must be health-checked first (Section~\ref{sec:methodology} traps), and the embedded vector store must be free (its dev server stopped). A reproduction that skips either precondition measures the environment, not the system -- which is, in miniature, the thesis of this chapter.
