@@ -26,11 +26,11 @@
   - `thin-scroll-area.tsx`: Radix ScrollArea wrapper with a 6px thumb, transparent track and no arrow buttons.
 
 - **`src/components/chat/` (Conversational UI):**
-  - `chat-container.tsx`: Main chat scroll area and input footer.
-  - `chat-message.tsx`: Markdown rendered bubble with avatar and model router badge.
-  - `chat-input.tsx`: Auto-resizing textarea, `suggestion-strip.tsx` (thin horizontal scroller) and filter switch.
-  - `citation-list.tsx` & `citation-card.tsx`: Grounded citations with Amber Warning Badge for superseded laws.
-  - `model-badge.tsx`: Visual tag distinguishing Local Qwen2.5 vs cloud. Cloud label is derived from the SSE `provider` string (`groq_cloud`→Groq, `openrouter_cloud`→OpenRouter, `gemini_cloud`→Gemini, `deterministic_offline`→Offline) — not hardcoded.
+  - `chat-container.tsx`: Main chat scroll area and input footer. Empty state is a left-aligned document-style opening block (serif heading, example questions as a quiet hairline list, digitized-corpus line) — see DESIGN.md.
+  - `chat-message.tsx`: Document-style Q&A turn (quiet "Câu hỏi"/"Đáp án" labels, hairline turn separators, no avatar/bubble). Provenance meta sits on the answer label row.
+  - `chat-input.tsx`: Auto-resizing textarea, `suggestion-strip.tsx` (thin horizontal scroller) and filter switch (label swap + `aria-pressed`, no ON/OFF badge).
+  - `citation-list.tsx` & `citation-card.tsx`: Grounded citations as margin notes (1px left margin rule; seal-coloured when selected). Amber warning stays for superseded laws; snippet renders in the serif document voice.
+  - `model-badge.tsx`: Quiet mono provenance line derived from the SSE `provider` string (`deterministic_offline`/guards→`tất định`, local→`máy bạn · <model>`, cloud→`<Groq|OpenRouter|Gemini|Cloud> · <model>`) + optional latency on the same line (`tất định · 1,2s`) — never hardcoded.
   - `stream-indicator.tsx`: Live SSE status; maps `cloud_failed` / `local_fallback` / `offline` stages from the router to plain Vietnamese labels.
 
 - **`src/components/pdf/` (Document Preview):**
@@ -49,9 +49,10 @@
   - `page-preview-card.tsx`: Original PDF page iframe for visual eye-balling.
 
 ## 3. UI Conventions & Design System
-- **Style Standard**: Strictly adheres to `impeccable` and `unslop` principles.
-- **Palette**: Quiet Chrome enterprise palette (Slate/Zinc neutral base, Primary: Deep Royal Blue `hsl(221, 83%, 40%)`, Accent: Emerald `hsl(142, 71%, 45%)`, Warning: Amber `hsl(38, 92%, 50%)`).
-- **Forbidden Patterns**: No purple/neon gradients, no glowing borders, no unnecessary pulsing badges, no excessive title emojis.
+- **Style Standard**: Strictly adheres to `impeccable` and `unslop` principles. Visual decisions live in `DESIGN.md` (repo root) — this section is a summary, not a second source of truth.
+- **Palette (unslop pass 123026_01)**: warm paper + ink ramp tinted toward the Vietnamese official-document world. Light: background `#faf8f5`, foreground `#25211d`, muted-fg `#696159` (5.73:1), border `#e0dcd6`; primary actions are ink (`#2e2924`), glow-free. One seal accent (`--seal` `#b1402f`, 5.44:1) reserved for the citation margin rule, active citation, links and focus rings. Semantic amber kept only for superseded-law warnings. Dark theme mirrors the ramp in warm graphite (seal `#da654e`); contrast verified numerically (see DESIGN.md).
+- **Typography**: UI in system sans stack; document voice (brand wordmark, empty-state heading, citation snippets) in self-hosted EB Garamond variable font (`frontend/public/fonts/`, Vietnamese + latin subsets, Georgia fallback). Minimum text size 11px; figures/meta use mono + `tabular-nums`.
+- **Forbidden Patterns**: No purple/neon gradients, no glowing borders, no unnecessary pulsing badges, no excessive title emojis — and no chat-template defaults (avatar+bubble turns, centered greeting hero, English chrome copy, pill-shaped everything).
 - **Responsiveness**: Dual-Pane split on desktop (`>= 1024px`), collapsible full-width pane on mobile/tablet.
 
 ## 4. State & Data Patterns

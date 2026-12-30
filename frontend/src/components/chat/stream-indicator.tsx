@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, Zap } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 interface StreamIndicatorProps {
   isStreaming: boolean;
@@ -16,24 +16,21 @@ export const StreamIndicator: React.FC<StreamIndicatorProps> = ({
 
   const stageLabel =
     streamStatus === 'cloud_failed'
-      ? 'Cloud không phản hồi · Đang chuyển sang model local'
+      ? 'Máy chủ ngoài không phản hồi · Đang chuyển sang model trên máy bạn'
       : streamStatus === 'local_fallback'
-      ? 'Đang dùng model local (LM Studio)'
+      ? 'Đang dùng model trên máy bạn (LM Studio)'
       : streamStatus === 'offline'
       ? 'Không có model khả dụng · Xem trích dẫn bên dưới'
       : null;
 
   return (
-    <div className="flex items-center space-x-2 text-xs text-muted-foreground py-1 px-3 bg-muted/40 rounded-md border border-border/50">
-      <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+    <div className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/30 px-3 py-1 text-xs text-muted-foreground">
+      <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
       <span>
         {stageLabel ??
           (citationCount > 0 || streamStatus === 'generating'
             ? `Đã tìm thấy ${citationCount} căn cứ pháp lý · Đang sinh câu trả lời...`
-            : 'Đang tra cứu cơ sở dữ liệu pháp luật (Vector + BM25)...')}
-      </span>
-      <span className="flex items-center text-[10px] text-primary/80 font-mono ml-auto">
-        <Zap className="h-3 w-3 mr-0.5" /> SSE Stream
+            : 'Đang tra cứu trong văn bản đã số hóa...')}
       </span>
     </div>
   );

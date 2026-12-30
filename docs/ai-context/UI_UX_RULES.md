@@ -10,6 +10,8 @@
 
 - **Read-only comparison panel (P68):** a secondary evidence layer (e.g. clean OCR transcription) is shown as a *reference beside* the primary citation, never as a replacement. Rules: (1) the panel is opt-in via an explicit toggle, off by default; (2) it is labelled with its provenance and scope ("chỉ để đối chiếu, không thay trích dẫn gốc"); (3) it must not block or replace the primary viewer — the PDF stays visible; (4) raw markup is rendered as plain text with tags stripped, never injected as HTML.
 - **Quiet disclosure chrome:** secondary panels use `border-b bg-muted/20`, `text-xs` typography and `max-h-* overflow-y-auto` scrolling — no gradients, glow, pulsing or large headings competing with the main document.
+- **Margin-rule citations (signature, 123026_01):** a citation is a margin note of a printed document — 1px left rule (border colour, seal `--seal` when selected), document name + page as quiet text, snippet in the serif document voice, meta in mono. No card box around it (never nest cards inside a chat turn), no glow on selection — stronger rule + surface step only. Visual tokens and rationale live in `DESIGN.md` (repo root).
+- **Document-style turns:** Q&A reads as a reference document — quiet "Câu hỏi"/"Đáp án" labels, hairline separators between turns, provenance as one muted mono line (`tất định · 1,2s`). No avatar tiles, no bubbles, no greeting copy; hierarchy from size/weight/colour, minimum text 11px.
 
 ## Anti-patterns (forbidden)
 

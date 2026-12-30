@@ -1,30 +1,51 @@
-# DESIGN — Scan2RAG (fill in per project)
+# DESIGN — Scan2RAG
 
 > Durable visual decisions, documented from the built UI (not a wishlist). Details go in
 > `docs/ai-context/UI_UX_RULES.md` and `FRONTEND_MAP.md`; this file holds the decisions.
+> Last revised: unslop pass 123026_01 (2026-12-30), owner-approved direction.
 
 ## Visual world
-<!-- One sentence naming the world and its intent, e.g. "a quiet night-reading desk —
-     warm graphite canvas, parchment-tinted reading surface, one amber accent".
-     Do NOT copy an example palette as your own: choose values that fit this product. -->
+A state document reading room — warm paper, ink, and a seal-stamp red. The chrome stays quiet
+(neutrals + ink) and the richness lives in the product itself: the evidence snippet and the PDF
+page it points to. Character: chuẩn mực, hồ sơ, tĩnh lặng.
 
-## Tokens (source: src/index.css or equivalent)
-- `--background:` · `--surface:` · `--foreground:` · `--accent:` · `--border:`
-<!-- Record the actual hex values from your CSS here, plus radius and spacing rhythm. -->
+## Tokens (source: frontend/src/index.css)
+Light (warm paper):
+- `--background: #faf8f5` · `--card: #fbfaf8` · `--muted: #eeebe7` · `--border: #e0dcd6`
+- `--foreground: #25211d` (15.08:1 on background) · `--muted-foreground: #696159` (5.73:1)
+- `--primary: #2e2924` ink actions with `--primary-foreground: #faf8f4` (13.57:1) — buttons carry no hue
+- `--seal: #b1402f` (5.44:1) — ONE accent, reserved: citation margin rule, active citation, links, focus rings
+- Semantic: warning amber only for superseded-law notices; `--destructive: #853239` (7.88:1), distinct from seal
+
+Dark (warm graphite mirror):
+- `--background: #1c1a17` · `--card: #23211f` · `--foreground: #efebe7` (14.64:1)
+- `--muted-foreground: #aca49a` (7.05:1) · `--primary: #f0ece6` off-white button with dark ink (13.94:1)
+- `--seal: #da654e` (4.92:1) · `--destructive: #d87981` with dark-maroon ink `#321518` (5.55:1 on the button, 4.99:1 on the banner tint)
+
+Radius: nested by size — controls 8px, cards/panels 12px; `rounded-full` only for the status dot.
+All text ≥11px; figures and meta in mono with `tabular-nums`. Hairline borders at token opacity,
+no shadows except the neutral `shadow-sm` on genuine raised elements.
 
 ## Typography
-<!-- UI face, body/reading face, numerals; size/line-height controls if any. -->
+- UI sans: system stack (`ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial`) — full Vietnamese diacritic support, offline-safe, zero webfont for chrome.
+- Document voice (serif): self-hosted **EB Garamond** variable font (`frontend/public/fonts/eb-garamond-vietnamese-var.woff2` + latin subset, `@font-face` in `index.css` with the Google Fonts unicode-ranges), fallback Georgia → Times New Roman. Used for the brand wordmark, the empty-state heading and citation snippets — the printed-text voice of Vietnamese legal documents.
+- Hierarchy from size and colour, not weight: 400/500, 600 rare. No italic (except none — snippets are plain serif).
 
 ## Component language
-<!-- Component system in use (see the shadcn/ui family convention), one component per
-     file, and any forwardRef/asChild rules you learned the hard way. -->
+shadcn/ui family (Radix + Tailwind v3.4.19), one component per file, copied into the repo —
+see `docs/ai-context/UI_UX_RULES.md` §Component Library and `FRONTEND_MAP.md` §2 for the actual set.
 
 ## Surface patterns
-<!-- Login / main list / detail / reader — or whatever surfaces this product has. -->
+- **Chat (Operate):** document-style Q&A — quiet "Câu hỏi"/"Đáp án" labels, hairline turn separators, provenance meta as one muted mono line (`tất định · 1,2s`). No avatar tiles, no bubbles. Empty state: left-aligned serif heading + example questions as a quiet hairline list (not suggestion pills) + a muted digitized-corpus line.
+- **Evidence (the signature):** each citation is a margin note of a printed document — a 1px left rule (border colour normally, seal colour when selected) with snippet, document name, page and relevance as quiet text. Clicking a citation jumps the PDF and opens the VL comparison panel (behavior unchanged since step 8).
+- **PDF / OCR panels (Operate):** inherit the token ramp automatically; quiet disclosure chrome per UI_UX_RULES (opt-in comparison panel, labelled provenance, PDF never hidden).
 
 ## Motion & accessibility
-<!-- Transition vocabulary, reduced-motion handling, focus and contrast rules. -->
+- Motion only explains state: streaming spinner, hover colour steps, footer `focus-within` ring. No looping glow/pulse on static elements, no `transition-all`, no entrance choreography.
+- Contrast is measured, not eyeballed: every text role ≥4.5:1 on its surface in both themes (script-verified during 123026_01; dark destructive was brightened to pass).
+- Browser surfaces themed from the palette: `::selection` (seal tint), caret colour, `:focus-visible` outline in the ring colour.
 
 ## Anti-patterns (from KNOWN_TRAPS)
-<!-- Mechanics you refuse to repeat: e.g. keyframe transform on positioned overlays,
-     outline that spills outside an input, fixed buttons covering navigation. -->
+- No chat-template defaults: avatar+bubble turns, centered greeting hero ("Xin chào…"), English chrome copy on a Vietnamese product, pill-shaped everything, icon+heading+text card rows.
+- No secondary evidence layer replacing or hiding the primary source (UI_UX_RULES §Anti-patterns) — the comparison panel stays opt-in, labelled, beside the PDF.
+- Known pre-existing quirk (not from 123026_01): the `.dark` token block is stripped by the production CSS minifier (Lightning CSS) because no theme toggle exists — verified identical on the pre-pass build. Harmless today (app ships light); fix only if a dark toggle is ever added, by forcing the layer to survive minification.

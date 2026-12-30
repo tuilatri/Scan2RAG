@@ -1,7 +1,6 @@
 import React from 'react';
 import { Citation } from '@/types/chat';
 import { CitationCard } from './citation-card';
-import { BookOpen } from 'lucide-react';
 
 interface CitationListProps {
   citations: Citation[];
@@ -17,12 +16,11 @@ export const CitationList: React.FC<CitationListProps> = ({
   if (!citations || citations.length === 0) return null;
 
   return (
-    <div className="mt-3 space-y-2 border-t pt-3">
-      <div className="flex items-center space-x-1.5 text-xs font-medium text-foreground/90">
-        <BookOpen className="h-3.5 w-3.5 text-primary" />
-        <span>Bằng chứng cho đáp án này ({citations.length}):</span>
-      </div>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <div className="mt-3 border-t border-border/60 pt-3">
+      <p className="text-xs text-muted-foreground">
+        Bằng chứng cho đáp án này ({citations.length}):
+      </p>
+      <div className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
         {citations.map((citation, idx) => (
           <CitationCard
             key={citation.id || `cit_${idx}`}
