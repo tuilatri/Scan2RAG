@@ -19,7 +19,7 @@ export const SuggestionStrip: React.FC<SuggestionStripProps> = ({ queries, onPic
               key={sample}
               type="button"
               onClick={() => onPick(sample)}
-              className="rounded-lg border border-border/60 bg-muted/40 px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-muted hover:border-primary/40"
+              className="rounded-md border border-border/60 bg-muted/40 px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-muted hover:border-ring/40"
             >
               {sample}
             </button>

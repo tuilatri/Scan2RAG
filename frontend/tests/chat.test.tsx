@@ -15,20 +15,23 @@ describe('Chat Components Unit Tests', () => {
 
   it('renders ModelBadge with Local Qwen2.5 correctly', () => {
     render(<ModelBadge provider="lm_studio_local" model="qwen2.5-1.5b" />);
-    expect(screen.getByText(/Local: qwen2.5-1.5b/i)).toBeInTheDocument();
-    expect(screen.getByText('Private')).toBeInTheDocument();
+    // Unslop pass 123026_01: quiet mono meta line replaces the icon + "Private"
+    // pill. Provenance is still stated, in the product's own language.
+    expect(screen.getByText(/máy bạn · qwen2\.5-1\.5b/i)).toBeInTheDocument();
+    expect(screen.queryByText('Private')).not.toBeInTheDocument();
   });
 
   it('renders ModelBadge with Cloud Groq correctly', () => {
     render(<ModelBadge provider="groq_cloud" model="llama-3.3-70b-versatile" />);
-    expect(screen.getByText(/Cloud: llama-3.3-70b-versatile/i)).toBeInTheDocument();
-    expect(screen.getByText('Groq')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Groq · llama-3\.3-70b-versatile/i)
+    ).toBeInTheDocument();
   });
 
   it('renders StreamIndicator when streaming', () => {
     render(<StreamIndicator isStreaming={true} citationCount={3} />);
     expect(screen.getByText(/Đã tìm thấy 3 căn cứ pháp lý/i)).toBeInTheDocument();
-    expect(screen.getByText(/SSE Stream/i)).toBeInTheDocument();
+    // "SSE Stream" debug meta removed (unslop pass): users read stages, not plumbing.
   });
 
   it('renders CitationCard and fires onSelect callback on click', () => {
@@ -328,6 +331,6 @@ describe('useChatStream Hook Tests', () => {
     render(
       <StreamIndicator isStreaming={true} citationCount={5} streamStatus="local_fallback" />
     );
-    expect(screen.getByText(/Đang dùng model local/i)).toBeInTheDocument();
+    expect(screen.getByText(/Đang dùng model trên máy bạn/i)).toBeInTheDocument();
   });
 });

@@ -7,7 +7,23 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        // UI sans: system stack (full Vietnamese diacritic support, offline-safe)
+        sans: [
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif",
+        ],
+        // Display voice: printed-document serif (self-hosted EB Garamond VF)
+        serif: ["EB Garamond", "Georgia", "Times New Roman", "serif"],
+      },
       colors: {
+        seal: "hsl(var(--seal))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

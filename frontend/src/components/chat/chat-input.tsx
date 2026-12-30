@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Square, CornerDownLeft, Filter } from 'lucide-react';
+import { Square, CornerDownLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { SuggestionStrip } from './suggestion-strip';
 
 interface ChatInputProps {
@@ -70,40 +69,30 @@ export const ChatInput: React.FC<ChatInputProps> = ({
       {/* Main Form Box */}
       <form
         onSubmit={handleSubmit}
-        className="relative rounded-xl border bg-background shadow-sm focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-colors"
+        className="relative rounded-lg border bg-background transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25"
       >
         <textarea
           ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Nhập câu hỏi pháp lý hoặc tiêu chuẩn sức khỏe quân sự (Enter để gửi)..."
+          placeholder="Nhập câu hỏi (Enter để gửi)"
           rows={1}
           disabled={isStreaming}
           className="w-full resize-none border-0 bg-transparent px-4 py-3 text-sm focus:outline-none placeholder:text-muted-foreground/70 disabled:opacity-50"
         />
 
-        <div className="flex items-center justify-between border-t px-3 py-2 bg-muted/20 rounded-b-xl">
-          {/* Options toggle */}
-          <div className="flex items-center space-x-2">
-            <button
-              type="button"
-              aria-pressed={filterSuperseded}
-              onClick={() => setFilterSuperseded((prev) => !prev)}
-              className="inline-flex items-center space-x-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-            >
-              <Filter className="h-3 w-3" />
-              <span className="text-[11px]">
-                {filterSuperseded ? 'Ưu tiên VBHN 88 (mới nhất)' : 'Tìm cả văn bản cũ'}
-              </span>
-              <Badge
-                variant={filterSuperseded ? 'default' : 'secondary'}
-                className="h-3.5 px-1 text-[9px] font-mono"
-              >
-                {filterSuperseded ? 'ON' : 'OFF'}
-              </Badge>
-            </button>
-          </div>
+        <div className="flex items-center justify-between rounded-b-lg border-t bg-muted/20 px-3 py-2">
+          {/* Options toggle — the label swap carries the state; aria-pressed
+              for assistive tech. No ON/OFF mini-badge. */}
+          <button
+            type="button"
+            aria-pressed={filterSuperseded}
+            onClick={() => setFilterSuperseded((prev) => !prev)}
+            className="text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
+          >
+            {filterSuperseded ? 'Ưu tiên VBHN 88 (mới nhất)' : 'Tìm cả văn bản cũ'}
+          </button>
 
           {/* Action button */}
           <div>
@@ -115,7 +104,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 onClick={onStopStreaming}
                 className="h-8 px-3 text-xs"
               >
-                <Square className="h-3.5 w-3.5 mr-1 fill-current" /> Dừng sinh
+                <Square className="h-3 w-3 mr-1 fill-current" /> Dừng
               </Button>
             ) : (
               <Button
@@ -124,7 +113,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 disabled={!input.trim()}
                 className="h-8 px-3 text-xs"
               >
-                <span>Gửi câu hỏi</span>
+                <span>Gửi</span>
                 <CornerDownLeft className="h-3 w-3 ml-1 opacity-70" />
               </Button>
             )}

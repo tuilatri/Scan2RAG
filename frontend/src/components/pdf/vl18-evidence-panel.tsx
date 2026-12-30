@@ -1,17 +1,7 @@
 import React from 'react';
 import { BookOpen } from 'lucide-react';
 import { useVl18Evidence } from '@/hooks/use-vl18-evidence';
-
-export function formatEvidenceText(input: string): string {
-  return input
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/ *\n */g, '\n')
-    .replace(/[ \t]+/g, ' ')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
+import { formatEvidenceText } from './format-evidence-text';
 
 interface Vl18EvidencePanelProps {
   documentId: string;
@@ -36,7 +26,7 @@ export const Vl18EvidencePanel: React.FC<Vl18EvidencePanelProps> = ({ documentId
       ) : error ? (
         <p className="mt-2 text-xs text-muted-foreground">Không có bản đối chiếu cho trang này.</p>
       ) : (
-        <p className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-foreground/90">
+        <p className="scroll-slim mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-foreground/90">
           {text || 'Không có nội dung.'}
         </p>
       )}

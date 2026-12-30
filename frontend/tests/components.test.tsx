@@ -6,7 +6,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Navbar } from '@/components/layout/navbar';
 import { TableCellEditor } from '@/components/ocr/table-cell-editor';
 import { TableEditorPanel } from '@/components/ocr/table-editor-panel';
-import { ModelBadge, getProviderKind } from '@/components/chat/model-badge';
+import { ModelBadge } from '@/components/chat/model-badge';
+import { getProviderKind } from '@/components/chat/provider-meta';
 
 describe('ModelBadge provider labelling (P59)', () => {
   it('classifies deterministic providers as rule-based, never cloud', () => {
@@ -19,8 +20,9 @@ describe('ModelBadge provider labelling (P59)', () => {
 
   it('renders Offline label for rule-based answers', () => {
     render(<ModelBadge provider="deterministic_offline" model="rule-based" />);
-    expect(screen.getByText('Offline: Rule-based')).toBeInTheDocument();
-    expect(screen.queryByText(/Cloud:/)).not.toBeInTheDocument();
+    // Unslop pass 123026_01: "tất định" replaces "Offline: Rule-based".
+    expect(screen.getByText('tất định')).toBeInTheDocument();
+    expect(screen.queryByText(/Cloud/)).not.toBeInTheDocument();
   });
 });
 
@@ -59,7 +61,10 @@ describe('Layout Components', () => {
   it('renders Navbar with title, version and backend status', () => {
     render(<Navbar backendStatus="connected" />);
     expect(screen.getByText('Scan2RAG')).toBeInTheDocument();
-    expect(screen.getByText(/Trợ lý Tra cứu Văn bản Pháp luật/i)).toBeInTheDocument();
+    // Unslop pass 123026_01: tagline drops the "Trợ lý" AI framing.
+    expect(
+      screen.getByText(/Tra cứu văn bản pháp luật & tiêu chuẩn sức khỏe nghĩa vụ quân sự/i)
+    ).toBeInTheDocument();
     expect(screen.getByText(/v\d+\.\d+\.\d+/)).toBeInTheDocument();
     expect(screen.getByText('Hệ thống chạy')).toBeInTheDocument();
     expect(screen.queryByText('Đối soát OCR (HITL)')).not.toBeInTheDocument();

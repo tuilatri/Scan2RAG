@@ -136,6 +136,29 @@ def test_deterministic_document_answers():
     assert "Hướng dẫn Cục quân y" in second[0]
 
 
+def test_bmi_value_question_answers_not_scored():
+    """Step 17: the bare value question 'BMI mấy điểm' now gets the grounded
+    'không được chấm điểm' answer (HD Cục Quân y p4: BMI is a separate
+    criterion, never scored) instead of falling through to the LLM."""
+    result = GroundedQAService._deterministic_document_answer(
+        "BMI 25 được tính mấy điểm?"
+    )
+    assert result is not None
+    assert "không được chấm điểm" in result[0]
+
+
+def test_bmi_narrowed_fix_does_not_touch_ac21():
+    """Negative pin: AC-21 ('BMI nhỏ hơn 18,0 bị loại hay được chấm điểm?')
+    uses 'chấm điểm', not a value-ask word, so the narrowed BMI branch must
+    NOT fire on it - its route stays owned by the eligibility path. This is
+    the collision the narrowed (value-ask-only) fix was designed to avoid."""
+    result = GroundedQAService._deterministic_document_answer(
+        "Chỉ số BMI nhỏ hơn 18,0 bị loại hay được chấm điểm?"
+    )
+    if result is not None:
+        assert "không được chấm điểm trong bảng phân loại" not in result[0]
+
+
 def test_augment_keeps_canonical_decision_evidence():
     qa = _service()
     qa.hybrid_searcher.search.return_value = [{"id": "extra"}]
