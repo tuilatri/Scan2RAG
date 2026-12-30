@@ -68,6 +68,164 @@ TT 88 sub-batches 1--11 & 280 & kept (2 rollbacks en route) \\
 \label{tab:repairbatches}
 \end{table}
 
+\section{Acceptance Baseline Index}
+
+The gate diffs every run against the active baseline named in `docs/quality/acceptance\_baselines/index.json` (currently \texttt{b13146\_step15slice3\_acceptance1.json}); superseded baselines remain as archived history, each with its ruling artifact. Promotions required a ruling whenever the signed budget (changed $\le$2, citation delta $\le$2) was exceeded with all protected metrics green -- the recurring pattern that produced the absorb-policy proposal recorded in the project history.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Baseline} & \textbf{Operating point it froze} \\
+\midrule
+\texttt{p68\_acceptance1} & Predecessor pinned backend (archived) \\
+\texttt{b13146\_acceptance1} & Re-baseline onto llama.cpp b13146 after the original binary was lost \\
+\texttt{b13146\_tt106patched} / \texttt{\_tt88patched} / \texttt{\_tt105patched} & Successive corpus-patch campaigns \\
+\texttt{b13146\_post\_diopter\_rule} & Diopter-band containment rule added \\
+\texttt{b13146\_rule\_citation} & Eligibility answers state their grounds \\
+\texttt{b13146\_citation\_guard} & Prompt citation guard line (bounded 10$>$2, ruled) \\
+\texttt{b13146\_status\_whitelist} & Status whitelist + inventory branch \\
+\texttt{b13146\_step2a} / \texttt{\_step2\_facts} / \texttt{\_step3\_comparisons} & Deferral reorder; finite facts; comparisons leave LLM \\
+\texttt{b13146\_boundary\_fixes} & Boundary parser + AC-21 correction (bounded 5$>$2, ruled) \\
+\texttt{b13146\_ac39\_deterministic} & AC-39 answer becomes deterministic (provider change, ruled) \\
+\texttt{b13146\_2b\_astigmatism} & Canonical astigmatism facts merged (AC-53 re-ruled) \\
+\texttt{b13146\_post\_x2tt106} / \texttt{\_post\_x2tt105} & Sentence-repair expansions (budget ruled) \\
+\texttt{b13146\_tt88sub8..sub11} & TT88 sub-batches kept under deterministic point \\
+\texttt{b13146\_step15slice3} & Temporal fixes incl.\ TT~106 year correction (\textbf{active}) \\
+\bottomrule
+\end{tabular}
+\caption{Acceptance baseline lineage (grouped; 22 files total incl.\ index). Every promotion beyond budget carries a ruling artifact under \texttt{docs/quality/}.}
+\label{tab:baselines}
+\end{table}
+
+\section{Development Logbook}\label{sec:logbook}
+
+\begin{tabularx}{\textwidth}{|c|L|L|}
+\hline
+\textbf{Date} & \textbf{Step} & \textbf{Outcome (verified)} \\
+\hline
+2026-12-23 & P46 BMI bare-value parse & Semantic suite 29/29; AC-61/62 expectations corrected by ruling \\
+2026-12-24 & Status whitelist; boundary fixes; procedural facts & AC-21 fixed wrong$\rightarrow$right; v2 hard set completed \\
+2026-12-26 & Retrieval stability experiments; AC-39 deterministic; nine-fact conversion; comparison conversion & Frozen-IDF rejected on real pipeline; LLM-path on frozen set $\rightarrow$ 0 \\
+2026-12-26 & Boundary probes (27) + coverage maps (366 rows) & Guard widened for single-document mentions; wrong-row defects fixed, coverage 100\% \\
+2026-12-27 & Multi-turn baseline + resolver; evidence-first UI & Follow-ups 11.1\% $\rightarrow$ resolved ceiling; snippet citations shipped \\
+2026-12-27 & Defer conversions; retrieval-hardening review & Last defers converted with pins; hardening declined on evidence (no need measured) \\
+2026-12-27 & TT88 sub-batches 8--11 & X2-TT88 completed 280/280; total repaired 2,641 nodes \\
+2026-12-28 & Frontier slices 1--3 & Resolver 62.5\% $\rightarrow$ 87.5\% ceiling; live ``106/2024'' year bug found and fixed \\
+2026-12-28 & Frontier gate formalized; foundation audit & Gate \#17 added; leaks measured (40\% / 92.9$\rightarrow$71.4\% / 88\% flat); BMI gap closed AC-21-safely \\
+2026-12-30 & UI unslop, scrollbar system, exact-fit shell & 17/17 gates; PR \#125 merged to main \\
+2026-12-30 & This report & Written in \texttt{docs/doc\_template} from measured artifacts \\
+\hline
+\end{tabularx}
+
+\subsection{Logbook Detail}
+
+\begin{itemize}
+    \item \textbf{Step 1b -- AC-39 deterministic.} The blood-pressure-measurement question (AC-39) moved to a narrow deterministic branch grounded in the examination-content list. Measuring the hard sets immediately afterwards exposed a pre-existing regression (HQ-02 had lost its 1.5-diopter threshold token when a template stopped echoing grounds); the grounds clause was restored and both sets re-verified stable across three runs after a clean server restart. Lesson encoded: re-measure the v1 set after every deterministic change.
+    \item \textbf{Step 2 -- Nine finite facts leave the LLM path.} Nine single-fact questions (appendix page, amended articles, consolidated-text date, six health classes, 19/10 threshold, ten-day deadline, effective date, a 2021 circular's issue date) became narrow branches, each collision-scanned over 122 questions first. Grounding AC-30 against the official gazette showed the old model answer gave TT~105's own date (06/12/2023) instead of VBHN~88's (17/11/2025) -- a semantically wrong answer that had been passing on a weak token. Provider mix after the step: 64 deterministic / 4 LLM / 10 scope-guard.
+    \item \textbf{Step 3 -- Four comparisons leave the LLM path.} Cross-circular comparisons (myopia bands, vision tables, BMI in TT~68 vs guidance, 19/10 rule) were grounded on both sides before any wording was written; AC-41's model answer (``TT106: 4 points, TT105: 3 points'') contradicted the corpus and had passed on topic tokens alone. The now-obsolete `local\_model\_unavailable' guard was replaced by a direct pinned-server probe after it fired spuriously on an all-deterministic suite.
+    \item \textbf{Step 4 -- Boundary probes.} 27 probes at exact thresholds (myopia 1.5~D, BMI 18.0/29.9, acuity 19/10) generated from corpus facts measured 19/27 deterministic-correct with 8 fall-throughs to model refusals and zero wrong deterministic answers. Root causes: a document-mention guard blocking TT~105-cited questions that should answer, and exact-match gaps on in-band values. After the fix: 25/27 deterministic-correct. The episode also separated timeout-vs-model confusion: on a healthy server the deferred shape answered in 22~s -- wrongly (6 points instead of 4) -- proving more time cannot rescue a shape that needs band containment.
+    \item \textbf{Step 5 -- Coverage map.} Probing all 366 score-table rows (227 independent) found 199/227 covered with 3 wrong-row and 25 partial answers -- confident wrong scores invisible to every curated set. Longest-match-wins and symmetric synonym folding raised coverage to 227/227 with zero wrong/partial/missing.
+    \item \textbf{Step 6 -- Eligibility coverage.} The same map extended to eligibility phrasings measured 100\% on independent rows from the first run (1,053 correct probes), with all wrong probes confined to dependent fragment rows by construction.
+    \item \textbf{Step 7 -- Multi-turn measurement and resolver.} Baseline follow-up resolution measured 11.1\% (1/9); two single-turn fixes (signal-token matching, ``Thông tư 88'' appendix recognition) raised the ceiling to 88.9\%. The shipped resolver (value substitution, document switching, possessive reference, basis carry-over; defer-by-default) reached 77.8\% end-to-end, with the two misses being documented hard cases.
+    \item \textbf{Step 8 -- Evidence-first interface.} Citation snippets populated at every citation-construction site in both answering paths (a regex-inserted first attempt misplaced keys and was caught by parity tests, then hand-applied); selecting a citation opens the PDF at that page and auto-opens the VL comparison counter. Gate diff stayed empty because snippets do not participate in grading.
+    \item \textbf{Steps 9--10 -- Deferrals retired with evidence.} Six LLM-routed shapes became deterministic (two-circular status, Ishihara plates, continuity and thirty-nine-day-style facts), leaving two reasoned defers; Step~10 then converted even those after grounding showed the model answers were semantically wrong (a consolidated text declared ``repealed''; a compound why-question missing its second ground). Graded LLM-path reached zero.
+    \item \textbf{Step 11 -- A cancelled phase.} Retrieval hardening was scoped, measured, and cancelled: frozen 78 already ran 68 deterministic + 10 scope-guard + 0 LLM, and the single citation miss traced to a frozen expectation, not retrieval. The released effort went to the last untested corpus slice instead (TT88 sub-8, kept with an empty diff).
+    \item \textbf{Steps 12--14 -- TT88 completion.} The three historically failing slices (105--140, 210--245, 70--105) each passed shadow-empty and gate-empty under the deterministic operating point, completing X2 at 687 nodes (2,641 total). The flips that once rolled them back were conclusively attributed to the old LLM-context routing, not to the text repairs.
+    \item \textbf{Step 15 -- Frontier slices.} Slice~1 (chained resolution) closed the resolver gap to its ceiling. Slice~2 (compound eligibility) measured robust -- a negative result that correctly produced no code change. Slice~3 (temporal probing) caught the live ``106/2024'' year bug inside a frozen answer plus three temporal gaps; all fixed except TV-06, left open with reasons.
+    \item \textbf{Step 16 -- Frontier formalization.} The three probe families became tracked gate \#17 (in-process, no server), and five new domain shapes were measured: multi-condition/BMI-comparator/procedure-reference/scope-guard already strong; class-label, comparative, next-step, and negated-comparator shapes documented as the next gaps.
+    \item \textbf{Step 17 -- Foundation audit and the BMI fix.} Thirty broad and fourteen compound probes localized the three leaks (Figure~\ref{fig:foundation}); the roadmap handed direction back to the owner. The one safe autonomous fix -- BMI ``how many points'' via value-ask narrowing that provably avoids AC-21 -- was collision-scanned (0 new hits), gated three times with an empty diff, and hard-set-verified 9/9 clean.
+    \item \textbf{2026-12-30 -- Interface passes and this report.} Unslop redesign (document voice, warm-paper tokens, margin-rule citations), themed scrollbar system, exact-fit shell removing the window scrollbar, merged via PR~\#125; this report then written from the measured artifacts.
+\end{itemize}
+
+\section{Test Case Index}
+
+\begin{tabularx}{\textwidth}{|c|L|L|}
+\hline
+\textbf{ID} & \textbf{Case} & \textbf{Subsystem pinned} \\
+\hline
+UC1 & BMI is not scored & Document answers \\
+UC2 & Myopia eligibility threshold & Eligibility graph \\
+UC3 & Astigmatism score band & Score-table rows \\
+UC4 & Current legal basis (year regression) & Authoritative selector \\
+UC5 & Multi-turn chained follow-up & Conversation resolver \\
+UC6 & Compound three-condition eligibility & Eligibility graph (multi) \\
+UC7 & Superseded provision warning & Citation rendering \\
+UC8 & Scope-guard refusal & Scope guard \\
+UC9 & Citation jumps to source page & PDF viewer sync \\
+UC10 & VL comparison panel & Evidence panel \\
+UC11 & Total visual-acuity scoring & Visual-acuity answer \\
+UC12 & Examination content (blood pressure) & Document answers \\
+UC13 & Amendment effective date & Temporal answers \\
+UC14 & Single-ground why-question defers & Eligibility why-path \\
+UC15 & Physiological astigmatism band & Band containment \\
+UC16 & Amendment inventory & Inventory answers \\
+UC17 & Review council chair & Procedure answers \\
+UC18 & Stop an ongoing stream & Streaming client \\
+UC19 & Keyboard cell editing & Table editor \\
+UC20 & Backend health indicator & Layout shell \\
+UC21 & Health-class enumeration & Inventory answers \\
+UC22 & Review deadline (ten days) & Procedure answers \\
+UC23 & Vision threshold 19/10 & Score-table rows \\
+UC24 & Cross-circular band comparison & Comparison grounding \\
+UC25 & Consolidated text issue date & Document facts \\
+UC26 & Identical vision tables & Comparison grounding \\
+UC27 & Exact BMI boundary (18.0) & Eligibility boundary \\
+UC28 & Superseded-filter toggle & Chat input controls \\
+UC29 & Cloud failure falls back locally & Streaming status \\
+UC30 & Suggestion pick fills input & Chat input \\
+UC31 & Two-document comparison endpoint & Compare API \\
+UC32 & Astigmatism exact boundary (1D) & Band containment \\
+UC33 & Myopia exact threshold (1.5D) & Eligibility boundary \\
+UC34 & Missing-fact honesty & Eligibility undecided \\
+UC35 & Table accessibility semantics & Table editor panel \\
+UC36 & Interrupted stream error & Streaming client \\
+UC37 & Streaming status stages & Stream indicator \\
+UC38 & Document metadata card & PDF viewer header \\
+UC39 & Suggestion strip overflow & Suggestion strip \\
+UC40 & Open PDF in new tab & PDF viewer header \\
+\hline
+\end{tabularx}
+
+\section{Glossary of Legal Terms}
+
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\textbf{Term} & \textbf{Meaning in this report} \\
+\hline
+Thông tư & Circular -- a ministerial legal document (e.g.\ TT 105/2023/TT-BQP) \\
+Điều & Article of a legal document \\
+Khoản & Clause (paragraph) within an article \\
+Điểm & Point (item) within a clause; also the unit of examination scores \\
+Chương & Chapter grouping articles \\
+Văn bản hợp nhất (VBHN) & Consolidated legal document merging amendments into one text \\
+Phúc tra & Review (re-)examination stage for disputed classifications \\
+Sơ tuyển & Preliminary selection examination at commune level \\
+HCQY & Military Medical Department (Cục Quân y) -- guidance issuer \\
+\bottomrule
+\end{tabularx}
+
+\section{Operating Point Configuration}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\textbf{Setting} & \textbf{Measured value} \\
+\hline
+Acceptance inference & llama.cpp standalone b13146 (build \texttt{b13146-ade310008}), port 1235, alias \texttt{qwen3.5-2b}, reasoning off, context 8192 \\
+Production local endpoint & LM Studio at \texttt{http://localhost:1234/v1} (environment-configured) \\
+Embeddings & \texttt{intfloat/multilingual-e5-small} (query/passage prefixes) \\
+Reranker & \texttt{BAAI/bge-reranker-base} cross-encoder \\
+Vector store & Embedded Qdrant, 7,176 points; remote mode falls back to local disk (announced) \\
+Acceptance budget & Changed questions $\le$2; citation delta $\le$2 (signed config) \\
+Active baseline & \texttt{b13146\_step15slice3\_acceptance1.json} (sha-pinned in index) \\
+\bottomrule
+\end{tabularx}
+\caption{Operating-point configuration at the reported baseline (measured from gate config and environment).}
+\label{tab:operatingpoint}
+\end{table}
+
 \section{Representative Code}
 
 Listing~\ref{lst:bmi} shows the narrowed BMI scoring branch discussed in UC1: the trigger deliberately accepts value-asking phrasings (``how many points'') without a classification/table mention, while excluding ``chấm điểm'' phrasings so the protected eligibility question keeps its existing route -- a collision-avoidance constraint verified by scanning all 147 graded questions before the change.

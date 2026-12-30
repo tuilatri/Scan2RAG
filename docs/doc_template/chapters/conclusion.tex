@@ -10,6 +10,23 @@ Scan2RAG began as a question-answering prototype over scanned Vietnamese militar
     \item \textbf{Evidence-first interface.} Deterministic provenance, margin-note citations, synchronized PDF viewing, and an opt-in, non-replacing VL comparison panel have been demonstrated on the live system (Chapter~\ref{chap:demonstration}).
 \end{itemize}
 
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\textbf{Claim} & \textbf{Evidence} \\
+\hline
+Graded core correct, zero LLM-path & Frozen 78/78 answer hit; hard sets 69/69; gate diff empty (Table~\ref{tab:frozen}) \\
+Multi-turn at ceiling & Frontier suite: resolver 14/16 = ceiling; 0 false disqualifications (Table~\ref{tab:extended}) \\
+Score-table completeness & Coverage map: 227/227 independent rows (Table~\ref{tab:extended}) \\
+Corpus trustworthy & 2,641 nodes repaired under snapshot--shadow--gate; 7,176 vectors audited \\
+Interface verifiable & Demonstration (Chapter~\ref{chap:demonstration}); 38/38 Vitest items \\
+\bottomrule
+\end{tabularx}
+\caption{Achievements mapped to their evidence.}
+\label{tab:achievements}
+\end{table}
+
 \section{System Limitations}
 
 The foundation audit bounds the claims above: broad-question deterministic coverage is 40\%, post-rerank delivery drops retrieval success from 92.9\% to 71.4\%, and the corpus remains mostly flat chunks with only three cross-document rule chains. One corpus-internal contradiction (refractive-error scoring) is unresolved by deliberate policy. No real users have evaluated the system yet, and cloud-model answer quality is unmeasured because the graded sets never reach a model. Section~\ref{sec:discussion} details each limitation with its measurement.
@@ -23,5 +40,23 @@ The foundation audit bounds the claims above: broad-question deterministic cover
     \item \textbf{Viewer.} Replace the browser-native PDF iframe with a rendered viewer (pdf.js) if page-image fidelity and scrollbar coherence justify the larger change; the current viewer is a documented limitation.
     \item \textbf{Field evaluation.} Recruit examination officers and conscripts for a task-based study; only then re-scope coverage priorities from real question distributions instead of probes.
 \end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\textbf{Future item} & \textbf{Acceptance criterion} \\
+\hline
+Delivery fixes & Compound-probe delivery converges toward 92.9\% discovery; frozen diff stays empty \\
+Coverage shapes & Each new shape: collision scan (0 protected hits) + gate + hard sets green \\
+Myopia scoring verification & Official-source ruling recorded; only then a branch may change \\
+Corpus structure & Flat-chunk share measurably down; shadow diff reviewed per batch \\
+pdf.js viewer & Decision recorded against current limitations; screenshots re-verified \\
+Field study & Real task sessions with officers/citizens; priorities re-scoped from traffic \\
+\hline
+\end{tabularx}
+\caption{Future work with falsifiable acceptance criteria (no item ships on assertion).}
+\label{tab:futurework}
+\end{table}
 
 The enduring contribution of the project is methodological as much as technical: in a domain where a fluent wrong answer is worse than no answer, measurement -- of the corpus, of retrieval, of delivery, and of coverage -- is what turns a chatbot into an instrument.

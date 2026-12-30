@@ -1,22 +1,88 @@
-\section{Retrieval-Augmented Generation}
+\section{Retrieval-Augmented Generation}\label{sec:literature}
 
 Retrieval-augmented generation (RAG) grounds a language model by retrieving relevant passages from an external corpus and conditioning generation on them, improving factuality on knowledge-intensive tasks without retraining \cite{lewis2020rag}. The paradigm separates two concerns that this project also separates: \emph{discovery} (is the supporting evidence retrieved at all?) and \emph{delivery} (does the evidence survive ranking and context packing into the answer?). Our foundation measurements (Section~\ref{sec:discussion}) show these stages failing independently -- discovery at 92.9\% but delivery at 71.4\% -- which is why the evaluation in Chapter~\ref{chap:testcases} measures them separately.
 
-\section{Hybrid Retrieval: BM25, Dense Vectors, and Fusion}
+Naive RAG implementations retrieve once, stuff the top-$k$ passages into a prompt, and trust the generator to synthesize. That design is efficient but fragile in legal domains for three reasons this project encountered directly: retrieval returns topically related but legally wrong versions (superseded provisions), generators paraphrase numbers and thresholds unreliably, and nothing forces the output to expose its provenance. Scan2RAG keeps RAG's retrieval core but replaces its trust model: retrieval proposes, deterministic rules dispose, and the generator -- when used at all -- works inside citation and scope constraints.
 
-Keyword retrieval with BM25 \cite{robertson2009bm25} remains strong on exact identifiers -- circular numbers, article references, and threshold values -- that dense retrievers handle poorly. Dense passage retrieval with dual encoders \cite{karpukhin2020dpr} and sentence embeddings \cite{reimers2019sbert} captures paraphrases, which matters for Vietnamese questions phrased colloquially (``mấy điểm'' -- how many points). Reciprocal rank fusion (RRF) \cite{cormack2009rrf} combines ranked lists from both families without score calibration, and is the fusion used by Scan2RAG's hybrid searcher over a local Qdrant vector store \cite{lewis2020rag}.
+\section{Keyword Retrieval and BM25}
+
+BM25 \cite{robertson2009bm25} scores a document $d$ for query $q$ over terms $t$ as
+
+\[
+\mathrm{score}(d,q)=\sum_{t\in q} \mathrm{IDF}(t)\cdot
+\frac{f(t,d)\,(k_1+1)}{f(t,d)+k_1\left(1-b+b\frac{|d|}{\mathrm{avgdl}}\right)},
+\]
+
+where $f(t,d)$ is term frequency, $|d|$ document length, and $\mathrm{IDF}$ the inverse document frequency. BM25 remains strong on exact identifiers -- circular numbers such as 106/2025, article numbers, threshold values (18.0, 29.9, 1.5) -- that dense retrievers handle poorly, because those tokens must match literally. Its weaknesses are equally known: no synonymy (``mấy điểm'' vs.\ ``bao nhiêu điểm''), and sensitivity to corpus-wide statistics -- patching a few hundred nodes measurably shifted rankings in this project, which is one reason corpus changes go through shadow comparison before acceptance.
+
+\section{Dense Retrieval and Sentence Embeddings}
+
+Dense passage retrieval encodes queries and passages into a shared vector space \cite{karpukhin2020dpr}; sentence-embedding frameworks such as Sentence-BERT \cite{reimers2019sbert} made single-vector sentence representations practical. Scan2RAG uses multilingual-e5-small with explicit \texttt{query:} / \texttt{passage:} prefixes, chosen for Vietnamese coverage at small footprint -- a binding constraint when the same machine must also serve reranking and generation. Dense similarity (cosine) captures paraphrase (``không được gọi'' vs.\ ``bị loại'') that BM25 misses, at the cost of occasionally returning semantically near but legally distinct provisions.
+
+\section{Fusion: Reciprocal Rank Fusion}
+
+When two rankers disagree, score scales are incommensurable. Reciprocal rank fusion \cite{cormack2009rrf} sidesteps calibration by summing reciprocal ranks:
+
+\[
+\mathrm{RRF}(d)=\sum_{r}\frac{1}{k+\mathrm{rank}_r(d)},
+\]
+
+with $k$ a smoothing constant (commonly 60 in the original study). RRF is robust and parameter-light, which suits a small team operating two indexes whose relative quality drifts as the corpus is repaired. Its weakness -- rank-only fusion ignores score gaps -- is acceptable here because the cross-encoder reranker downstream re-scores the fused shortlist jointly with the query.
 
 \section{Reranking with Cross-Encoders}
 
-A cross-encoder reranker jointly encodes query and passage, trading speed for precision over a short candidate list. In this project the reranker (BGE base) is also a failure point: rule-bearing chunks can be ranked below score-table chunks, so a fact that was discovered never reaches the answer. Section~\ref{sec:discussion} quantifies this delivery loss; the mitigation used for curated questions is deterministic evidence selection ahead of generative answering.
+A cross-encoder reranker jointly encodes query and passage, trading speed for precision over a short candidate list. In this project the reranker (BGE base) is also a failure point: rule-bearing chunks can be ranked below score-table chunks, so a fact that was discovered never reaches the answer. Section~\ref{sec:discussion} quantifies this delivery loss (92.9\% discovery vs.\ 71.4\% delivery on compound questions); the mitigation used for curated questions is deterministic evidence selection ahead of generative answering, and protecting rule chunks during context packing.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|L|c|c|c|}
+\hline
+\textbf{Method} & \textbf{Captures} & \textbf{Misses} & \textbf{Role here} \\
+\hline
+BM25 keyword \cite{robertson2009bm25} & Exact numbers, IDs, thresholds & Paraphrases & First-stage retrieval \\
+Dense vectors \cite{karpukhin2020dpr,reimers2019sbert} & Paraphrase, related wording & Exact-token precision & First-stage retrieval \\
+RRF \cite{cormack2009rrf} & Rank consensus, no calibration & Score-gap information & Fusion of the two lists \\
+Cross-encoder rerank & Joint query--passage relevance & Speed (shortlists only) & Final ordering \\
+Deterministic rules & Exact table/threshold semantics & Unseen question shapes & Primary answering \\
+LLM generation & Open synthesis & Number fidelity, versioning & Guarded fallback only \\
+\hline
+\end{tabularx}
+\caption{Retrieval and answering methods compared by strength and assigned role.}
+\label{tab:retrievalmethods}
+\end{table}
 
 \section{Vietnamese OCR and Document Understanding}
 
-Scanned Vietnamese legal PDFs combine three difficulties: degraded print quality, dense diacritics that corruption-prone text layers mangle, and wide appendix tables whose row--column relationships carry the meaning. The ingestion pipeline therefore layers strategies: embedded text when trustworthy, OCR (the PaddleOCR family \cite{du2020ppocr}) for image-only pages, and image preprocessing (deskewing, denoising) before recognition. Crucially, extraction is treated as guilty until proven innocent: pages whose text fails fidelity checks are quarantined for human review rather than indexed as-is (Section~\ref{sec:methodology}).
+Scanned Vietnamese legal PDFs combine three difficulties: degraded print quality, dense diacritics that corruption-prone text layers mangle, and wide appendix tables whose row--column relationships carry the meaning. The ingestion pipeline therefore layers strategies: embedded text when trustworthy, OCR (the PaddleOCR family \cite{du2020ppocr}) for image-only pages, and image preprocessing (deskewing, denoising) before recognition. Crucially, extraction is treated as guilty until proven innocent: pages whose text fails fidelity checks are quarantined for human review rather than indexed as-is (Section~\ref{sec:methodology}). Table structure deserves emphasis -- when OCR flattens a score table into running text, row--score bindings dissolve, and no downstream model can reliably reconstruct them; hence the human-in-the-loop table workbench described in Chapter~\ref{chap:implementation}.
 
 \section{Hallucination in High-Stakes Question Answering}
 
-Surveys of hallucinations in natural-language generation catalogue fabricated facts, wrong conditions, and confident misattribution \cite{ji2023hallucination} -- precisely the failure modes that invalidate a legal or medical answer. Retrieval grounding reduces but does not eliminate these errors: a model can cite a real page while stating the wrong band, or cite a superseded provision. This project's release history contains both patterns, caught only because acceptance expectations were tightened to check meaning (exact years, exact bands) rather than topic tokens.
+Surveys of hallucinations in natural-language generation catalogue fabricated facts, wrong conditions, and confident misattribution \cite{ji2023hallucination} -- precisely the failure modes that invalidate a legal or medical answer. Retrieval grounding reduces but does not eliminate these errors: a model can cite a real page while stating the wrong band, or cite a superseded provision. This project's release history contains both patterns, caught only because acceptance expectations were tightened to check meaning (exact years, exact bands) rather than topic tokens. The general lesson aligns with the survey literature: evaluation design, not model choice, determines whether hallucination is detected.
+
+\section{Mitigation Strategies for Hallucination}
+
+The literature converges on layered mitigations, all of which appear in this system in some form:
+\begin{itemize}
+    \item \textbf{Grounding:} condition generation on retrieved passages and require citations \cite{lewis2020rag}.
+    \item \textbf{Constrained decoding of structure:} parse the question into typed conditions so numbers are compared, not paraphrased.
+    \item \textbf{Deterministic arbitration:} let rules, not the model, decide thresholds and table lookups where the domain is mechanical.
+    \item \textbf{Expectation design:} fingerprint meaning-bearing tokens (years, bands, thresholds) in tests, because topic tokens cannot catch the failure shape that matters \cite{ji2023hallucination}.
+    \item \textbf{Provenance transparency:} label every answer's producing path so readers (and gates) can distinguish rule output from sampled output.
+    \item \textbf{Refusal shaping:} scope guards and undecided states convert ``I don't know'' from a model mood into a system specification.
+\end{itemize}
+No single layer suffices; the project's incident history (Section~\ref{sec:intro-failures}) shows each layer catching failures the others missed.
+
+\section{Legal-Document Retrieval Challenges}
+
+Legal corpora differ from web corpora in ways that stress naive RAG. Documents supersede one another by amendment and consolidation, so retrieval must model versioning, not just relevance \cite{tt106,vbhn88}. Provisions cross-reference by article and clause numbers that are meaningless without the hierarchy, so chunking that severs a clause from its article destroys answerability. And the highest-value content -- score tables -- is tabular, while most retrievers are built for prose. Scan2RAG's responses to each challenge (consolidated-text preference with superseded warnings, hierarchy-preserving chunking, row-level indexing) recur throughout Chapters~\ref{chap:methodology} and~\ref{chap:implementation}.
+
+\section{Evaluating Grounded Systems}
+
+Token-overlap metrics reward topic mention, not correctness; a response can contain every expected keyword while stating the wrong year or the wrong band. This project therefore scores answers on four axes (answer tokens, meaning-bearing semantic tokens for vetted subsets, citation document, citation page) and, crucially, treats \emph{provider changes} on frozen questions as breaking even when metrics stay green -- a route change is a behaviour change. The suite also budgets drift explicitly (at most two changed questions per release) so that wording variation cannot accumulate into silent semantic change. These choices mirror the hallucination literature's warning that fluent text with correct-looking citations remains the hardest failure class to detect \cite{ji2023hallucination}.
+
+\section{Context Packing Under Token Budgets}
+
+Retrieval returns more than a prompt can hold, so packing decides which evidence the answerer actually sees. Naive top-$k$ stuffing wastes budget on duplicated chunks and can evict the one rule-bearing passage behind five table fragments -- the delivery failure quantified in Section~\ref{sec:discussion}. Compaction strategies (deduplication, row-level trimming with references to the full page) trade completeness for focus; the failure mode to avoid is trimming away the answer-bearing row, which is why this system compacts only oversized tables and always preserves headers. Packing, in other words, is part of retrieval quality, not an afterthought -- a distinction the discovery/delivery split in our measurements makes unavoidable.
 
 \section{Rationale for Deterministic-First Grounding}
 

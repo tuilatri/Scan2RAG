@@ -2,19 +2,54 @@
 
 Military service in Vietnam requires every conscript to pass a health examination conducted under Circular 105/2023/TT-BQP of the Ministry of National Defence, which defines health classes, score tables for conditions ranging from refractive errors to blood pressure, and the thresholds that decide whether a candidate is called up \cite{tt105}. Circular 106/2025/TT-BQP amends parts of that regulation \cite{tt106}, and the consolidated text VBHN 88/VBHN-BQP merges the two into a single current document \cite{vbhn88}. Guidance from the Military Medical Department further specifies separate criteria -- for example, that body-mass index (BMI) and refractive errors are threshold criteria rather than scored items.
 
-Answering even a simple question in this domain -- ``how many points is myopia of $-$4.5 diopters?'' or ``is a BMI of 17.5 disqualifying?'' -- requires finding the right table or clause across hundreds of pages of scanned legal PDFs, applying the consolidated (not superseded) text, and resisting answers that merely sound plausible. The source PDFs are scans: their embedded text layers contain character-level corruption, and tables -- the densest carriers of score information -- are exactly where extraction fails first.
+The examination process itself is staged: preliminary selection at commune level, a district-level examination, and a review (\emph{phúc tra}) stage for disputed cases, each applying the same appendix score tables. Answering even a simple question in this domain -- ``how many points is myopia of $-$4.5 diopters?'' or ``is a BMI of 17.5 disqualifying?'' -- requires finding the right table or clause across hundreds of pages of scanned legal PDFs, applying the consolidated (not superseded) text, and resisting answers that merely sound plausible. The source PDFs are scans: their embedded text layers contain character-level corruption, and tables -- the densest carriers of score information -- are exactly where extraction fails first.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|L|L|}
+\hline
+\textbf{Document} & \textbf{Role in the corpus} & \textbf{Notes} \\
+\hline
+TT 105/2023/TT-BQP & Base health-classification regulation; appendix score tables & 105 pages processed; 2,315 nodes; 45 tables \\
+TT 106/2025/TT-BQP & Amends TT 105 (procedure and selected tables) & Effective 30/9/2025; detected year must be 2025, never 2024 \\
+VBHN 88/VBHN-BQP & Consolidated current text of TT 105 as amended & Preferred citation target; issued 17/11/2025 \\
+HCQY Guidance & Military Medical Department guidance & Threshold criteria (BMI, refraction) defined here \\
+TT 68 & Joint-circular predecessor material in the corpus & Retained for comparison questions only \\
+\hline
+\end{tabularx}
+\caption{Source documents profiled at the reported baseline (measured corpus statistics).}
+\label{tab:documents}
+\end{table}
+
+\subsection{The Examination in Practice}
+
+In operation, the process runs in stages at different administrative levels. Commune health stations perform preliminary selection (\emph{sơ tuyển}) under the direction of provincial health authorities, with supervision by the commune military command and people's committee; the district-level examination applies the full appendix score tables; and disputed outcomes go to a review stage (\emph{phúc tra}) whose council is chaired under the health-authority provisions of TT~105. Each stage asks the same factual questions this system answers -- scores, thresholds, deadlines, responsibilities -- which is why the corpus mixes substantive tables with procedural articles, and why procedural questions (who chairs, which step follows, within how many days) form a distinct coverage family in the audit of Chapter~\ref{chap:discussion}.
+
+\subsection{Why Scanned Legal PDFs Are Hard}
+
+Three properties of the source material dominate the engineering. First, \emph{print degradation}: skew, noise, and broken type mean the embedded text layer cannot be trusted -- in this corpus it misrenders diacritics systematically, so a naive ``extract and index'' pipeline would index corrupted Vietnamese as ground truth. Second, \emph{table dominance}: the appendix score tables are wide, multi-level-header grids; linearizing them into prose destroys the row-to-score binding that every scoring question depends on, which is why row-level indexing and a dedicated coverage map exist. Third, \emph{version layering}: base circulars, amending circulars, and consolidated texts coexist, often as separate scans of the same provisions; retrieval that ignores versioning returns correct-looking but legally superseded text. None of these is exotic -- together they explain why the project spent its early budget on corpus trust rather than model tuning.
 
 \section{Problem Statement}
 
 Three difficulties make this a non-trivial question-answering problem:
 
 \begin{itemize}
-    \item \textbf{Corruption at the source.} Text extracted from the scanned circulars contains garbled Vietnamese diacritics and broken table structures. In the current corpus, 2,641 text nodes (out of 6,624) required sentence-level repair against clean page images before they could be trusted.
+    \item \textbf{Corruption at the source.} Text extracted from the scanned circulars contains garbled Vietnamese diacritics and broken table structures. In the current corpus, 2,641 text nodes (out of 6,624) required sentence-level repair against clean page images before they could be trusted (Section~\ref{sec:implementation}).
     \item \textbf{Legal versioning.} A question may be answered differently by the base circular and by its amendment. The system must prefer the consolidated text and warn when a cited provision has been superseded; answering from the wrong version is a factual error even if the cited page exists.
-    \item \textbf{Hallucination risk.} General-purpose language models answer legal-number questions fluently and wrongly. During development this project observed a model citing a non-existent ``106/2024'' circular year for over a release cycle, and producing incorrect diopter score bands -- answers that passed weak token checks while being legally wrong.
+    \item \textbf{Hallucination risk.} General-purpose language models answer legal-number questions fluently and wrongly. During development this project observed a model citing a non-existent ``106/2024'' circular year for over a release cycle, producing incorrect diopter score bands, and returning the issue date of a base circular when asked for the consolidated text's date -- errors that pass weak token checks while being legally wrong \cite{ji2023hallucination}.
 \end{itemize}
 
 A useful system must therefore retrieve from the documents rather than reason freely, prove where every claim came from at page granularity, and refuse or defer instead of guessing when the corpus does not support an answer.
+
+\subsection{Documented Failure Examples}\label{sec:intro-failures}
+
+Three incidents from the project's own history motivate the architecture of Chapter~\ref{chap:methodology}:
+\begin{itemize}
+    \item \textbf{The wrong-year answer.} For over a release cycle, the ``current legal basis'' answer cited ``106/2024/TT-BQP'' -- a circular that does not exist; the correct citation is 106\emph{/2025}/TT-BQP. The frozen expectation fingerprinted only topic tokens (``88''), so the gate stayed green. The fix tightened expectations to the year token and pinned it in the frontier suite (UC4).
+    \item \textbf{The wrong-band comparison.} Asked to compare myopia bands across circulars, a language model answered ``TT~106: 4 points, TT~105: 3 points'' -- contradicting the corpus (the table is unchanged) while passing token checks that looked only for topic words (UC24).
+    \item \textbf{The borrowed date.} Asked for the consolidated text's issue date, a model answered with the base circular's date (06/12/2023) instead of the consolidation's (17/11/2025), verified afterwards against the official gazette (UC25).
+\end{itemize}
+Each incident shares a shape: fluent text, real citations nearby, exactly one meaning-bearing token wrong. That shape -- not generic ``hallucination'' -- is what the deterministic cascade, meaning-level expectations, and provenance meta are built to prevent.
 
 \section{Objectives}
 
@@ -24,62 +59,108 @@ Scan2RAG is a local-first question-answering system over Vietnamese military-ser
 
 \subsection{Stakeholders and Users}
 
-\begin{itemize}
-    \item \textbf{Citizens and families} checking their own examination results against the published standards.
-    \item \textbf{Medical examination officers} verifying scores and thresholds during conscription rounds.
-    \item \textbf{Researchers and students} studying how retrieval-grounded answering behaves in a high-stakes, low-resource-language legal domain.
-\end{itemize}
+\begin{tabularx}{\textwidth}{|l|L|L|c|}
+\hline
+\textbf{Stakeholder} & \textbf{Interest} & \textbf{Primary tasks} & \textbf{Priority} \\
+\hline
+Conscripts and families & Know their classification outcome & Ask score/eligibility questions; verify against source pages & High \\
+Examination officers & Apply the correct consolidated rules consistently & Check scores/thresholds during examinations; resolve disputes & High \\
+Project author & Ship a defensible, measurable system & Corpus remediation; gate discipline; honest limitations & High \\
+Future maintainers & Extend coverage without regressions & Add shapes behind the same verification gates & Medium \\
+Researchers & Study grounded QA in low-resource legal text & Reproduce measurements; reuse the harness & Low \\
+\hline
+\end{tabularx}
 
 \subsection{Risks}
 
-\begin{itemize}
-    \item \textbf{Confidently wrong answers} are the dominant risk; mitigation is deterministic-first answering, page-level evidence, and refusal guards (Sections~\ref{sec:testcases} and~\ref{sec:discussion}).
-    \item \textbf{Hardware limits:} a typical workstation GPU has about 4~GB of VRAM, so large local models are infeasible; offline ingestion and online serving are therefore phased (Section~\ref{sec:methodology}).
-    \item \textbf{Corpus contradictions:} the sources themselves disagree in places (Section~\ref{sec:discussion}); the system must surface, not silently resolve, such conflicts.
-\end{itemize}
+\begin{tabularx}{\textwidth}{|c|L|L|}
+\hline
+\textbf{ID} & \textbf{Risk} & \textbf{Mitigation} \\
+\hline
+R1 & Confidently wrong legal/medical numbers & Deterministic-first cascade; meaning-level expectations; release gates (Section~\ref{sec:testcases}) \\
+R2 & Answering from a superseded provision & Consolidated-text preference; superseded warnings in citations \cite{vbhn88} \\
+R3 & 4~GB VRAM exhaustion from concurrent local models & Phased ingestion/serving; local model capped at the 2B class (Section~\ref{sec:methodology}) \\
+R4 & Corpus self-contradiction silently resolved by guessing & Documented as an open domain question; routed by question shape (Section~\ref{sec:discussion}) \\
+R5 & Evaluation overfitting to curated questions & Separate foundation audit on uncurated shapes; 366-row coverage map \\
+\hline
+\end{tabularx}
 
 \subsection{Feature List (Prioritized)}
 
-\begin{itemize}
-    \item \textbf{Must:} grounded chat answering with page-level citations; synchronized PDF evidence viewer; deterministic score/eligibility answers; superseded-law warnings.
-    \item \textbf{Should:} optional clean-transcription comparison panel (VL-1.8 evidence); multi-turn follow-up resolution; local-first deployment with cloud fallback.
-    \item \textbf{Could:} human-in-the-loop OCR table review workbench (internal QA tool).
-    \item \textbf{Will not (yet):} medical advice or diagnosis; autonomous classification of a person's fitness.
-\end{itemize}
+\begin{tabularx}{\textwidth}{|l|c|L|}
+\hline
+\textbf{Feature} & \textbf{MoSCoW} & \textbf{Rationale} \\
+\hline
+Grounded chat QA (streaming) & Must & Core user task; SSE keeps perceived latency low \\
+Page-level citations + PDF sync & Must & Trust mechanism for legal numbers \\
+Deterministic score/eligibility answers & Must & Eliminates the dominant hallucination class \\
+Superseded-provision warnings & Must & Versioning correctness (R2) \\
+Multi-turn follow-up resolution & Should & Real conversations are elliptical \\
+VL comparison panel (opt-in) & Should & Clean transcription aids verification without replacing source \\
+Cloud LLM escalation & Should & Handles residual open shapes when local model is weak \\
+OCR review workbench (internal) & Could & Corpus quality tooling, not a user feature \\
+Personal fitness verdicts & Won't & Out of scope; scope-guard refusal instead (R1) \\
+\hline
+\end{tabularx}
 
 \subsection{Phased Scope}
-Phase 1 (this report) delivers the verified core: corpus remediation, hybrid retrieval, deterministic cascade, evidence-first interface, and the acceptance harness. Broader question coverage for uncurated shapes is measured but deliberately gated behind further verification (Chapter~\ref{chap:discussion}).
+Phase~1 (this report) delivers the verified core: corpus remediation, hybrid retrieval, deterministic cascade, evidence-first interface, and the acceptance harness. Phase~2 -- measured but not yet built -- widens deterministic coverage shape by shape behind the same gates, improves rerank delivery, and deepens corpus structure. Table~\ref{tab:phases} summarizes the split.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|L|L|}
+\hline
+\textbf{Capability} & \textbf{Phase 1 (reported)} & \textbf{Phase 2 (measured, gated)} \\
+\hline
+Corpus & 2,641 repaired nodes; 5 documents & Deeper legal-tree extraction; cross-document links \\
+Retrieval & BM25 + dense + RRF + rerank & Delivery fixes (92.9\% $\rightarrow$ 71.4\% gap) \\
+Answering & Deterministic cascade; 0 LLM-path on graded sets & New shape branches, one at a time \\
+Interface & Chat + synchronized PDF + VL panel & pdf.js viewer (open decision) \\
+Evaluation & 17 gates; frozen + hard + frontier suites & Field study with real users \\
+\hline
+\end{tabularx}
+\caption{Phased scope. Phase-2 items carry measured baselines so progress is falsifiable.}
+\label{tab:phases}
+\end{table}
 
 \subsection{Out-of-Scope}
-Diagnosis, treatment advice, and any use as a substitute for the official examination council are out of scope. Self-reported symptoms are rejected by a scope guard rather than answered.
+Diagnosis, treatment advice, and any use as a substitute for the official examination council are out of scope. Self-reported symptoms are rejected by a scope guard rather than answered (UC8 in Section~\ref{sec:testcases}).
 
 \section{Requirements}
 
 \subsection{Functional Requirements}
 
-\begin{tabularx}{\textwidth}{|c|L|c|}
+\begin{tabularx}{\textwidth}{|c|L|c|L|}
 \hline
-\textbf{ID} & \textbf{Description} & \textbf{Priority} \\
+\textbf{ID} & \textbf{Description} & \textbf{Pri.} & \textbf{Related UC} \\
 \hline
-FR-QA-01 & Answer score questions (``how many points'') from the medical appendix tables & Must \\
-FR-QA-02 & Answer eligibility questions (``called up or not'') from threshold rules & Must \\
-FR-QA-03 & Answer legal-status questions using the consolidated text, warning on superseded provisions & Must \\
-FR-QA-04 & Attach a page-level citation to every factual claim and open that page on selection & Must \\
-FR-QA-05 & Resolve elliptical follow-ups (``and at 1.4 diopters?'') against conversation history & Should \\
-FR-QA-06 & Offer an optional clean-transcription (VL) comparison panel beside the source page & Should \\
-FR-QA-07 & Ingest scanned PDFs through text extraction, OCR fallback, and structure-aware chunking & Must \\
-FR-QA-08 & Support a human-in-the-loop review workbench for extracted medical tables & Could \\
+FR-QA-01 & Answer score questions from appendix tables & Must & UC1, UC3 \\
+FR-QA-02 & Answer eligibility questions from threshold rules & Must & UC2, UC6 \\
+FR-QA-03 & Answer legal-status questions from consolidated text & Must & UC4, UC7 \\
+FR-QA-04 & Attach page-level citations; open source page on selection & Must & UC9 \\
+FR-QA-05 & Resolve elliptical follow-ups via conversation history & Should & UC5 \\
+FR-QA-06 & Offer opt-in VL comparison beside the source page & Should & UC10 \\
+FR-QA-07 & Ingest scanned PDFs (extraction + OCR + chunking) & Must & -- (pipeline) \\
+FR-QA-08 & Human-in-the-loop table review workbench & Could & UC19 \\
+FR-QA-09 & Stream answers with live status; support stop & Should & UC18 \\
+FR-QA-10 & Refuse personal-diagnosis framing via scope guard & Must & UC8 \\
 \hline
 \end{tabularx}
 
 \subsection{Non-Functional Requirements}
 
-\begin{itemize}
-    \item \textbf{Correctness over coverage:} a deterministic wrong answer must be treated as a defect at least as severe as a missing answer; regressions are blocked by release gates.
-    \item \textbf{Privacy and locality:} the default deployment runs entirely on the user's machine (local embeddings, local vector store, local LLM endpoint); cloud models are optional escalation only.
-    \item \textbf{Performance:} deterministic answers should complete in well under a second; streaming keeps time-to-first-token low for model-backed answers.
-    \item \textbf{Reproducibility:} every corpus change is snapshotted and reversible; every acceptance claim is re-measurable with the bundled harness.
-\end{itemize}
+\begin{tabularx}{\textwidth}{|c|L|L|}
+\hline
+\textbf{ID} & \textbf{Category} & \textbf{Requirement} \\
+\hline
+NFR-01 & Correctness & A wrong deterministic answer blocks release as severely as a missing one \\
+NFR-02 & Privacy & Default deployment is fully local (embeddings, store, LLM endpoint) \\
+NFR-03 & Performance & Deterministic answers in well under a second; streaming for model answers \\
+NFR-04 & Reproducibility & Corpus snapshots; every claim re-measurable with the bundled harness \\
+NFR-05 & Accessibility & Keyboard-operable citations and cells; visible focus; $\ge$11px text \\
+NFR-06 & Resource bounds & Ingestion and serving never co-schedule heavy models on 4~GB VRAM \\
+\hline
+\end{tabularx}
 
 \section{Assumption and Solution}
 

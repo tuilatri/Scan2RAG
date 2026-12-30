@@ -3,11 +3,72 @@
 
 The repository separates the serving application from its data. The backend (`backend/app`) is organized by concern -- \texttt{api} (HTTP endpoints), \texttt{services} (the QA service and its cascade), \texttt{grounding} (answer selection, conversation resolution, context packing), \texttt{retrieval} (hybrid search), \texttt{graph} (eligibility graph and condition parser), \texttt{canonical} (signed medical facts), \texttt{ingestion} and \texttt{chunking} (pipeline), and \texttt{llm} (model routing). The frontend (`frontend/src`) is a React + TypeScript + Vite application using shadcn/ui (Radix) primitives, grouped into \texttt{chat}, \texttt{pdf}, \texttt{ocr}, and \texttt{layout} components. Corpus artifacts live under `data/processed` (chunk JSON), a BM25 index, and an embedded Qdrant store; the legal-rule graph linking conditions to provisions is kept as a small curated edge set.
 
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|L|L|}
+\hline
+\textbf{Area} & \textbf{Responsibility} \\
+\hline
+\texttt{api} & Query/stream/compare endpoints, document and evidence serving, OCR review endpoints \\
+\texttt{services} & QA service: cascade orchestration, deterministic branches, streaming \\
+\texttt{grounding} & Authoritative selector, conversation resolver, context packer, diopter bands \\
+\texttt{retrieval} & Hybrid searcher (BM25 + dense + RRF), BGE reranker, Qdrant client \\
+\texttt{graph} & Eligibility graph (per-condition decisions with grounds), condition parser \\
+\texttt{canonical} & Signed medical facts consumed by band containment and row matching \\
+\texttt{ingestion / chunking} & PDF extraction, OCR fallback, structure-aware chunking, semantics \\
+\texttt{llm} & Model router: complexity classification, local/cloud provider clients \\
+\texttt{embeddings} & multilingual-e5-small embedder with query/passage prefixes \\
+\texttt{frontend/src} & Chat, PDF viewer, VL panel, OCR workbench, layout shell \\
+\hline
+\end{tabularx}
+\caption{Backend/frontend module map (one responsibility per package).}
+\label{tab:modules}
+\end{table}
+
 \section{Backend Implementation}
 
 The API is served by FastAPI with Server-Sent Events streaming for answers. At startup the lifespan handler forces the embedding and reranking models into memory and verifies the vector store point count against its expectation (7,176), printing a warning instead of silently serving a stale index. Hybrid retrieval fuses BM25 and dense results (multilingual-e5-small) with reciprocal rank fusion, then reranks with a BGE cross-encoder; a context packer with a token budget assembles evidence for the answering stages, protecting rule-bearing chunks where possible.
 
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|L|l|L|}
+\hline
+\textbf{Route} & \textbf{Method} & \textbf{Purpose} \\
+\hline
+\texttt{/api/v1/query} & POST & Single grounded answer (JSON) \\
+\texttt{/api/v1/query/stream} & POST & Streaming answer (SSE status/tokens/citations/done) \\
+\texttt{/api/v1/query/compare} & POST & Two-document comparison answers \\
+\texttt{/api/v1/health} & GET & Service health and feature list \\
+\texttt{/api/v1/documents/\{id\}/pdf} & GET & Source PDF for the synchronized viewer \\
+\texttt{/api/v1/evidence/\{id\}/\{page\}} & GET & Clean VL-1.8 transcription for one page \\
+\hline
+\end{tabularx}
+\caption{Principal API routes (all QA routes require the configured API key).}
+\label{tab:endpoints}
+\end{table}
+
 Answering lives in the QA service's cascade (Figure~\ref{fig:cascade}). Three components deserve mention. The \emph{eligibility graph} consumes parsed conditions and returns per-condition decisions with textual grounds (``Căn cứ: cận thị lớn hơn 1,5 diop'' -- grounds: myopia greater than 1.5 diopters), and explicitly reports missing facts instead of guessing. \emph{Diopter-band containment} answers refractive-error scores by locating the containing band in canonical facts derived from the official table, with a document guard so that answers never cite the wrong circular. The \emph{authoritative answer selector} arbitrates competing evidence -- consolidated over superseded provisions, threshold rules over raw table rows -- before the cascade commits to an answer.
+
+Listing~\ref{lst:embedder} shows the embedder's lazy shared-model pattern: one loaded SentenceTransformer instance is reused across service objects, and the startup warm-up (Section~\ref{sec:methodology}) exists precisely to pay this load cost before the first question arrives.
+
+\begin{lstlisting}[style=pythonstyle,caption={Embedder with shared lazy model cache (simplified)},label={lst:embedder}]
+class LegalEmbedder:
+    _shared_models = {}
+
+    def __init__(self, model_name="intfloat/multilingual-e5-small",
+                 device=None):
+        self.model_name = model_name
+        self.device = device
+
+    @property
+    def model(self):
+        key = (self.model_name, self.device)
+        if key not in self._shared_models:
+            from sentence_transformers import SentenceTransformer
+            self._shared_models[key] = SentenceTransformer(
+                self.model_name, device=self.device)
+        return self._shared_models[key]
+\end{lstlisting}
 
 \section{Corpus Remediation Campaigns}
 
@@ -17,8 +78,58 @@ The corpus arrived with character-level corruption concentrated in appendix tabl
 
 Generation is routed by a complexity classifier: comparison and multi-document questions escalate, factoid questions stay local. The acceptance operating point is pinned to a local 2B-class model served by a standalone llama-server build (exact build identifier recorded in the gate configuration); production defaults to a local LM Studio endpoint with configured cloud providers (Groq, OpenRouter, Gemini) as escalation. A hard guard probes the pinned server's build identity before acceptance runs, because a silently substituted server once produced 14 spurious regressions in a single measurement. When no model is available, the system degrades to deterministic answers and scoped refusals rather than failing outright.
 
+The router distinguishes three provenance classes that the interface surfaces verbatim: deterministic (rule-based) answers, local-model answers, and cloud-model answers. This is not cosmetic: during development, provider misclassification was itself a bug class -- deterministic answers briefly labelled as cloud triggered false gate alarms -- and the pinned-build guard exists because measurement integrity depends on knowing exactly which model (if any) produced an answer.
+
+\subsection{Conversation Resolution and Evidence Arbitration}
+
+Two grounding components deserve detail because their failure modes are invisible in single-turn testing. The conversation resolver handles four follow-up patterns deterministically and defers by default on anything else: value substitution (``vậy 1,4 độ thì sao?''), document switching (``còn của Thông tư 88?''), possessive reference (``bệnh đó'' -- that condition), and basis carry-over (``căn cứ khoản nào?'' -- which clause?). Resolution runs \emph{before} both answering paths (cascade and streaming graph), and responses expose the resolved query so users can audit the rewrite. Chained resolution -- resolving each prior user turn against its own resolved predecessor -- closed the multi-turn gap measured at 62.5\% $\rightarrow$ 87.5\% (ceiling; the residual is missing facts, not resolution).
+
+The authoritative selector arbitrates when several evidences compete: consolidated text over superseded provisions, threshold rules over raw rows for eligibility shapes, and the exact inventory over generative enumeration for amendment questions. Its predicates (current-legal-basis, consolidated-replacement) were themselves the site of a live bug -- a hardcoded wrong circular year that survived because the frozen expectation fingerprinted only topic tokens. Tightening that expectation to include the year converted a silent error into a permanent regression pin; the general rule induced is that expectations must fingerprint the meaning-bearing token of an answer, not merely its topic.
+
+\subsection{Context Packing and Degraded Modes}
+
+Retrieved evidence is assembled under a token budget by a context packer that deduplicates overlapping chunks and compacts oversized tables to their relevant rows (with an explicit ``more rows on page N'' marker). Compaction is conservative by design: a table that fits is never compacted, and a table with no query-matching row keeps its header rows rather than vanishing -- an early version compacted aggressively enough to delete the evidence entirely, a defect the acceptance gate caught because answers degenerated to a single repeated response. When dependencies degrade, behaviour degrades in the open: an unreachable remote vector server falls back to the local embedded store (announced as degraded mode), a dead pinned inference server fails the pre-flight build probe instead of silently changing the operating point, and model timeouts surface as scoped fallbacks rather than empty answers. The interface mirrors this honesty: the header health dot reflects real reachability (UC20), and connection loss is a visible state, not a spinner forever.
+
+\subsection{Security Posture}
+
+The API surface is deliberately small and authenticated where it matters: every QA route depends on API-key verification, document and evidence serving is scoped to the corpus, and cross-origin access is restricted to the configured development origins (the production audit enumerates ten protected routes with fail-closed authentication behaviour). Rate limiting is enforced by middleware so that a fast deterministic answerer cannot be used to saturate the host, and the same limiter is overridden inside the acceptance harness -- a documented trap, because gate runs legitimately exceed the interactive budget. Secrets live only in the untracked environment file; the pinned-build guard, corpus hashes, and baseline checksums make configuration drift a loud failure rather than a silent one. The security audit is a standing gate (Chapter~\ref{chap:testcases}), not a one-off review: protected-route count, CORS origins, and fail-closed behaviour are re-verified on every run.
+
+\subsection{Configuration and Secrets Hygiene}
+
+Runtime configuration lives in an untracked environment file; no secret, endpoint credential, or API key is committed to the repository (the tracked tree contains configuration \emph{shape} -- variable names and pinned public identifiers -- never values). Standing conventions worth recording: database URLs are environment-selected by name (test versus production) rather than hard-coded in logic; the acceptance operating point (inference build, context size, port) is pinned in tracked gate configuration so a measurement always names its conditions; and corpus/baseline integrity is checksum-verified before gates run, aborting on mismatch. When in doubt the system fails closed: a missing pin, a dead server, or a substituted binary stops the gate instead of producing a plausible-looking number.
+
+\subsection{Backend and Frontend Testing}
+
+Testing mirrors the cascade's risk geography. Deterministic branches carry focused unit suites: eligibility-intent tests pin the resolver patterns and document answers; boundary-eligibility tests pin comparator direction at exact thresholds (the UC27/UC33 class of defect); acceptance-source tests pin that answers cite the pages their expectations claim. A parity suite guards the two answering paths (cascade and streaming graph) against divergence -- historically the site of fixes applied to one path and missed on the other. Frontend suites (Vitest) cover component rendering (citation cards, badges, navbar status), hook behaviour (stream finalization, stop, interrupted-stream errors), and accessibility semantics (table captions and scopes, keyboard cell editing). The full suite stands at 1,078 pytest items and 38 Vitest items under the 17-gate pipeline; counts are themselves gated (documentation-truth fails when recorded numbers drift), so this paragraph cannot silently rot.
+
 \section{Frontend Implementation}
 
 The interface is evidence-first. A chat pane (document-style question/answer turns separated by hairlines, provenance meta as a quiet mono line -- ``tất định · 0,0s'' for a deterministic answer) sits beside a synchronized PDF viewer. Citations render as margin notes: a 1px rule (seal-red when selected), the source snippet in a serif document voice, page number, and relevance score. Selecting a citation jumps the viewer to that page and optionally opens the VL-1.8 comparison panel -- a clean OCR transcription shown \emph{beside} the source, explicitly labelled as reference-only, never replacing the citation. A separate human-in-the-loop workbench (internal QA only, not exposed as a product tab) supports reviewing and correcting extracted medical tables cell by cell.
 
 The visual system follows the conventions of Chapter~\ref{chap:methodology}'s constraints: a warm-paper token ramp with ink primary actions and a single seal-red accent reserved for citation rules, links, and focus rings; system sans for chrome with a self-hosted serif (EB Garamond, Vietnamese subset) as the document voice; themed scrollbars throughout (muted-ink thumbs on transparent tracks, both Radix and native scrollers); and an exact-fit viewport shell so the window itself never scrolls. Every size is at least 11px, figures use tabular numerals, and contrast was verified numerically (22 of 22 text-role checks at or above 4.5:1 across both themes).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Token} & \textbf{Light} & \textbf{Role} \\
+\midrule
+Background & \texttt{\#faf8f5} & Warm paper canvas \\
+Foreground (ink) & \texttt{\#25211d} (15.08:1) & Primary text; primary actions are ink \\
+Muted foreground & \texttt{\#696159} (5.73:1) & Secondary/meta text \\
+Seal accent & \texttt{\#b1402f} (5.44:1) & Margin rules, links, focus rings only \\
+Destructive & \texttt{\#853239} (7.88:1) & Errors only, distinct from seal \\
+Border (hairline) & \texttt{\#e0dcd6} & 1px rules, card edges \\
+\bottomrule
+\end{tabular}
+\caption{Design tokens (light theme excerpt; dark theme mirrors in warm graphite). Contrast ratios measured against the background.}
+\label{tab:tokens}
+\end{table}
+
+\subsection{Scrollbar System}
+
+Two mechanisms cover every scroll surface. Radix regions use custom thumbs styled from the muted-foreground token (30\% opacity, 55\% on hover) over 8--12px tracks. Native overflow containers carry one of two utility classes --- \texttt{scroll-slim} (6px) for text blocks and \texttt{scroll-regular} (8px) for dense panes --- defined once in the stylesheet with both WebKit pseudo-elements and Firefox \texttt{scrollbar-color} properties, track transparent. The exact-fit shell (root \texttt{h-screen} with \texttt{min-h-0} pane columns) guarantees the window itself never produces a scrollbar; the diagnosis that motivated it -- a 1px document overflow measured at a 600px viewport -- is recorded in the project history. The one un-themeable surface is acknowledged plainly: the scrollbar inside the browser-native PDF viewer iframe follows the browser.
+
+\subsection{OCR Review Workbench}
+
+The workbench (sidebar of 111 extracted medical tables, cell editor with score validation 1--6, raw-versus-cleaned diff viewer, save/approve and revert actions) is where corpus text earns trust before indexing. Keyboard editing follows the platform convention (Enter or Space opens a cell editor; Enter commits, Escape cancels), and the table exposes captions and header scopes for assistive technology. Because the workbench is internal QA tooling, it is excluded from the product demonstration in Chapter~\ref{chap:demonstration} and from the shipped navigation.

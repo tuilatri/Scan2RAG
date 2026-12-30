@@ -25,6 +25,49 @@ Figure~\ref{fig:demo-answer} shows the core interaction. The question asks for t
 
 Three interactions define the reading experience. First, selecting a citation is the primary verb: the margin rule turns seal-red, the PDF viewer jumps to the cited page, and the evidence snippet is highlighted in context. Second, the VL comparison is opt-in and subordinate: the panel labels itself as reference-only (``Chỉ để đối chiếu, không thay trích dẫn gốc'' -- for comparison only, not a replacement for the original citation) and never hides the source page. Third, provenance is always visible without decoration: deterministic answers, model answers, and refusals are distinguished by one muted meta line, so a reader can calibrate trust before reading a single word of content.
 
+\section{The Comparison Panel in Context}
+
+Figure~\ref{fig:demo-vl} crops the evidence pane from the same session as Figure~\ref{fig:demo-answer}. Three details matter. First, the document header carries the superseded badge (``Đã sửa đổi'') and an explicit banner naming the amending circular and consolidated text, so version awareness is visible before any snippet is read. Second, the VL panel is open and labelled reference-only; on this page it reports no transcription available, and says so plainly instead of rendering placeholder text. Third, the snippet banner repeats the cited passage in the viewer chrome, keeping the claim and its source in one glance. The panel never feeds the answering prompt -- UI\_UX\_RULES in the repository encodes this as a hard rule, because a comparison layer that influenced answers would silently become a retrieval change.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/demo_vl_panel.png}
+\caption{Evidence pane -- superseded warning, VL comparison area, and snippet banner}
+\label{fig:demo-vl}
+\end{figure}
+
+\section{Streaming and Provenance}
+
+Model-backed answers stream over Server-Sent Events with staged status (retrieving, generating, fallback notices when a provider fails and a local model takes over). The user can stop a stream at any point; partial content is finalized rather than discarded (UC18). Provenance meta distinguishes the three answer classes without icons or badges: deterministic answers read ``tất định'' with their latency, local-model answers name the model, and cloud answers name the provider. During development this meta line caught its own bug class -- deterministic answers briefly mislabelled as cloud -- which is why provenance derivation is unit-tested (P59 pin) rather than formatted ad hoc in the component.
+
+\section{Responsive Behaviour}
+
+Below the desktop breakpoint the layout collapses to a single column with the PDF pane as a full-screen overlay (opened from the pane toggle, closable without losing chat state); at desktop widths the panes sit side by side with the viewer synchronized to citations. The exact-fit shell (Chapter~\ref{chap:implementation}) applies at every width: inner regions scroll, the window does not. Suggestion chips scroll horizontally on narrow widths through the same themed thin-scrollbar used elsewhere, and all interactive targets -- citation notes, the VL toggle, the stop button -- remain keyboard reachable with visible focus rings.
+
+\section{Worked Interaction Transcript}
+
+For readers without a running instance, the core session from Figure~\ref{fig:demo-answer} transcribes verbatim (question and answer text as rendered):
+
+\begin{quote}
+\small
+\textbf{User:} Cận thị -4,5 độ được mấy điểm?\\[2pt]
+\textbf{Assistant} (\emph{tất định · 0,0s}): Theo bảng điểm tiêu chuẩn sức khỏe, Cận thị từ -4D đến dưới -5D được 5 điểm. Kết luận đi hay không cần xem tổng phân loại sức khỏe.\\[2pt]
+\textbf{Evidence:} 1. Thông tư 105 -- Bảng · Trang 23 -- «Theo bảng điểm tiêu chuẩn sức khỏe, Cận thị từ -4D đến dưới -5D được 5 điểm\ldots» [Đối chiếu VL] [Xem văn bản gốc]
+\end{quote}
+
+Note what the transcript makes explicit: the answer carries its provenance (deterministic, sub-second), states its own scope limit (overall classification decides call-up, not this row alone), and binds itself to a single verifiable page. The same structure -- claim, scope, citation -- repeats across score, eligibility, and status answers; only the producing stage differs.
+
+\section{Offline and Failure States}
+
+Figure~\ref{fig:demo-offline} shows the degraded state honestly: when the backend is unreachable (here, a stale preview origin outside the CORS allow-list during capture), the question still renders in document style, the answer area shows an explicit error, and the header dot reports disconnection. The system never leaves a spinner as its final state. Symmetrically, when the backend returns, the dot flips without reload (UC20). Recording this failure frame is deliberate: a report that only shows the happy path would misrepresent the system's behaviour envelope.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/demo_offline.png}
+\caption{Offline state -- explicit error and disconnected indicator instead of a hanging request}
+\label{fig:demo-offline}
+\end{figure}
+
 \section{Internal Review Workbench}
 
 The OCR rectification workbench used during corpus remediation (table list, cell editor with score validation, raw-versus-cleaned diff viewer) is an internal QA instrument, not a product surface; it is therefore described in Chapter~\ref{chap:implementation} rather than demonstrated here. Its existence matters to the demonstration indirectly: every snippet visible in Figure~\ref{fig:demo-answer} survived that review pipeline.

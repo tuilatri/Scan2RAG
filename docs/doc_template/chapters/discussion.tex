@@ -32,6 +32,31 @@ The graded sets in Chapter~\ref{chap:testcases} prove the curated core is correc
 
 Causally the leaks compound: flat corpus $\rightarrow$ reranker cannot promote rules over tables $\rightarrow$ deterministic coverage stays at curated shapes $\rightarrow$ residual questions fall to a 2B model working from incomplete context.
 
+\section{Coverage by Question Family}
+
+Table~\ref{tab:coveragefamilies} breaks the coverage leak down qualitatively, from the audit's shape classification. The pattern is instructive: families whose answers are single table rows or threshold predicates are covered; families requiring enumeration, cross-references, or document-internal synthesis are not -- because each needs a branch whose grounding can be enumerated and collision-scanned, and the audit deliberately did not pretend otherwise.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|L|c|L|}
+\hline
+\textbf{Question family} & \textbf{Deterministic} & \textbf{Why} \\
+\hline
+Single-condition eligibility & Yes & Eligibility graph predicates \\
+Compound eligibility & Yes & Per-condition composition with grounds \\
+Score lookups (rows/bands) & Mostly & Row matching + containment; refraction scoring disputed (below) \\
+Legal status / effective dates & Yes, with pins & Consolidated-text branches after the year-bug fix \\
+Amendment inventories & Yes & Deterministic inventory branch \\
+Procedure references & Partial & Council/deadline facts covered; next-step shapes not \\
+Document identity & No & Definitional questions fall through to the model \\
+Multi-hop synthesis & No & No compositional branch; guarded model only \\
+Personal/self-reported cases & Refused by design & Scope guard (UC8) \\
+\hline
+\end{tabularx}
+\caption{Coverage by question family from the foundation audit (qualitative; the measured aggregate is 40\%).}
+\label{tab:coveragefamilies}
+\end{table}
+
 \section{An Unresolved Corpus Contradiction}
 
 The sources disagree about refractive errors. The TT~105 appendix table assigns myopia score bands (for example $-3$D to under $-4$D: 4 points), and the system answers score questions from that table. The Military Medical Department guidance, however, classifies refractive errors as a separate threshold criterion that is ``not scored'' for classification -- myopia beyond 1.5 diopters disqualifies outright. Both statements are in the corpus; which governs a given question depends on its phrasing (score asked vs.\ eligibility asked), and the system routes accordingly. Whether a bare ``how many points for myopia'' question should follow the table or the guidance is a domain decision this project deliberately did not guess: guessing risks the single worst output class -- a confident, legally wrong answer. The contradiction is documented here and in the project roadmap as the top item requiring domain verification from official sources before any fix.
@@ -43,3 +68,21 @@ The graded sets are curated by the project author, so 100\% graded accuracy does
 \section{Lessons}
 
 Three lessons recur. First, \emph{probe the boundaries}: evaluating at exact thresholds (BMI exactly 18.0, myopia exactly 1.5~D) exposed parser-direction and missing-path bugs that mid-range questions never triggered, and one frozen question was ``passing'' for years on a substring of its own negation. Second, \emph{measure before building}: a planned retrieval-hardening phase was cancelled when measurement showed no retrieval problem to fix, while an unglamorous corpus-repair chain proved to be the highest-value work. Third, \emph{narrow fixes beat broad ones}: the BMI scoring gap that resisted a broad branch (it collided with a protected frozen question) was closed safely by narrowing the trigger to value-asking phrasings and proving zero collisions before editing -- a pattern now encoded in the gate process.
+
+\section{Reading the Leaks as a Work Plan}
+
+The three leaks are not equally urgent, and the measurements say why. Delivery (92.9\% $\rightarrow$ 71.4\%) is the cheapest large win available, because the evidence already exists in the corpus and is already retrieved -- protecting rule chunks during reranking and context packing attacks a ranking problem, not a content problem. Coverage (40\%) is the most user-visible gap, but each shape costs a full verification cycle; the BMI precedent shows a shape can be closed in one disciplined pass when its trigger can be narrowed to avoid protected questions, and the myopia contradiction shows the opposite case, where no narrowing helps until the domain question is answered. Structure (88\% flat) is the slowest and riskiest: it touches every index, and the rollback discipline that kept 2,641 repairs safe is the entry price. Phase~2 therefore orders itself delivery $\rightarrow$ coverage $\rightarrow$ structure, re-measuring after each step; any step that cannot move its number does not ship.
+
+\section{Reproducibility}
+
+Every number in this report can be regenerated from the repository: acceptance metrics from the gate artifacts under `docs/quality/`, corpus statistics from `data/processed/` (Appendix~\ref{tab:corpusstats}), foundation measurements from the analysis exports, and UI behaviour from the bundled test suites. The pinned inference build, the signed acceptance budget, and the promoted baselines are recorded in configuration rather than prose, so a future reader can distinguish ``the system was measured to do X'' from ``the author believes X'' on every page of this chapter.
+
+\section{From Measurement to Roadmap}
+
+The measurements above convert directly into an ordered work plan, and the ordering is the point. \textbf{Delivery first:} protect rule-bearing chunks through reranking and packing, then re-run the fourteen compound probes -- success is defined as delivery converging toward the 92.9\% discovery ceiling without disturbing the graded sets. \textbf{Coverage second:} close shapes one at a time (procedure references, document identity, scoring-rule phrasings), each behind collision scanning and the full gate cycle; the BMI precedent (UC1) is the template, and the myopia contradiction is the explicit blocker that must be verified against official sources before its shape is touched. \textbf{Structure third:} deepen the legal-tree extraction and cross-document linking under snapshot/shadow/gate discipline, accepting that this is the slowest line of work. Throughout, the frozen acceptance set remains the floor that must never move: improvements are measured against broad probes, regressions are measured against frozen ones, and a change that trades one for the other is rejected by construction.
+
+\section{The Cost of the Deterministic-First Bet}
+
+Deterministic-first answering is not free, and its costs are visible in this project's history. \emph{Branch maintenance:} every new shape is code that must be collision-scanned against 147 graded questions and defended by pins; the cascade's 3,000-line service file is the accumulated price. \emph{Corpus coupling:} deterministic branches trust canonical facts, so a wrong fact (the myopia contradiction) is amplified exactly where a model might have hedged. \emph{Coverage debt:} shapes without branches fall to a 2B model whose answers are weaker than the deterministic core's -- the 40\% figure is the debt made measurable. Against these costs stands the benefit that motivated the bet: on everything the cascade claims, it is right for stated reasons, reproducible to the token, and immune to sampling drift. For a domain where one wrong threshold changes a person's legal status, that trade remains favourable -- but it is a trade, and future maintainers should budget for branch upkeep as a first-class cost, not discover it as archaeology.
+
+Executor variance deserves a final note under threats: measurements depend on a pinned inference build whose server process dies between sessions (a documented operational trap). Every quantitative claim in Chapter~\ref{chap:testcases} was taken with the build probe green; a reader reproducing lower numbers on a cold or substituted server has most likely reproduced the trap, not refuted the measurement.
