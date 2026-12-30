@@ -1,0 +1,86 @@
+\section{System Module Diagram}
+
+Figure~\ref{fig:modules} shows the serving-path modules and their data flow in landscape orientation. Offline stages (ingestion, remediation) feed the corpus artifacts consumed here; they are described in Sections~\ref{sec:methodology} and~\ref{sec:implementation}.
+
+\begin{landscape}
+\pagestyle{lscape}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.6em,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=5pt}]
+\node[box] (fe) {Frontend (React/Vite)\\chat · PDF viewer · VL panel};
+\node[box, right=2.2em of fe] (api) {API layer (FastAPI/SSE)\\\texttt{/query/stream} · documents · evidence};
+\node[box, right=2.2em of api] (qa) {QA service\\cascade + selectors + guards};
+\node[box, right=2.2em of qa] (gs) {Grounding\\eligibility graph · band containment\\conversation resolver};
+\node[box, below=2.2em of qa] (ret) {Hybrid retrieval\\BM25 + Qdrant (e5-small) → RRF → BGE rerank};
+\node[box, right=2.2em of gs] (llm) {LLM router\\local (pinned) · cloud escalation};
+\node[box, below=2.2em of ret] (corpus) {Corpus artifacts\\chunk JSON · BM25 index · 7,176 vectors};
+\draw[->] (fe) -- (api);
+\draw[->] (api) -- (qa);
+\draw[->] (qa) -- (gs);
+\draw[->] (qa) -- (ret);
+\draw[->] (qa) -- (llm);
+\draw[->] (ret) -- (corpus);
+\end{tikzpicture}
+\caption{Serving-path module diagram (landscape).}
+\label{fig:modules}
+\end{figure}
+\pagestyle{plain}
+\end{landscape}
+
+\section{Corpus and Acceptance Statistics}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lr}
+\toprule
+\textbf{Artifact} & \textbf{Size} \\
+\midrule
+Corpus text nodes & 6,624 \\
+Nodes repaired (token-level campaign) & 1,954 \\
+Nodes repaired (sentence-repair campaign) & 687 \\
+Qdrant points (incl.\ critical-rule anchors) & 7,176 \\
+BM25 entries & 7,173 \\
+Legal-rule graph chains & 3 \\
+Flat DOCUMENT chunks & 5,816 (88\%) \\
+\bottomrule
+\end{tabular}
+\caption{Corpus statistics at the reported baseline.}
+\label{tab:corpusstats}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrl}
+\toprule
+\textbf{Sentence-repair batch} & \textbf{Nodes} & \textbf{Outcome} \\
+\midrule
+TT 68 & 20 & kept \\
+HCQY guidance & 2 & kept \\
+TT 106 & 131 & kept (bounded budget ruled) \\
+TT 105 & 254 & kept (bounded budget ruled) \\
+TT 88 sub-batches 1--11 & 280 & kept (2 rollbacks en route) \\
+\midrule
+\textbf{Total (X2)} & \textbf{687} & \\
+\bottomrule
+\end{tabular}
+\caption{Sentence-repair campaign by document. Every batch passed snapshot verification, shadow comparison, and the acceptance gate, or was rolled back byte-exactly.}
+\label{tab:repairbatches}
+\end{table}
+
+\section{Representative Code}
+
+Listing~\ref{lst:bmi} shows the narrowed BMI scoring branch discussed in UC1: the trigger deliberately accepts value-asking phrasings (``how many points'') without a classification/table mention, while excluding ``chấm điểm'' phrasings so the protected eligibility question keeps its existing route -- a collision-avoidance constraint verified by scanning all 147 graded questions before the change.
+
+\begin{lstlisting}[style=pythonstyle,caption={BMI not-scored branch trigger (simplified; Vietnamese literals glossed)},label={lst:bmi}]
+# VALUE_ASK = <how-many-points, how-many-points-alt, counted-points>
+if "bmi" in lowered and any(
+    w in lowered
+    for w in VALUE_ASK + ("scored-verb", "give-points-verb")
+) and (
+    "classification" in lowered
+    or "table" in lowered
+    or any(w in lowered for w in VALUE_ASK)
+):
+    return "<BMI is not scored ...>"  # separate criterion (HD p.4)
+\end{lstlisting}

@@ -1,0 +1,30 @@
+\label{chap:demonstration}
+\section{Opening Screen}
+
+Scan2RAG opens on a document-style waiting state rather than a chatbot greeting (Figure~\ref{fig:demo-empty}). The serif heading states the service in one line; example questions are a quiet hairline list, each of which submits through the same grounded path as a typed question; and a single muted line enumerates the digitized corpus (VBHN 88, Circulars 105/2023 and 106/2025, Military Medical Department guidance). Nothing on this screen can be mistaken for another product's template: there is no avatar, no gradient hero, and no English chrome copy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/demo_empty_state.png}
+\caption{Opening screen -- example questions and digitized-corpus line}
+\label{fig:demo-empty}
+\end{figure}
+
+\section{Grounded Answering}
+
+Figure~\ref{fig:demo-answer} shows the core interaction. The question asks for the score of a $-4.5$ diopter myopia. The answer is produced by the score-table path (provenance meta: ``tất định'' -- deterministic -- with latency), states the band and score, and immediately qualifies that call-up depends on the overall health classification. Below the answer, the evidence block renders the citation as a margin note: document name, ``Bảng · Trang 23'' (table, page 23), the source snippet in a serif voice, relevance score, and actions to open the VL comparison or jump to the source page. The right pane has already synchronized: it shows the cited circular with its superseded-provision warning, the evidence snippet banner, and the VL comparison area. (In this headless capture the browser PDF plugin surface is not rendered; in an interactive browser the same pane displays the PDF page itself.)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/demo_answer.png}
+\caption{Grounded answer -- deterministic score answer with margin-note citation and synchronized evidence pane}
+\label{fig:demo-answer}
+\end{figure}
+
+\section{Evidence-First Interaction}
+
+Three interactions define the reading experience. First, selecting a citation is the primary verb: the margin rule turns seal-red, the PDF viewer jumps to the cited page, and the evidence snippet is highlighted in context. Second, the VL comparison is opt-in and subordinate: the panel labels itself as reference-only (``Chỉ để đối chiếu, không thay trích dẫn gốc'' -- for comparison only, not a replacement for the original citation) and never hides the source page. Third, provenance is always visible without decoration: deterministic answers, model answers, and refusals are distinguished by one muted meta line, so a reader can calibrate trust before reading a single word of content.
+
+\section{Internal Review Workbench}
+
+The OCR rectification workbench used during corpus remediation (table list, cell editor with score validation, raw-versus-cleaned diff viewer) is an internal QA instrument, not a product surface; it is therefore described in Chapter~\ref{chap:implementation} rather than demonstrated here. Its existence matters to the demonstration indirectly: every snippet visible in Figure~\ref{fig:demo-answer} survived that review pipeline.

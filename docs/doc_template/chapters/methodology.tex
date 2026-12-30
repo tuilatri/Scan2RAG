@@ -1,0 +1,101 @@
+\label{chap:methodology}
+\section{Overview}\label{sec:methodology}
+
+Scan2RAG is split into an offline ingestion pipeline, which turns scanned legal PDFs into a trustworthy corpus, and an online serving path, which answers questions from that corpus under strict grounding. The separation is forced by hardware: OCR, embedding, and a local language model cannot responsibly share a 4~GB VRAM budget, so ingestion and serving never run their heavy stages concurrently. Figure~\ref{fig:architecture} summarizes the architecture; the remainder of this chapter describes each stage and the verification methodology that binds them together.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.1em,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=5pt}]
+\node[box] (pdf) {Legal PDFs\\TT 105/2023 \textperiodcentered{} TT 106/2025 \textperiodcentered{} VBHN 88 \textperiodcentered{} HCQY guidance};
+\node[box, below=of pdf] (ingest) {Ingestion: text extraction + OCR fallback\\deskew / denoise, fidelity quarantine};
+\node[box, below=of ingest] (corpus) {Structured corpus\\legal tree (chapter--article--clause--point)};
+\node[box, below left=1.4em and 1.2em of corpus] (bm25) {BM25 index};
+\node[box, below right=1.4em and 1.2em of corpus] (qdrant) {Qdrant vectors (7,176 points)};
+\node[box, below=3.2em of corpus] (hybrid) {Hybrid retrieval: BM25 + dense, RRF fusion};
+\node[box, below=of hybrid] (rerank) {Cross-encoder reranking (BGE)};
+\node[box, below=of rerank] (cascade) {Deterministic cascade $\rightarrow$ guarded LLM};
+\node[box, below=of cascade] (api) {FastAPI / SSE streaming API};
+\node[box, below=of api] (fe) {React evidence-first interface\\synchronized PDF viewer};
+\draw[->] (pdf) -- (ingest);
+\draw[->] (ingest) -- (corpus);
+\draw[->] (corpus) -- (bm25);
+\draw[->] (corpus) -- (qdrant);
+\draw[->] (bm25) -- (hybrid);
+\draw[->] (qdrant) -- (hybrid);
+\draw[->] (hybrid) -- (rerank);
+\draw[->] (rerank) -- (cascade);
+\draw[->] (cascade) -- (api);
+\draw[->] (api) -- (fe);
+\end{tikzpicture}
+\caption{System architecture: offline ingestion (top) and online serving (bottom).}
+\label{fig:architecture}
+\end{figure}
+
+\section{Ingestion Pipeline}
+
+Each document passes through text extraction first (embedded text layer via PyMuPDF). Pages whose text fails fidelity audits -- garbled diacritics, broken sentences, implausible characters -- are re-extracted from page images with OCR (PaddleOCR Vietnamese models) after OpenCV deskewing and denoising. Extraction quality is audited per text node against the clean page image; nodes that cannot be verified are quarantined for human review instead of being indexed. This paranoia is justified by measurement: of 6,624 corpus nodes, 2,641 required sentence-level repair (Section~\ref{sec:implementation}) before their text could be trusted as evidence.
+
+\section{Structure-Aware Chunking}
+
+Vietnamese legal documents have an explicit hierarchy -- \emph{chương} (chapter), \emph{điều} (article), \emph{khoản} (clause), \emph{điểm} (point) -- and appendix tables whose rows are the atomic facts for scoring questions. Chunking preserves that hierarchy: chunks carry breadcrumb paths (for example, ``Thông tư 105 > Phụ lục 1 > Tiêu chuẩn thị lực''), and table rows are indexed as retrievable units linked to their parent table, so a score question can match its row directly instead of hoping a passage window contains it. Unicode is normalized (NFC) before indexing so that visually identical Vietnamese strings compare equal.
+
+\section{Indexing}
+
+Two indexes are built over the same chunk set: a BM25 keyword index for exact identifiers (circular numbers, thresholds, article references) and a Qdrant vector index using multilingual-e5-small embeddings with \texttt{passage:} / \texttt{query:} prefixes. Critical-rule anchors -- hand-verified chunks for load-bearing rules such as eligibility thresholds -- are indexed as first-class points (7,176 points total) so that rule evidence competes fairly with table evidence during retrieval.
+
+\section{Query Answering Cascade}
+
+Answering proceeds as a deterministic cascade (Figure~\ref{fig:cascade}). Each stage may answer, defer, or refuse; later stages see the question only if earlier ones did not claim it.
+
+\paragraph{Eligibility decisions.}
+A condition parser extracts structured conditions (condition type, value, comparator) from the question; an eligibility graph applies threshold rules (for example, myopia beyond 1.5 diopters, or BMI outside 18.0--29.9, means ``not called up'' \cite{tt105}). Compound questions with several conditions are decided per condition and reported with their individual grounds.
+
+\paragraph{Score-table rows.}
+Questions asking ``how many points'' are matched against appendix table rows by longest-label matching with symmetric synonym folding, so a specific row (``block nhĩ thất đề EII'') wins over its parent row -- a defect class caught by the coverage map (Section~\ref{sec:testcases}) where subset matching originally returned wrong-row scores.
+
+\paragraph{Diopter and vision bands.}
+Refractive questions are answered by band containment over canonical facts signed off against the official gazette text, never by interpolating values.
+
+\paragraph{Document rules and inventory.}
+Legal-status, effective-date, and enumeration questions (``which articles does Circular 106 amend?'') are answered by narrow branches in the document-answer component, each collision-scanned against the full graded question set before acceptance.
+
+\paragraph{Guarded language model.}
+Only questions surviving every deterministic stage reach a language model -- local by default (a 2B-class model served over an OpenAI-compatible endpoint), with configured cloud escalation. Scope guards reject self-diagnosis and out-of-domain requests before generation. Deterministic answers carry their provenance in the interface (``tất định'' -- deterministic -- with latency), so users can tell rule answers from model answers at a glance.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.95em,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, minimum width=24em}]
+\node[box] (q) {Question (+ resolved history)};
+\node[box, below=of q] (d1) {1. Eligibility decision};
+\node[box, below=of d1] (d2) {2. Score-table row match};
+\node[box, below=of d2] (d3) {3. Diopter / vision band containment};
+\node[box, below=of d3] (d4) {4. Document-rule and inventory answers};
+\node[box, below=of d4] (d5) {5. Document answers (status, dates, procedures)};
+\node[box, below=of d5] (llm) {6. Guarded LLM (local-first, cloud escalation)};
+\node[box, below=of llm] (ans) {Answer + page-level citations (or scoped refusal)};
+\draw[->] (q) -- (d1);
+\draw[->] (d1) -- (d2);
+\draw[->] (d2) -- (d3);
+\draw[->] (d3) -- (d4);
+\draw[->] (d4) -- (d5);
+\draw[->] (d5) -- (llm);
+\draw[->] (llm) -- (ans);
+\draw[->] (q.east) to[out=0,in=0] node[right, font=\footnotesize] {answered / refused at any stage} (ans.east);
+\end{tikzpicture}
+\caption{The deterministic-first answering cascade. Each stage may answer, defer, or refuse.}
+\label{fig:cascade}
+\end{figure}
+
+\section{Corpus Remediation Process}
+
+Corpus text is treated as untrusted until verified. Repair proceeds in batches: snapshot all corpus files (with hashes), generate candidate repairs from clean page images under sentence-level locks (numbers and markers must match, similarity thresholds, anti-duplication checks), apply through a patcher that refuses unprovenanced edits, then run a shadow comparison (which answers change?), the acceptance gate, and hard-question sets. Any regression triggers byte-exact rollback from the snapshot. This discipline repaired 2,641 nodes over successive campaigns (details in Section~\ref{sec:implementation}) and is the reason the cascade can trust its evidence.
+
+\section{Verification Methodology}
+
+Verification is layered. A frozen acceptance set of 78 questions is scored on answer, semantic, citation-document, and citation-page hits; behavioral changes beyond a signed budget (at most 2 changed questions, citation delta at most 2) fail the release gate. Three hard-question sets (13, 31, and 25 questions) probe compositional and adversarial shapes. A frontier regression suite pins multi-turn resolution, compound eligibility, and temporal-validity behaviour. A coverage map generates probe questions from every independent row of the medical score table (366 rows) to find wrong-row-matching defects that curated sets cannot see. Finally, a 17-gate verification pipeline (unit suites -- currently 1,078 pytest items and 38 Vitest items -- plus corpus, index, security, and documentation-truth audits) must pass before any change is merged. Chapter~\ref{chap:testcases} reports the resulting measurements.
+
+\section{Development Process and Constraints}
+
+Development proceeded iteratively in small, gated steps: measure first, then change one behaviour, then re-measure everything. Two battles recur throughout the history and shape the method: the pinned local inference server dies between sessions and must be health-checked before any measurement (a dead server silently converts answers to timeouts), and the embedded vector store admits a single process, so gates and the dev server must never run concurrently. Both are encoded as gate guards rather than tribal knowledge.

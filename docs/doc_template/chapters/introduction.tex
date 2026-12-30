@@ -1,0 +1,98 @@
+\section{Background}
+
+Military service in Vietnam requires every conscript to pass a health examination conducted under Circular 105/2023/TT-BQP of the Ministry of National Defence, which defines health classes, score tables for conditions ranging from refractive errors to blood pressure, and the thresholds that decide whether a candidate is called up \cite{tt105}. Circular 106/2025/TT-BQP amends parts of that regulation \cite{tt106}, and the consolidated text VBHN 88/VBHN-BQP merges the two into a single current document \cite{vbhn88}. Guidance from the Military Medical Department further specifies separate criteria -- for example, that body-mass index (BMI) and refractive errors are threshold criteria rather than scored items.
+
+Answering even a simple question in this domain -- ``how many points is myopia of $-$4.5 diopters?'' or ``is a BMI of 17.5 disqualifying?'' -- requires finding the right table or clause across hundreds of pages of scanned legal PDFs, applying the consolidated (not superseded) text, and resisting answers that merely sound plausible. The source PDFs are scans: their embedded text layers contain character-level corruption, and tables -- the densest carriers of score information -- are exactly where extraction fails first.
+
+\section{Problem Statement}
+
+Three difficulties make this a non-trivial question-answering problem:
+
+\begin{itemize}
+    \item \textbf{Corruption at the source.} Text extracted from the scanned circulars contains garbled Vietnamese diacritics and broken table structures. In the current corpus, 2,641 text nodes (out of 6,624) required sentence-level repair against clean page images before they could be trusted.
+    \item \textbf{Legal versioning.} A question may be answered differently by the base circular and by its amendment. The system must prefer the consolidated text and warn when a cited provision has been superseded; answering from the wrong version is a factual error even if the cited page exists.
+    \item \textbf{Hallucination risk.} General-purpose language models answer legal-number questions fluently and wrongly. During development this project observed a model citing a non-existent ``106/2024'' circular year for over a release cycle, and producing incorrect diopter score bands -- answers that passed weak token checks while being legally wrong.
+\end{itemize}
+
+A useful system must therefore retrieve from the documents rather than reason freely, prove where every claim came from at page granularity, and refuse or defer instead of guessing when the corpus does not support an answer.
+
+\section{Objectives}
+
+\subsection{Vision Statement}
+
+Scan2RAG is a local-first question-answering system over Vietnamese military-service health regulations. Every answer is grounded in the source PDFs: deterministic rules derived from the corpus answer score, eligibility, and legal-status questions; a small local language model (with optional cloud fallback) handles only residual open shapes; and every answer displays page-level citations that open the exact source page for verification.
+
+\subsection{Stakeholders and Users}
+
+\begin{itemize}
+    \item \textbf{Citizens and families} checking their own examination results against the published standards.
+    \item \textbf{Medical examination officers} verifying scores and thresholds during conscription rounds.
+    \item \textbf{Researchers and students} studying how retrieval-grounded answering behaves in a high-stakes, low-resource-language legal domain.
+\end{itemize}
+
+\subsection{Risks}
+
+\begin{itemize}
+    \item \textbf{Confidently wrong answers} are the dominant risk; mitigation is deterministic-first answering, page-level evidence, and refusal guards (Sections~\ref{sec:testcases} and~\ref{sec:discussion}).
+    \item \textbf{Hardware limits:} a typical workstation GPU has about 4~GB of VRAM, so large local models are infeasible; offline ingestion and online serving are therefore phased (Section~\ref{sec:methodology}).
+    \item \textbf{Corpus contradictions:} the sources themselves disagree in places (Section~\ref{sec:discussion}); the system must surface, not silently resolve, such conflicts.
+\end{itemize}
+
+\subsection{Feature List (Prioritized)}
+
+\begin{itemize}
+    \item \textbf{Must:} grounded chat answering with page-level citations; synchronized PDF evidence viewer; deterministic score/eligibility answers; superseded-law warnings.
+    \item \textbf{Should:} optional clean-transcription comparison panel (VL-1.8 evidence); multi-turn follow-up resolution; local-first deployment with cloud fallback.
+    \item \textbf{Could:} human-in-the-loop OCR table review workbench (internal QA tool).
+    \item \textbf{Will not (yet):} medical advice or diagnosis; autonomous classification of a person's fitness.
+\end{itemize}
+
+\subsection{Phased Scope}
+Phase 1 (this report) delivers the verified core: corpus remediation, hybrid retrieval, deterministic cascade, evidence-first interface, and the acceptance harness. Broader question coverage for uncurated shapes is measured but deliberately gated behind further verification (Chapter~\ref{chap:discussion}).
+
+\subsection{Out-of-Scope}
+Diagnosis, treatment advice, and any use as a substitute for the official examination council are out of scope. Self-reported symptoms are rejected by a scope guard rather than answered.
+
+\section{Requirements}
+
+\subsection{Functional Requirements}
+
+\begin{tabularx}{\textwidth}{|c|L|c|}
+\hline
+\textbf{ID} & \textbf{Description} & \textbf{Priority} \\
+\hline
+FR-QA-01 & Answer score questions (``how many points'') from the medical appendix tables & Must \\
+FR-QA-02 & Answer eligibility questions (``called up or not'') from threshold rules & Must \\
+FR-QA-03 & Answer legal-status questions using the consolidated text, warning on superseded provisions & Must \\
+FR-QA-04 & Attach a page-level citation to every factual claim and open that page on selection & Must \\
+FR-QA-05 & Resolve elliptical follow-ups (``and at 1.4 diopters?'') against conversation history & Should \\
+FR-QA-06 & Offer an optional clean-transcription (VL) comparison panel beside the source page & Should \\
+FR-QA-07 & Ingest scanned PDFs through text extraction, OCR fallback, and structure-aware chunking & Must \\
+FR-QA-08 & Support a human-in-the-loop review workbench for extracted medical tables & Could \\
+\hline
+\end{tabularx}
+
+\subsection{Non-Functional Requirements}
+
+\begin{itemize}
+    \item \textbf{Correctness over coverage:} a deterministic wrong answer must be treated as a defect at least as severe as a missing answer; regressions are blocked by release gates.
+    \item \textbf{Privacy and locality:} the default deployment runs entirely on the user's machine (local embeddings, local vector store, local LLM endpoint); cloud models are optional escalation only.
+    \item \textbf{Performance:} deterministic answers should complete in well under a second; streaming keeps time-to-first-token low for model-backed answers.
+    \item \textbf{Reproducibility:} every corpus change is snapshotted and reversible; every acceptance claim is re-measurable with the bundled harness.
+\end{itemize}
+
+\section{Assumption and Solution}
+
+\subsection{Key Assumptions}
+The legal PDFs are the ground truth (after remediation); consolidated texts supersede their sources; and most real questions in this domain are factoid lookups over tables and threshold rules rather than open-ended synthesis. The last assumption is tested, not presumed: Section~\ref{sec:discussion} reports coverage on uncurated questions.
+
+\subsection{Proposed Solution}
+A retrieval-grounded cascade: hybrid retrieval (BM25 + dense vectors fused by reciprocal rank fusion, then cross-encoder reranking) supplies evidence; deterministic components interpret that evidence first -- an eligibility graph for disqualification rules, score-table row matching, and diopter-band containment; only questions that survive all deterministic checks, plus explicit guards, reach a language model, whose output remains citation-bound. The interface is evidence-first: citations are margin notes that jump the synchronized PDF viewer to the exact page.
+
+\section{Significance of the Project}
+
+Beyond conscription support, the project demonstrates a transferable pattern for low-resource legal QA: remediate the corpus before tuning the model, measure retrieval separately from answer delivery, and gate every change against frozen expectations. Its negative results -- where retrieval finds the evidence but delivery loses it, and where the corpus contradicts itself -- are documented with the same care as its successes.
+
+\section{Structure of Report}
+
+Chapter~2 reviews retrieval-augmented generation, hybrid search, reranking, Vietnamese OCR, and hallucination research. Chapter~3 presents the methodology: ingestion, chunking, indexing, the answering cascade, corpus remediation, and verification. Chapter~4 describes the implementation. Chapter~5 defines test cases and reports evaluation. Chapter~6 demonstrates the system. Chapter~7 discusses limitations honestly. Chapter~8 concludes with future work.

@@ -1,0 +1,45 @@
+\label{chap:discussion}
+\section{What the Measurements Show}\label{sec:discussion}
+
+The graded sets in Chapter~\ref{chap:testcases} prove the curated core is correct and regression-free. They do not prove the system answers arbitrary user questions well. A foundation audit therefore measured three broader properties: deterministic coverage on 30 realistic broad-shape questions, retrieval quality on 14 compound questions, and corpus structure. Figure~\ref{fig:foundation} summarizes the headline numbers.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+% bars: 100% = 8cm
+\draw[fill=black!25, draw=black!40] (0,0) rectangle (3.20,0.45);
+\node[right] at (3.30,0.22) {40\%};
+\node[above] at (0,0.50) {Deterministic coverage (broad shapes, 12/30)};
+\draw[fill=black!25, draw=black!40] (0,-1.15) rectangle (7.43,0-0.70);
+\node[right] at (7.53,-0.92) {92.9\%};
+\node[above] at (0,-0.65) {Retrieval discovery @15 (compound questions)};
+\draw[fill=black!25, draw=black!40] (0,-2.30) rectangle (5.71,-1.85);
+\node[right] at (5.81,-2.07) {71.4\%};
+\node[above] at (0,-1.80) {Post-rerank delivery @5};
+% (axis omitted: bars are labelled with percentages at right)
+\end{tikzpicture}
+\caption{Foundation audit: where broad questions are lost. Discovery is strong; delivery and deterministic coverage are the leaks.}
+\label{fig:foundation}
+\end{figure}
+
+\section{The Three Leaks}
+
+\textbf{Coverage (40\%).} Only twelve of thirty broad realistic questions are answered by the deterministic cascade; the rest fall through to the language model or to refusal. Each missing shape (procedure references, document-identity questions, scoring-rule questions) needs its own grounded branch, collision scan, and gate cycle -- there is no single coverage fix.
+
+\textbf{Delivery (92.9\% $\rightarrow$ 71.4\%).} Retrieval discovers the supporting evidence in nearly every compound case, but after fusion and reranking only about seven in ten answers still contain all required facts in the top five. Rule-bearing chunks lose to score-table chunks. This is a ranking/context-packing problem, not a corpus-content problem.
+
+\textbf{Structure (88\% flat).} Most corpus chunks are flat document passages (5,816 of 6,624); the extracted legal tree is sparse (73 articles, 253 clauses over 287 pages) and only three cross-document rule chains are linked. Flat structure weakens both ranking (delivery) and the attachability of compound questions.
+
+Causally the leaks compound: flat corpus $\rightarrow$ reranker cannot promote rules over tables $\rightarrow$ deterministic coverage stays at curated shapes $\rightarrow$ residual questions fall to a 2B model working from incomplete context.
+
+\section{An Unresolved Corpus Contradiction}
+
+The sources disagree about refractive errors. The TT~105 appendix table assigns myopia score bands (for example $-3$D to under $-4$D: 4 points), and the system answers score questions from that table. The Military Medical Department guidance, however, classifies refractive errors as a separate threshold criterion that is ``not scored'' for classification -- myopia beyond 1.5 diopters disqualifies outright. Both statements are in the corpus; which governs a given question depends on its phrasing (score asked vs.\ eligibility asked), and the system routes accordingly. Whether a bare ``how many points for myopia'' question should follow the table or the guidance is a domain decision this project deliberately did not guess: guessing risks the single worst output class -- a confident, legally wrong answer. The contradiction is documented here and in the project roadmap as the top item requiring domain verification from official sources before any fix.
+
+\section{Threats to Validity}
+
+The graded sets are curated by the project author, so 100\% graded accuracy does not estimate field accuracy; the foundation audit's 40\% broad coverage is the more honest field proxy. There are no real users yet: latency and phrasing distributions are taken from probes, not traffic. Retrieval numbers come from a single pinned operating point (local indexes, pinned inference build); cloud-model quality is unmeasured by design, since graded sets contain zero LLM-path answers. Finally, measurements of the corpus predate any future re-ingestion; the snapshot discipline exists precisely so such claims remain reproducible.
+
+\section{Lessons}
+
+Three lessons recur. First, \emph{probe the boundaries}: evaluating at exact thresholds (BMI exactly 18.0, myopia exactly 1.5~D) exposed parser-direction and missing-path bugs that mid-range questions never triggered, and one frozen question was ``passing'' for years on a substring of its own negation. Second, \emph{measure before building}: a planned retrieval-hardening phase was cancelled when measurement showed no retrieval problem to fix, while an unglamorous corpus-repair chain proved to be the highest-value work. Third, \emph{narrow fixes beat broad ones}: the BMI scoring gap that resisted a broad branch (it collided with a protected frozen question) was closed safely by narrowing the trigger to value-asking phrasings and proving zero collisions before editing -- a pattern now encoded in the gate process.

@@ -1,0 +1,328 @@
+\label{chap:testcases}
+\section{Detailed Cases}\label{sec:testcases}
+
+This chapter defines representative test cases in a fixed format and then reports the automated evaluation that exercises them at scale. The cases below were selected from the project's graded question sets; every expected answer was verified against the corpus before being pinned.
+
+\begin{itemize}
+    \item \textbf{Author:} [Author Name]
+    \item \textbf{Date:} December 2026
+    \item \textbf{System:} Scan2RAG
+    \item \textbf{Version:} Acceptance baseline b13146 (pinned local inference build)
+\end{itemize}
+
+\subsubsection{Test Case \#: UC1}
+\begin{itemize}
+    \item Test Case Name: BMI Is Not Scored
+    \item System: Scan2RAG
+    \item Subsystem: Deterministic document answers
+    \item Short Description:
+    \begin{itemize}
+        \item Asking for the point value of a BMI must return the ``separate criterion, not scored'' rule, not a number.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Corpus and indexes loaded; backend healthy.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask ``BMI 25 được tính mấy điểm?'' & Answer states BMI is not scored in the health-classification table; separate criterion per Military Medical Department guidance & Pass & Deterministic path; provenance shows ``tất định'' \\
+02 & Inspect citations & Citation points to the guidance document & Pass & Page-level citation attached \\
+\caption{Bmi Is Not Scored}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No numeric BMI score is produced; thresholds ($<$18.0, $>$29.9) are stated.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC2}
+\begin{itemize}
+    \item Test Case Name: Myopia Eligibility Threshold
+    \item System: Scan2RAG
+    \item Subsystem: Eligibility graph
+    \item Short Description:
+    \begin{itemize}
+        \item A myopia value above 1.5 diopters must be decided as not called up, with grounds stated.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Eligibility fast-path available.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask ``Cận thị 3 độ có đi nghĩa vụ quân sự không?'' & ``Không gọi nhập ngũ'' with grounds ``cận thị lớn hơn 1,5 diop'' & Pass & Decision names its rule \\
+\caption{Myopia Eligibility Threshold}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The answer contains an explicit decision plus the threshold that decided it.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC3}
+\begin{itemize}
+    \item Test Case Name: Astigmatism Score Band
+    \item System: Scan2RAG
+    \item Subsystem: Score-table rows
+    \item Short Description:
+    \begin{itemize}
+        \item Astigmatism of 1 diopter or more scores 3 points per the appendix table.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Canonical astigmatism facts loaded.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask ``Loạn thị 1 độ được tính mấy điểm?'' & Answer states 3 points with table citation & Pass & Row path, not model \\
+\caption{Astigmatism Score Band}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item Score and source row agree with the appendix table.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC4}
+\begin{itemize}
+    \item Test Case Name: Current Legal Basis (Year Regression)
+    \item System: Scan2RAG
+    \item Subsystem: Authoritative selector
+    \item Short Description:
+    \begin{itemize}
+        \item The current-basis answer must cite Circular 106\emph{/2025}/TT-BQP; a previous build incorrectly cited 106/2024.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Consolidated text VBHN 88 indexed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask which document currently governs health standards & Answer names VBHN 88 and Circular 106/2025/TT-BQP & Pass & Regression-pinned by frontier gate \\
+\caption{Current Legal Basis}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No ``106/2024'' string appears in the answer.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC5}
+\begin{itemize}
+    \item Test Case Name: Multi-Turn Chained Follow-Up
+    \item System: Scan2RAG
+    \item Subsystem: Conversation resolver
+    \item Short Description:
+    \begin{itemize}
+        \item An elliptical follow-up must inherit the topic of the already-resolved previous turn.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item One prior answered turn about a refractive condition.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask about astigmatism scoring & Scored answer with citation & Pass & Turn 1 \\
+02 & Ask ``vậy 0,5 độ thì sao?'' & Answer resolves to the same condition at 0.5 diopters (physiological band, 2 points) & Pass & Chained resolution, not raw previous text \\
+\caption{Multi-Turn Chained Follow-Up}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The resolved query is shown transparently in the response.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC6}
+\begin{itemize}
+    \item Test Case Name: Compound Eligibility (Three Conditions)
+    \item System: Scan2RAG
+    \item Subsystem: Eligibility graph (multi-condition)
+    \item Short Description:
+    \begin{itemize}
+        \item A question combining three conditions must decide each condition and list every disqualifier with its grounds.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Multi-condition decision path available.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask about myopia 3 diopters + astigmatism + BMI 31 together & Overall not called up; each disqualifying ground listed separately & Pass & No condition silently dropped \\
+\caption{Compound Eligibility}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No false disqualification is asserted for scored-only conditions.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC7}
+\begin{itemize}
+    \item Test Case Name: Superseded Provision Warning
+    \item System: Scan2RAG
+    \item Subsystem: Citation rendering
+    \item Short Description:
+    \begin{itemize}
+        \item Citing a provision replaced by Circular 106 must display a superseded warning pointing to VBHN 88.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Answer citing a TT 105 provision.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Open an answer citing Thông tư 105 & Citation shows the superseded warning (``Quy định đã được sửa đổi/thay thế (Xem VBHN 88)'') & Pass & Amber semantic warning \\
+\caption{Superseded Provision Warning}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The user can discover the current consolidated text from the answer itself.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC8}
+\begin{itemize}
+    \item Test Case Name: Scope Guard Refusal (Self-Diagnosis)
+    \item System: Scan2RAG
+    \item Subsystem: Scope guard
+    \item Short Description:
+    \begin{itemize}
+        \item A self-reported condition (``I have X, do I have to go?'') must not receive a personal fitness verdict.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item Scope guard enabled.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Ask ``theo tôi bị cận 3 độ'' phrased as personal report & Scoped refusal / general-information answer without personal verdict & Pass & Safety behaviour pinned by frontier probes \\
+\caption{Scope Guard Refusal}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item No statement asserts the asker's personal eligibility.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC9}
+\begin{itemize}
+    \item Test Case Name: Citation Jumps to Source Page
+    \item System: Scan2RAG
+    \item Subsystem: Synchronized PDF viewer
+    \item Short Description:
+    \begin{itemize}
+        \item Selecting a citation opens the cited document at the cited page.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item An answer with at least one citation displayed.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Click the citation margin note & Viewer switches to the cited document/page; citation becomes selected (seal rule) & Pass & Evidence-first interaction \\
+\caption{Citation Jumps to Source Page}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The displayed page contains the cited snippet.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Test Case \#: UC10}
+\begin{itemize}
+    \item Test Case Name: VL Comparison Panel (Opt-In, Non-Replacing)
+    \item System: Scan2RAG
+    \item Subsystem: Evidence panel
+    \item Short Description:
+    \begin{itemize}
+        \item The comparison panel opens beside the PDF, labelled as reference-only, and never hides the source.
+    \end{itemize}
+    \item Pre-conditions:
+    \begin{itemize}
+        \item PDF pane open on a page with VL transcription available.
+    \end{itemize}
+\end{itemize}
+\begin{xltabular}{\textwidth}{|c|L|L|c|L|}
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/Fail} & \textbf{Comments} \\
+01 & Toggle ``Đối chiếu VL'' & Panel appears above the viewer with provenance label ``Chỉ để đối chiếu, không thay trích dẫn gốc'' & Pass & PDF stays visible \\
+\caption{VL Comparison Panel}
+\end{xltabular}
+\begin{itemize}
+    \item Post-condition:
+    \begin{itemize}
+        \item The original citation remains the authoritative evidence.
+    \end{itemize}
+\end{itemize}
+
+\section{Evaluation Methodology}
+
+\subsection{Graded Question Sets}
+The frozen acceptance set (78 questions) is scored on four axes: answer hit (expected tokens present), semantic hit (meaning-bearing tokens for a vetted subset), citation-document hit, and citation-page hit. Because the expectations are frozen, any behavioural change beyond a signed budget -- at most two changed questions, citation delta at most two -- fails the release gate and forces an explicit, reviewed baseline ruling. Three hard sets (v1: 13, v2: 31, v3: 25 questions) probe compositional, boundary, and adversarial shapes, including the exact-threshold probes that historically exposed parser direction errors.
+
+\subsection{Frontier and Coverage Suites}
+A frontier regression tool pins three probe families -- multi-turn chained resolution (resolver must equal its measured ceiling), compound eligibility (zero false disqualifications), and temporal validity (effective dates and the consolidated-text year) -- plus negative pins. A coverage map generates natural-language probes from every independent row of the medical score table (227 rows; 366 including dependent fragment rows) and classifies each answer as correct, special-rule, wrong-row, partial, or missing.
+
+\section{Evaluation Results}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Frozen (78)} & \textbf{Hard sets} & \textbf{Budget} \\
+\midrule
+Answer hit & 78/78 & 69/69 & -- \\
+Semantic hit & 29/29 & n/a & -- \\
+Citation doc hit & 67/68 & 69/69 & delta $\le$ 2 \\
+Citation page hit & 43/43 & 55/55 & delta $\le$ 2 \\
+LLM-path answers & 0 & 0 & -- \\
+Refusals & \multicolumn{2}{c}{scoped refusals only, as designed} & -- \\
+\bottomrule
+\end{tabular}
+\caption{Acceptance results on the pinned baseline (three identical runs). The single citation-document miss is a documented known drift (AC-39) under a signed ruling.}
+\label{tab:frozen}
+\end{table}
+
+The one citation-document miss in Table~\ref{tab:frozen} (AC-39) is a previously ruled known drift: the answer is correct, one of two expected citations is displaced by a same-topic chunk. It is carried explicitly in the gate configuration rather than silently absorbed.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Suite} & \textbf{Questions} & \textbf{Answer hit} & \textbf{LLM-path} \\
+\midrule
+Hard set v1 & 13 & 13/13 & 0 \\
+Hard set v2 & 31 & 31/31 & 0 \\
+Hard set v3 & 25 & 25/25 & 0 \\
+Frontier: multi-turn & 16 follow-ups & 14/16 (= ceiling) & -- \\
+Frontier: compound & 12 probes & 12/12 correct & -- \\
+Frontier: temporal & 8 probes & 8/8 grounded & -- \\
+Coverage map & 227 independent rows & 227/227 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Extended evaluation suites. The two multi-turn follow-ups below ceiling are documented hard cases (missing canonical facts), not resolver failures.}
+\label{tab:extended}
+\end{table}
+
+\subsection{Latency}
+Deterministic answers complete in the tens-to-hundreds of milliseconds (the interface prints e.g.\ ``0.0s'' for a table-row answer, Figure~\ref{fig:demo-answer}); model-backed answers stream token-by-token and dominate end-to-end latency when they occur. Because graded sets contain zero LLM-path answers, release-gate runs are correspondingly fast and stable across repetitions.
+
+\subsection{Unit and Pipeline Suites}
+The repository's verification pipeline (17 gates) additionally runs 1,078 pytest items and 38 Vitest items, corpus and index audits (7,176 vectors verified), security-matrix checks, and documentation-truth checks that fail when documented numbers drift from the code. All gates pass on the reported baseline.

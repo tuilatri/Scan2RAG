@@ -1,0 +1,23 @@
+\section{Retrieval-Augmented Generation}
+
+Retrieval-augmented generation (RAG) grounds a language model by retrieving relevant passages from an external corpus and conditioning generation on them, improving factuality on knowledge-intensive tasks without retraining \cite{lewis2020rag}. The paradigm separates two concerns that this project also separates: \emph{discovery} (is the supporting evidence retrieved at all?) and \emph{delivery} (does the evidence survive ranking and context packing into the answer?). Our foundation measurements (Section~\ref{sec:discussion}) show these stages failing independently -- discovery at 92.9\% but delivery at 71.4\% -- which is why the evaluation in Chapter~\ref{chap:testcases} measures them separately.
+
+\section{Hybrid Retrieval: BM25, Dense Vectors, and Fusion}
+
+Keyword retrieval with BM25 \cite{robertson2009bm25} remains strong on exact identifiers -- circular numbers, article references, and threshold values -- that dense retrievers handle poorly. Dense passage retrieval with dual encoders \cite{karpukhin2020dpr} and sentence embeddings \cite{reimers2019sbert} captures paraphrases, which matters for Vietnamese questions phrased colloquially (``mấy điểm'' -- how many points). Reciprocal rank fusion (RRF) \cite{cormack2009rrf} combines ranked lists from both families without score calibration, and is the fusion used by Scan2RAG's hybrid searcher over a local Qdrant vector store \cite{lewis2020rag}.
+
+\section{Reranking with Cross-Encoders}
+
+A cross-encoder reranker jointly encodes query and passage, trading speed for precision over a short candidate list. In this project the reranker (BGE base) is also a failure point: rule-bearing chunks can be ranked below score-table chunks, so a fact that was discovered never reaches the answer. Section~\ref{sec:discussion} quantifies this delivery loss; the mitigation used for curated questions is deterministic evidence selection ahead of generative answering.
+
+\section{Vietnamese OCR and Document Understanding}
+
+Scanned Vietnamese legal PDFs combine three difficulties: degraded print quality, dense diacritics that corruption-prone text layers mangle, and wide appendix tables whose row--column relationships carry the meaning. The ingestion pipeline therefore layers strategies: embedded text when trustworthy, OCR (the PaddleOCR family \cite{du2020ppocr}) for image-only pages, and image preprocessing (deskewing, denoising) before recognition. Crucially, extraction is treated as guilty until proven innocent: pages whose text fails fidelity checks are quarantined for human review rather than indexed as-is (Section~\ref{sec:methodology}).
+
+\section{Hallucination in High-Stakes Question Answering}
+
+Surveys of hallucinations in natural-language generation catalogue fabricated facts, wrong conditions, and confident misattribution \cite{ji2023hallucination} -- precisely the failure modes that invalidate a legal or medical answer. Retrieval grounding reduces but does not eliminate these errors: a model can cite a real page while stating the wrong band, or cite a superseded provision. This project's release history contains both patterns, caught only because acceptance expectations were tightened to check meaning (exact years, exact bands) rather than topic tokens.
+
+\section{Rationale for Deterministic-First Grounding}
+
+Pure RAG delegates interpretation to the generator. For table-and-threshold domains, interpretation is mostly mechanical: parse the condition, find its row or rule, apply the threshold. Scan2RAG therefore inverts the usual order -- deterministic components (eligibility graph, score-row matching, band containment, document-rule answers) interpret retrieved evidence first, and the language model receives only what remains. The cost is coverage: shapes without a deterministic path fall back to a small local model. Chapter~\ref{chap:discussion} measures that trade-off instead of hiding it.

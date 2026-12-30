@@ -1,0 +1,27 @@
+Scan2RAG began as a question-answering prototype over scanned Vietnamese military health regulations and grew, through measurement, into a verification-first system: a remediated corpus, hybrid retrieval with explicit discovery/delivery accounting, a deterministic answering cascade that resolves the graded core without any language model, and an evidence-first interface that lets every reader check every claim at page granularity. The chapters above described how each piece works and -- with equal emphasis -- how each piece was proven, including the occasions when the proof failed and the change was rolled back.
+
+\section{Achievements}
+
+\begin{itemize}
+    \item \textbf{Verified curated core.} All 78 frozen acceptance questions and all 69 hard-set questions answer correctly with zero LLM-path answers; the full pipeline runs 17 gates green, including 1,078 pytest and 38 Vitest items.
+    \item \textbf{Corpus remediation at scale.} 2,641 corrupted text nodes were repaired against clean page images under snapshot--shadow--gate discipline, ending with byte-exact rollback available at every step.
+    \item \textbf{Real bugs found by probing.} A live wrong-year citation (``106/2024'') in frozen answers, boundary-value parser reversals, wrong-row score matching, and a frozen question passing on the substring of its own negation were each found by targeted probes and fixed with regression pins.
+    \item \textbf{Multi-turn and compound competence.} Chained follow-up resolution reaches its measured ceiling (14/16, the remainder being documented missing facts), and compound eligibility questions list every disqualifying ground without false disqualifications.
+    \item \textbf{Evidence-first interface.} Deterministic provenance, margin-note citations, synchronized PDF viewing, and an opt-in, non-replacing VL comparison panel have been demonstrated on the live system (Chapter~\ref{chap:demonstration}).
+\end{itemize}
+
+\section{System Limitations}
+
+The foundation audit bounds the claims above: broad-question deterministic coverage is 40\%, post-rerank delivery drops retrieval success from 92.9\% to 71.4\%, and the corpus remains mostly flat chunks with only three cross-document rule chains. One corpus-internal contradiction (refractive-error scoring) is unresolved by deliberate policy. No real users have evaluated the system yet, and cloud-model answer quality is unmeasured because the graded sets never reach a model. Section~\ref{sec:discussion} details each limitation with its measurement.
+
+\section{Future Works}
+
+\begin{itemize}
+    \item \textbf{Coverage, one shape at a time.} Add deterministic branches for the measured missing shapes (procedure references, document identity, scoring-rule phrasings), each with collision scanning against all 147 graded questions and full gate cycles -- starting only after the myopia-scoring domain question is verified against official sources.
+    \item \textbf{Delivery.} Improve rerank/context packing so rule-bearing chunks reliably reach the top five on compound questions; re-measure discovery-versus-delivery after each change rather than tuning blindly.
+    \item \textbf{Corpus structure.} Extract more of the legal tree and link conditions to provisions across documents, reducing the 88\% flat-chunk share under the same snapshot/shadow/gate discipline.
+    \item \textbf{Viewer.} Replace the browser-native PDF iframe with a rendered viewer (pdf.js) if page-image fidelity and scrollbar coherence justify the larger change; the current viewer is a documented limitation.
+    \item \textbf{Field evaluation.} Recruit examination officers and conscripts for a task-based study; only then re-scope coverage priorities from real question distributions instead of probes.
+\end{itemize}
+
+The enduring contribution of the project is methodological as much as technical: in a domain where a fluent wrong answer is worse than no answer, measurement -- of the corpus, of retrieval, of delivery, and of coverage -- is what turns a chatbot into an instrument.
