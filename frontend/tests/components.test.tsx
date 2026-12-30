@@ -6,7 +6,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Navbar } from '@/components/layout/navbar';
 import { TableCellEditor } from '@/components/ocr/table-cell-editor';
 import { TableEditorPanel } from '@/components/ocr/table-editor-panel';
-import { ModelBadge, getProviderKind } from '@/components/chat/model-badge';
+import { ModelBadge } from '@/components/chat/model-badge';
+import { getProviderKind } from '@/components/chat/provider-meta';
 
 describe('ModelBadge provider labelling (P59)', () => {
   it('classifies deterministic providers as rule-based, never cloud', () => {

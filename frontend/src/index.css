@@ -110,3 +110,36 @@
     caret-color: hsl(var(--foreground));
   }
 }
+
+/* Themed scrollbars (plan 123026_02 SC-2): the document-world thumb — quiet
+   muted ink on a transparent track, darkening on hover. WebKit pseudo-elements
+   plus Firefox scrollbar-* properties. Apply to NATIVE overflow scrollers only;
+   Radix ScrollArea regions use the custom thumbs in ui/scroll-area*. */
+.scroll-slim,
+.scroll-regular {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+.scroll-slim::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-regular::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-slim::-webkit-scrollbar-thumb,
+.scroll-regular::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 9999px;
+}
+.scroll-slim::-webkit-scrollbar-thumb:hover,
+.scroll-regular::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.55);
+}
+.scroll-slim::-webkit-scrollbar-track,
+.scroll-regular::-webkit-scrollbar-track,
+.scroll-slim::-webkit-scrollbar-corner,
+.scroll-regular::-webkit-scrollbar-corner {
+  background: transparent;
+}

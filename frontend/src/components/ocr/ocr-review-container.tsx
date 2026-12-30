@@ -109,7 +109,7 @@ export const OcrReviewContainer: React.FC = () => {
                 />
               )}
               {viewMode === 'raw' && (
-                <div className="flex-1 h-full p-4 overflow-auto">
+                <div className="scroll-regular flex-1 h-full p-4 overflow-auto">
                   <textarea
                     readOnly
                     value={currentMarkdown}

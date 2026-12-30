@@ -40,7 +40,7 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
             </span>
           </div>
           {activeCitation.snippet && (
-            <p className="mt-1 max-h-16 overflow-y-auto text-[11px] text-foreground/90 font-mono bg-card p-1.5 rounded border leading-relaxed">
+            <p className="scroll-slim mt-1 max-h-16 overflow-y-auto text-[11px] text-foreground/90 font-mono bg-card p-1.5 rounded border leading-relaxed">
               {activeCitation.snippet}
             </p>
           )}

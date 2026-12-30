@@ -1,34 +1,11 @@
 import React from 'react';
+import { getProviderKind, cloudProviderLabel } from './provider-meta';
 
 interface ModelBadgeProps {
   provider?: string;
   model?: string;
   latencyMs?: number;
 }
-
-export type ProviderKind = 'local' | 'rule-based' | 'cloud';
-
-export const getProviderKind = (provider?: string, model?: string): ProviderKind => {
-  const value = (provider || '').toLowerCase();
-  if (value.includes('local') || value.includes('lm_studio')) return 'local';
-  if (
-    value.includes('offline') ||
-    value.includes('scope_guard') ||
-    value.includes('fidelity_gate') ||
-    (model || '').toLowerCase() === 'rule-based'
-  ) {
-    return 'rule-based';
-  }
-  return 'cloud';
-};
-
-const cloudProviderLabel = (provider?: string): string => {
-  const value = (provider || '').toLowerCase();
-  if (value.includes('groq')) return 'Groq';
-  if (value.includes('openrouter')) return 'OpenRouter';
-  if (value.includes('gemini')) return 'Gemini';
-  return 'Cloud';
-};
 
 /**
  * Quiet provenance meta (unslop pass 123026_01).

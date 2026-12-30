@@ -12,6 +12,7 @@
 - **Quiet disclosure chrome:** secondary panels use `border-b bg-muted/20`, `text-xs` typography and `max-h-* overflow-y-auto` scrolling — no gradients, glow, pulsing or large headings competing with the main document.
 - **Margin-rule citations (signature, 123026_01):** a citation is a margin note of a printed document — 1px left rule (border colour, seal `--seal` when selected), document name + page as quiet text, snippet in the serif document voice, meta in mono. No card box around it (never nest cards inside a chat turn), no glow on selection — stronger rule + surface step only. Visual tokens and rationale live in `DESIGN.md` (repo root).
 - **Document-style turns:** Q&A reads as a reference document — quiet "Câu hỏi"/"Đáp án" labels, hairline separators between turns, provenance as one muted mono line (`tất định · 1,2s`). No avatar tiles, no bubbles, no greeting copy; hierarchy from size/weight/colour, minimum text 11px.
+- **Themed scroll surfaces (123026_02):** no browser-default scrollbars anywhere — native scrollers carry `.scroll-slim`/`.scroll-regular` (`index.css`), Radix regions use the palette thumbs in `ui/scroll-area*`. Dense lists (OCR tables) use the 8px variant; never hide a scrollbar where content scrolls. Exception that cannot be themed: the native PDF-viewer iframe's internal scrollbar (`pdf-canvas.tsx`).
 
 ## Anti-patterns (forbidden)
 

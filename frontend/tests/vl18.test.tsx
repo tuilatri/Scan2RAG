@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { formatEvidenceText, Vl18EvidencePanel } from '@/components/pdf/vl18-evidence-panel';
+import { Vl18EvidencePanel } from '@/components/pdf/vl18-evidence-panel';
+import { formatEvidenceText } from '@/components/pdf/format-evidence-text';
 
 vi.mock('@/hooks/use-vl18-evidence', () => ({
   useVl18Evidence: () => ({

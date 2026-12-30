@@ -40,6 +40,11 @@ see `docs/ai-context/UI_UX_RULES.md` §Component Library and `FRONTEND_MAP.md` �
 - **Evidence (the signature):** each citation is a margin note of a printed document — a 1px left rule (border colour normally, seal colour when selected) with snippet, document name, page and relevance as quiet text. Clicking a citation jumps the PDF and opens the VL comparison panel (behavior unchanged since step 8).
 - **PDF / OCR panels (Operate):** inherit the token ramp automatically; quiet disclosure chrome per UI_UX_RULES (opt-in comparison panel, labelled provenance, PDF never hidden).
 
+## Scrollbars (123026_02)
+- Native scrollers use `.scroll-slim` (6px) / `.scroll-regular` (8px) from `index.css`: transparent track, muted-ink thumb (`muted-foreground` at 30%, 55% on hover), Firefox `scrollbar-color` + WebKit `::-webkit-scrollbar` both set. Dense areas (OCR panes, table lists) use the 8px regular size — scrollbars are never hidden where content is long.
+- Radix regions use custom thumbs with the same colours (`ui/scroll-area.tsx`, `ui/thin-scroll-area.tsx`): 12px / 8px tracks so the thumb stays grabbable.
+- Known limit: the scrollbar inside the browser's native PDF viewer iframe (`pdf-canvas.tsx`) is not reachable from parent CSS — everything around the iframe is themed; the viewer's own bar follows the browser.
+
 ## Motion & accessibility
 - Motion only explains state: streaming spinner, hover colour steps, footer `focus-within` ring. No looping glow/pulse on static elements, no `transition-all`, no entrance choreography.
 - Contrast is measured, not eyeballed: every text role ≥4.5:1 on its surface in both themes (script-verified during 123026_01; dark destructive was brightened to pass).
